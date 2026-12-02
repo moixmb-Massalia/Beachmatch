@@ -11,6 +11,7 @@ import '../models/tournament.dart';
 import '../providers/app_state.dart';
 import '../theme/colors.dart';
 import '../services/chat_service.dart';
+import '../utils/l10n_helper.dart';
 import 'chat_detail_screen.dart';
 import 'clubs/club_detail_screen.dart';
 import 'clubs/group_chat_detail_screen.dart';
@@ -297,7 +298,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                     const Icon(CupertinoIcons.square_pencil, color: Colors.white, size: 18),
                     const SizedBox(width: 8),
                     Text(
-                      isBr ? "Nova mensagem" : "Nouveau message",
+                      AppL10n.tr(context, fr: "Nouveau message", en: "New message", pt: "Nova mensagem", es: "Nuevo mensaje", it: "Nuovo messaggio"),
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -446,7 +447,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                                     const Icon(CupertinoIcons.chat_bubble_2_fill, color: Colors.white, size: 14),
                                     const SizedBox(width: 6),
                                     Text(
-                                      isBr ? "MENSAGENS" : "MESSAGES",
+                                      AppL10n.tr(context, fr: "MESSAGES", en: "MESSAGES", pt: "MENSAGENS", es: "MENSAJES", it: "MESSAGGI"),
                                       style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.1),
                                     ),
                                   ],
@@ -456,7 +457,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            isBr ? "Conversas & Arenas" : "Discussions & Clubs",
+                            AppL10n.tr(context, fr: "Discussions & Clubs", en: "Chats & Clubs", pt: "Conversas & Arenas", es: "Chats & Clubes", it: "Chat & Circoli"),
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 26,
@@ -466,9 +467,13 @@ class _MessagesScreenState extends State<MessagesScreen> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            isBr
-                                ? "Converse em tempo real com seus parceiros e arenas"
-                                : "Échangez en direct avec vos partenaires et vos clubs",
+                            AppL10n.tr(context,
+                                fr: "Échangez en direct avec vos partenaires et vos clubs",
+                                en: "Chat live with your partners and clubs",
+                                pt: "Converse em tempo real com seus parceiros e arenas",
+                                es: "Chatea en directo con tus compañeros y clubes",
+                                it: "Chatta in tempo reale con compagni e circoli",
+                              ),
                             style: const TextStyle(color: Colors.white70, fontSize: 13),
                           ),
                           const SizedBox(height: 14),
@@ -477,23 +482,35 @@ class _MessagesScreenState extends State<MessagesScreen> {
                             scrollDirection: Axis.horizontal,
                             child: Row(
                               children: [
-                                _buildFilterChip("all", isBr ? "Todas 💬" : "Tous 💬"),
+                                _buildFilterChip("all", AppL10n.tr(context, fr: "Tous 💬", en: "All 💬", pt: "Todas 💬", es: "Todos 💬", it: "Tutti 💬")),
                                 const SizedBox(width: 8),
                                 _buildFilterChip(
                                   "requests",
                                   incomingRequests.isNotEmpty
-                                      ? (isBr
-                                          ? "📩 Solicitações (${incomingRequests.length})"
-                                          : "📩 Demandes (${incomingRequests.length})")
-                                      : (isBr ? "📩 Solicitações" : "📩 Demandes"),
+                                      ? AppL10n.tr(
+                                          context,
+                                          fr: "📩 Demandes (${incomingRequests.length})",
+                                          en: "📩 Requests (${incomingRequests.length})",
+                                          pt: "📩 Solicitações (${incomingRequests.length})",
+                                          es: "📩 Solicitudes (${incomingRequests.length})",
+                                          it: "📩 Richieste (${incomingRequests.length})",
+                                        )
+                                      : AppL10n.tr(
+                                          context,
+                                          fr: "📩 Demandes",
+                                          en: "📩 Requests",
+                                          pt: "📩 Solicitações",
+                                          es: "📩 Solicitudes",
+                                          it: "📩 Richieste",
+                                        ),
                                   hasAlert: incomingRequests.isNotEmpty,
                                 ),
                                 const SizedBox(width: 8),
-                                _buildFilterChip("tournaments", isBr ? "🏆 Torneios" : "🏆 Tournois"),
+                                _buildFilterChip("tournaments", AppL10n.tr(context, fr: "🏆 Tournois", en: "🏆 Tournaments", pt: "🏆 Torneios", es: "🏆 Torneos", it: "🏆 Tornei")),
                                 const SizedBox(width: 8),
-                                _buildFilterChip("clubs", isBr ? "👥 Arenas" : "👥 Clubs"),
+                                _buildFilterChip("clubs", AppL10n.tr(context, fr: "👥 Clubs", en: "👥 Clubs", pt: "👥 Arenas", es: "👥 Clubes", it: "👥 Circoli")),
                                 const SizedBox(width: 8),
-                                _buildFilterChip("players", isBr ? "🎾 Atletas" : "🎾 Joueurs"),
+                                _buildFilterChip("players", AppL10n.tr(context, fr: "🎾 Joueurs", en: "🎾 Players", pt: "🎾 Atletas", es: "🎾 Jugadores", it: "🎾 Giocatori")),
                               ],
                             ),
                           ),
@@ -561,7 +578,14 @@ class _MessagesScreenState extends State<MessagesScreen> {
                               onChanged: _onSearchChanged,
                               style: const TextStyle(color: Colors.white, fontSize: 13),
                               decoration: InputDecoration(
-                                hintText: isBr ? "Buscar uma conversa..." : "Rechercher une conversation...",
+                                hintText: AppL10n.tr(
+                                  context,
+                                  fr: "Rechercher une conversation...",
+                                  en: "Search a conversation...",
+                                  pt: "Buscar uma conversa...",
+                                  es: "Buscar una conversación...",
+                                  it: "Cerca una conversazione...",
+                                ),
                                 hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 13),
                                 prefixIcon: const Icon(CupertinoIcons.search, color: Colors.white70, size: 18),
                                 suffixIcon: _searchController.text.isNotEmpty
@@ -627,14 +651,14 @@ class _MessagesScreenState extends State<MessagesScreen> {
                                           const SizedBox(height: 16),
                                           Text(
                                             _selectedFilter == 'requests'
-                                                ? (isBr ? "Nenhuma solicitação pendente" : "Aucune demande en attente")
+                                                ? AppL10n.tr(context, fr: "Aucune demande en attente", en: "No pending requests", pt: "Nenhuma solicitação pendente", es: "No hay solicitudes pendientes", it: "Nessuna richiesta in attesa")
                                                 : _selectedFilter == 'tournaments'
-                                                    ? (isBr ? "Nenhum chat de torneio ativo" : "Aucun chat de tournoi actif")
+                                                    ? AppL10n.tr(context, fr: "Aucun chat de tournoi actif", en: "No active tournament chat", pt: "Nenhum chat de torneio ativo", es: "Ningún chat de torneo activo", it: "Nessuna chat di torneo attiva")
                                                     : _selectedFilter == 'clubs'
-                                                        ? (isBr ? "Nenhum chat de arena ativo" : "Aucun chat de club actif")
+                                                        ? AppL10n.tr(context, fr: "Aucun chat de club actif", en: "No active club chat", pt: "Nenhum chat de arena ativo", es: "Ningún chat de club activo", it: "Nessuna chat di circolo attiva")
                                                         : _selectedFilter == 'players'
-                                                            ? (isBr ? "Nenhuma mensagem privada" : "Aucun message privé")
-                                                            : (isBr ? "Nenhuma conversa" : "Aucune conversation"),
+                                                            ? AppL10n.tr(context, fr: "Aucun message privé", en: "No private messages", pt: "Nenhuma mensagem privada", es: "Ningún mensaje privado", it: "Nessun messaggio privato")
+                                                            : AppL10n.tr(context, fr: "Aucune conversation", en: "No conversations", pt: "Nenhuma conversa", es: "Ninguna conversación", it: "Nessuna conversazione"),
                                             style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                                           ),
                                           const SizedBox(height: 8),
@@ -690,7 +714,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                                           ),
                                           const SizedBox(height: 16),
                                           Text(
-                                            isBr ? "Nenhum resultado encontrado" : "Aucun résultat trouvé",
+                                            AppL10n.tr(context, fr: "Aucun résultat trouvé", en: "No results found", pt: "Nenhum resultado encontrado", es: "No se encontraron resultados", it: "Nessun risultato trovato"),
                                             style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                                           ),
                                           const SizedBox(height: 8),
@@ -709,7 +733,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                                               setState(() => _searchQuery = '');
                                             },
                                             icon: const Icon(CupertinoIcons.clear, size: 16),
-                                            label: Text(isBr ? "Limpar busca" : "Effacer la recherche"),
+                                            label: Text(AppL10n.tr(context, fr: "Effacer la recherche", en: "Clear search", pt: "Limpar busca", es: "Borrar búsqueda", it: "Cancella ricerca")),
                                             style: ElevatedButton.styleFrom(
                                               backgroundColor: AppColors.coral,
                                               foregroundColor: Colors.white,
@@ -1024,7 +1048,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                         onPressed: () => PublicProfileScreen.open(context, player: otherUser),
                         icon: const Icon(CupertinoIcons.person_crop_circle, size: 14, color: Colors.white70),
                         label: Text(
-                          isBr ? "Perfil" : "Profil",
+                          AppL10n.tr(context, fr: "Profil", en: "Profile", pt: "Perfil", es: "Perfil", it: "Profilo"),
                           style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
                         ),
                         style: OutlinedButton.styleFrom(
@@ -1059,7 +1083,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                                 TextButton(
                                   onPressed: () => Navigator.pop(ctx, false),
                                   child: Text(
-                                    isBr ? "Cancelar" : "Annuler",
+                                    AppL10n.tr(context, fr: "Annuler", en: "Cancel", pt: "Cancelar", es: "Cancelar", it: "Annulla"),
                                     style: const TextStyle(color: Colors.white60),
                                   ),
                                 ),
@@ -1070,7 +1094,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                                   ),
                                   onPressed: () => Navigator.pop(ctx, true),
                                   child: Text(
-                                    isBr ? "Recusar" : "Refuser",
+                                    AppL10n.tr(context, fr: "Refuser", en: "Decline", pt: "Recusar", es: "Rechazar", it: "Rifiuta"),
                                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                                   ),
                                 ),
@@ -1096,7 +1120,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                         },
                         icon: const Icon(CupertinoIcons.xmark_circle, size: 14, color: Colors.redAccent),
                         label: Text(
-                          isBr ? "Recusar" : "Refuser",
+                          AppL10n.tr(context, fr: "Refuser", en: "Decline", pt: "Recusar", es: "Rechazar", it: "Rifiuta"),
                           style: const TextStyle(color: Colors.redAccent, fontSize: 12, fontWeight: FontWeight.bold),
                         ),
                         style: OutlinedButton.styleFrom(
@@ -1132,7 +1156,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                         },
                         icon: const Icon(CupertinoIcons.checkmark_alt_circle_fill, size: 14, color: Colors.black),
                         label: Text(
-                          isBr ? "Aceitar" : "Accepter",
+                          AppL10n.tr(context, fr: "Accepter", en: "Accept", pt: "Aceitar", es: "Aceptar", it: "Accetta"),
                           style: const TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.w900),
                         ),
                         style: ElevatedButton.styleFrom(
@@ -1246,7 +1270,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                       const Icon(Icons.delete_outline, color: AppColors.coral),
                       const SizedBox(width: 8),
                       Text(
-                        isBr ? "Excluir conversa" : "Supprimer le chat",
+                        AppL10n.tr(context, fr: "Supprimer le chat", en: "Delete chat", pt: "Excluir conversa", es: "Eliminar chat", it: "Elimina chat"),
                         style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                     ],
@@ -1261,7 +1285,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, false),
                       child: Text(
-                        isBr ? "Cancelar" : "Annuler",
+                        AppL10n.tr(context, fr: "Annuler", en: "Cancel", pt: "Cancelar", es: "Cancelar", it: "Annulla"),
                         style: const TextStyle(color: Colors.white60),
                       ),
                     ),
@@ -1449,7 +1473,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                                 child: Text(
                                   lastMessage.isNotEmpty
                                       ? lastMessage
-                                      : (isBr ? "Nova conversa" : "Nouvelle discussion"),
+                                      : (AppL10n.tr(context, fr: "Nouvelle discussion", en: "New conversation", pt: "Nova conversa", es: "Nueva conversación", it: "Nuova discussione")),
                                   style: TextStyle(
                                     color: isUnread ? Colors.white : Colors.white70,
                                     fontSize: 13,
@@ -1564,7 +1588,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                       const Icon(Icons.delete_outline, color: AppColors.coral),
                       const SizedBox(width: 8),
                       Text(
-                        isBr ? "Excluir conversa" : "Supprimer la discussion",
+                        AppL10n.tr(context, fr: "Supprimer la discussion", en: "Delete discussion", pt: "Excluir conversa", es: "Eliminar conversación", it: "Elimina discussione"),
                         style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                     ],
@@ -1579,7 +1603,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, false),
                       child: Text(
-                        isBr ? "Cancelar" : "Annuler",
+                        AppL10n.tr(context, fr: "Annuler", en: "Cancel", pt: "Cancelar", es: "Cancelar", it: "Annulla"),
                         style: const TextStyle(color: Colors.white60),
                       ),
                     ),
@@ -1812,7 +1836,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                       const Icon(Icons.delete_outline, color: AppColors.coral),
                       const SizedBox(width: 8),
                       Text(
-                        isBr ? "Excluir conversa" : "Supprimer la discussion",
+                        AppL10n.tr(context, fr: "Supprimer la discussion", en: "Delete discussion", pt: "Excluir conversa", es: "Eliminar conversación", it: "Elimina discussione"),
                         style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                     ],
@@ -1827,7 +1851,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, false),
                       child: Text(
-                        isBr ? "Cancelar" : "Annuler",
+                        AppL10n.tr(context, fr: "Annuler", en: "Cancel", pt: "Cancelar", es: "Cancelar", it: "Annulla"),
                         style: const TextStyle(color: Colors.white60),
                       ),
                     ),
@@ -2187,12 +2211,12 @@ class _NewMessageModalState extends State<_NewMessageModal> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          isBr ? "Nova conversa" : "Nouvelle discussion",
+                          AppL10n.tr(context, fr: "Nouvelle discussion", en: "New conversation", pt: "Nova conversa", es: "Nueva conversación", it: "Nuova discussione"),
                           style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          isBr ? "Selecione um atleta para enviar mensagem" : "Sélectionnez un joueur pour lui écrire",
+                          AppL10n.tr(context, fr: "Sélectionnez un joueur pour lui écrire", en: "Select a player to send a message", pt: "Selecione um atleta para enviar mensagem", es: "Selecciona un jugador para escribirle", it: "Seleziona un giocatore per scrivergli"),
                           style: const TextStyle(color: Colors.white60, fontSize: 12),
                         ),
                       ],
@@ -2218,7 +2242,7 @@ class _NewMessageModalState extends State<_NewMessageModal> {
                   onChanged: _onFilterChanged,
                   style: const TextStyle(color: Colors.white, fontSize: 14),
                   decoration: InputDecoration(
-                    hintText: isBr ? "Buscar por nome, cidade..." : "Rechercher par nom, ville...",
+                    hintText: AppL10n.tr(context, fr: "Rechercher par nom, ville...", en: "Search by name, city...", pt: "Buscar por nome, cidade...", es: "Buscar por nombre, ciudad...", it: "Cerca per nome, città..."),
                     hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 13),
                     prefixIcon: const Icon(CupertinoIcons.search, color: AppColors.coral, size: 20),
                     suffixIcon: _searchCtrl.text.isNotEmpty
@@ -2397,7 +2421,7 @@ class _NewMessageModalState extends State<_NewMessageModal> {
                                       const Icon(CupertinoIcons.paperplane_fill, color: Colors.white, size: 12),
                                       const SizedBox(width: 4),
                                       Text(
-                                        isBr ? "Conversar" : "Écrire",
+                                        AppL10n.tr(context, fr: "Écrire", en: "Message", pt: "Conversar", es: "Escribir", it: "Scrivi"),
                                         style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                                       ),
                                     ],

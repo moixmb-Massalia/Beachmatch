@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../services/weather_service.dart';
 import '../theme/colors.dart';
+import '../utils/l10n_helper.dart';
 
 class BeachWeatherWidget extends StatelessWidget {
   final double latitude;
@@ -15,6 +16,68 @@ class BeachWeatherWidget extends StatelessWidget {
     this.compact = false,
   });
 
+  String _getSandComfortText(BuildContext context, BeachWeatherData weather) {
+    if (weather.temperature > 30 && weather.uvIndex > 6) {
+      return AppL10n.tr(
+        context,
+        fr: "Sable très chaud ☀️",
+        en: "Very hot sand ☀️",
+        pt: "Areia muito quente ☀️",
+        es: "Arena muy caliente ☀️",
+        it: "Sabbia molto calda ☀️",
+      );
+    }
+    if (weather.temperature >= 20) {
+      return AppL10n.tr(
+        context,
+        fr: "Sable parfait 🏖️",
+        en: "Perfect sand 🏖️",
+        pt: "Areia perfeita 🏖️",
+        es: "Arena perfecta 🏖️",
+        it: "Sabbia perfetta 🏖️",
+      );
+    }
+    return AppL10n.tr(
+      context,
+      fr: "Sable frais 🌊",
+      en: "Cool sand 🌊",
+      pt: "Areia fresca 🌊",
+      es: "Arena fresca 🌊",
+      it: "Sabbia fresca 🌊",
+    );
+  }
+
+  String _getBeachConditionText(BuildContext context, BeachWeatherData weather) {
+    if (weather.isIdeal) {
+      return AppL10n.tr(
+        context,
+        fr: "Conditions idéales 🏖️",
+        en: "Ideal conditions 🏖️",
+        pt: "Condições ideais 🏖️",
+        es: "Condiciones ideales 🏖️",
+        it: "Condizioni ideali 🏖️",
+      );
+    }
+    if (weather.isPlayable) {
+      return AppL10n.tr(
+        context,
+        fr: "Vent modéré 🌬️",
+        en: "Moderate wind 🌬️",
+        pt: "Vento moderado 🌬️",
+        es: "Viento moderado 🌬️",
+        it: "Vento moderato 🌬️",
+      );
+    }
+    return AppL10n.tr(
+      context,
+      fr: "Fortes rafales ⚠️",
+      en: "Strong gusts ⚠️",
+      pt: "Rajadas fortes ⚠️",
+      es: "Ráfagas fuertes ⚠️",
+      it: "Forti raffiche ⚠️",
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<BeachWeatherData?>(
@@ -27,16 +90,26 @@ class BeachWeatherWidget extends StatelessWidget {
               color: Colors.white.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SizedBox(
+                const SizedBox(
                   width: 14,
                   height: 14,
                   child: CircularProgressIndicator(color: Colors.white70, strokeWidth: 1.8),
                 ),
-                SizedBox(width: 8),
-                Text("Météo du sable...", style: TextStyle(color: Colors.white60, fontSize: 11)),
+                const SizedBox(width: 8),
+                Text(
+                  AppL10n.tr(
+                    context,
+                    fr: "Météo du sable...",
+                    en: "Sand weather...",
+                    pt: "Previsão na areia...",
+                    es: "Clima en la arena...",
+                    it: "Meteo sulla sabbia...",
+                  ),
+                  style: const TextStyle(color: Colors.white60, fontSize: 11),
+                ),
               ],
             ),
           );
@@ -129,14 +202,14 @@ class BeachWeatherWidget extends StatelessWidget {
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              weather.sandComfortText,
+                              _getSandComfortText(context, weather),
                               style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w500),
                             ),
                           ],
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          weather.beachConditionText,
+                          _getBeachConditionText(context, weather),
                           style: TextStyle(
                             color: windColor,
                             fontWeight: FontWeight.bold,

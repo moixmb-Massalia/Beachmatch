@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../theme/colors.dart';
+import '../utils/l10n_helper.dart';
 import '../providers/app_state.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/smart_city_autocomplete_field.dart';
@@ -344,7 +345,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                                 )
                               : const Icon(Icons.check_rounded, color: Colors.white, size: 16),
                           label: Text(
-                            isBr ? "Salvar" : "Enregistrer",
+                            AppL10n.tr(context, fr: "Enregistrer", en: "Save", pt: "Salvar", es: "Guardar", it: "Salva"),
                             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13),
                           ),
                           style: ElevatedButton.styleFrom(
@@ -416,7 +417,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                               onPressed: _showPhotoOptionsBottomSheet,
                               icon: const Icon(Icons.photo_camera_rounded, color: AppColors.gold, size: 16),
                               label: Text(
-                                isBr ? "Alterar foto" : "Changer la photo",
+                                AppL10n.tr(context, fr: "Changer la photo", en: "Change photo", pt: "Alterar foto", es: "Cambiar foto", it: "Cambia foto"),
                                 style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 13),
                               ),
                             ),
@@ -438,7 +439,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                               focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: AppColors.gold, width: 1.5)),
                             ),
                             validator: (val) {
-                              if (val == null || val.trim().isEmpty) return isBr ? "O nome é obrigatório" : "Le pseudo est obligatoire";
+                              if (val == null || val.trim().isEmpty) return AppL10n.tr(context, fr: "Le pseudo est obligatoire", en: "Username is required", pt: "O nome é obrigatório", es: "El nombre es obligatorio", it: "Il nome utente è obbligatorio");
                               if (val.trim().length < 2) return isBr ? "Pelo menos 2 caracteres necessários" : "Au moins 2 caractères requis";
                               if (val.trim().toLowerCase() == 'joueur inconnu') return isBr ? "Escolha um nome válido" : "Veuillez choisir un vrai pseudo";
                               return null;
@@ -686,47 +687,59 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                           // Côté de jeu
                           Text(AppLocalizations.of(context).profileEditPosition, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
                           const SizedBox(height: 8),
-                          DropdownButtonFormField<String>(
-                            initialValue: _preferredPosition,
-                            dropdownColor: const Color(0xFF1E2638),
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                            decoration: InputDecoration(
-                              filled: true,
-                              fillColor: Colors.white.withValues(alpha: 0.15),
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.25))),
-                              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.25))),
-                            ),
-                            items: [
-                              AppLocalizations.of(context).profileEditPosLeft, 
-                              AppLocalizations.of(context).profileEditPosRight, 
-                              AppLocalizations.of(context).profileEditPosAny
-                            ].map((val) => DropdownMenuItem(value: val, child: Text(val, style: const TextStyle(color: Colors.white)))).toList(),
-                            onChanged: (val) => setState(() => _preferredPosition = val),
-                            hint: Text(AppLocalizations.of(context).profileEditSelect, style: const TextStyle(color: Colors.white54)),
+                          Builder(
+                            builder: (context) {
+                              final normPos = AppL10n.normalizePositionId(_preferredPosition);
+                              final currentPos = (normPos == 'LEFT' || normPos == 'RIGHT' || normPos == 'BOTH') ? normPos : null;
+                              return DropdownButtonFormField<String>(
+                                value: currentPos,
+                                dropdownColor: const Color(0xFF1E2638),
+                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                decoration: InputDecoration(
+                                  filled: true,
+                                  fillColor: Colors.white.withValues(alpha: 0.15),
+                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.25))),
+                                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.25))),
+                                ),
+                                items: [
+                                  DropdownMenuItem(value: 'LEFT', child: Text(AppL10n.tr(context, fr: "Gauche", en: "Left", pt: "Esquerda", es: "Izquierda", it: "Sinistra"), style: const TextStyle(color: Colors.white))),
+                                  DropdownMenuItem(value: 'RIGHT', child: Text(AppL10n.tr(context, fr: "Droite", en: "Right", pt: "Direita", es: "Derecha", it: "Destra"), style: const TextStyle(color: Colors.white))),
+                                  DropdownMenuItem(value: 'BOTH', child: Text(AppL10n.tr(context, fr: "Polyvalent", en: "Both sides", pt: "Polivalente", es: "Polivalente", it: "Polivalente"), style: const TextStyle(color: Colors.white))),
+                                ],
+                                onChanged: (val) => setState(() => _preferredPosition = val),
+                                hint: Text(AppLocalizations.of(context).profileEditSelect, style: const TextStyle(color: Colors.white54)),
+                              );
+                            },
                           ),
                           const SizedBox(height: 18),
 
                           // Disponibilités
                           Text(AppLocalizations.of(context).profileEditAvailability, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
                           const SizedBox(height: 8),
-                          DropdownButtonFormField<String>(
-                            initialValue: _availability,
-                            dropdownColor: const Color(0xFF1E2638),
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                            decoration: InputDecoration(
-                              filled: true,
-                              fillColor: Colors.white.withValues(alpha: 0.15),
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.25))),
-                              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.25))),
-                            ),
-                            items: [
-                              AppLocalizations.of(context).profileEditAvailEvening, 
-                              AppLocalizations.of(context).profileEditAvailWeek, 
-                              AppLocalizations.of(context).profileEditAvailAll, 
-                              AppLocalizations.of(context).profileEditAvailVar
-                            ].map((val) => DropdownMenuItem(value: val, child: Text(val, style: const TextStyle(color: Colors.white)))).toList(),
-                            onChanged: (val) => setState(() => _availability = val),
-                            hint: Text(AppLocalizations.of(context).profileEditSelect, style: const TextStyle(color: Colors.white54)),
+                          Builder(
+                            builder: (context) {
+                              final normAvail = AppL10n.normalizeAvailabilityId(_availability);
+                              final currentAvail = (normAvail == 'EVENINGS_WEEKENDS' || normAvail == 'WEEKDAYS' || normAvail == 'ALWAYS' || normAvail == 'VARIABLE') ? normAvail : null;
+                              return DropdownButtonFormField<String>(
+                                value: currentAvail,
+                                dropdownColor: const Color(0xFF1E2638),
+                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                decoration: InputDecoration(
+                                  filled: true,
+                                  fillColor: Colors.white.withValues(alpha: 0.15),
+                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.25))),
+                                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.25))),
+                                ),
+                                items: [
+                                  DropdownMenuItem(value: 'EVENINGS_WEEKENDS', child: Text(AppL10n.tr(context, fr: "Soirs & Week-ends", en: "Evenings & Weekends", pt: "Noites & Fins de semana", es: "Tardes y Fines de semana", it: "Sere e Fine settimana"), style: const TextStyle(color: Colors.white))),
+                                  DropdownMenuItem(value: 'WEEKDAYS', child: Text(AppL10n.tr(context, fr: "En semaine", en: "Weekdays", pt: "Dias de semana", es: "Entre semana", it: "In settimana"), style: const TextStyle(color: Colors.white))),
+                                  DropdownMenuItem(value: 'ALWAYS', child: Text(AppL10n.tr(context, fr: "Tout le temps", en: "Always available", pt: "Sempre disponível", es: "Siempre disponible", it: "Sempre disponibile"), style: const TextStyle(color: Colors.white))),
+                                  DropdownMenuItem(value: 'VARIABLE', child: Text(AppL10n.tr(context, fr: "Variable", en: "Flexible", pt: "Horários flexíveis", es: "Horarios flexibles", it: "Orari flessibili"), style: const TextStyle(color: Colors.white))),
+                                ],
+                                onChanged: (val) => setState(() => _availability = val),
+                                hint: Text(AppLocalizations.of(context).profileEditSelect, style: const TextStyle(color: Colors.white54)),
+                              );
+                            },
                           ),
                           const SizedBox(height: 18),
 
@@ -735,7 +748,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                isBr ? "Sua Raquete 🎾" : "Votre Raquette 🎾",
+                                AppL10n.tr(context, fr: "Votre Raquette de Beach Tennis 🎾", en: "Your Beach Tennis Racket 🎾", pt: "Sua Raquete de Beach Tennis 🎾", es: "Tu Pala de Beach Tennis 🎾", it: "La Tua Racchetta da Beach Tennis 🎾"),
                                 style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
                               ),
                               TextButton.icon(
@@ -746,7 +759,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                                 ),
                                 icon: const Icon(Icons.auto_awesome, color: Color(0xFF00E5FF), size: 14),
                                 label: Text(
-                                  isBr ? "Configurador Inteligente" : "Configurateur Intelligent",
+                                  AppL10n.tr(context, fr: "Configurateur Intelligent", en: "Smart Configurator", pt: "Configurador Inteligente", es: "Configurador Inteligente", it: "Configuratore Intelligente"),
                                   style: const TextStyle(color: Color(0xFF00E5FF), fontSize: 11, fontWeight: FontWeight.bold),
                                 ),
                                 onPressed: () async {
@@ -769,7 +782,14 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                             controller: _racketController,
                             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                             decoration: InputDecoration(
-                              hintText: isBr ? "Ex: Drop Shot Conqueror, Nox AR10, Heroe's..." : "Ex: Drop Shot Conqueror, Nox AR10, Heroe's Predator, Sexy...",
+                              hintText: AppL10n.tr(
+                                context,
+                                fr: "Ex: Drop Shot Conqueror, Nox AR10, Heroe's Predator, Sexy...",
+                                en: "Ex: Drop Shot Conqueror, Nox AR10, Heroe's Predator, Sexy...",
+                                pt: "Ex: Drop Shot Conqueror, Nox AR10, Heroe's...",
+                                es: "Ej: Drop Shot Conqueror, Nox AR10, Heroe's Predator, Sexy...",
+                                it: "Es: Drop Shot Conqueror, Nox AR10, Heroe's Predator, Sexy...",
+                              ),
                               hintStyle: const TextStyle(color: Colors.white54, fontSize: 13),
                               prefixIcon: const Icon(Icons.sports_tennis, color: AppColors.gold),
                               filled: true,

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../theme/colors.dart';
+import '../utils/l10n_helper.dart';
 import '../models/user.dart';
 import '../providers/app_state.dart';
 import 'chat_detail_screen.dart';
@@ -153,7 +154,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          widget.fallbackDisplayName ?? (isPt ? "Perfil do Atleta" : "Profil du Joueur"),
+                          widget.fallbackDisplayName ?? AppL10n.tr(context, fr: "Profil du Joueur", en: "Player Profile", pt: "Perfil do Atleta", es: "Perfil del Jugador", it: "Profilo del Giocatore"),
                           style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
                         ),
                       ],
@@ -208,7 +209,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                         onPressed: () => Navigator.pop(context),
                       ),
                       const SizedBox(width: 8),
-                      Text(isPt ? "Perfil do Atleta" : "Profil du Joueur", style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                      Text(AppL10n.tr(context, fr: "Profil du Joueur", en: "Player Profile", pt: "Perfil do Atleta", es: "Perfil del Jugador", it: "Profilo del Giocatore"), style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
                       const Spacer(),
                       if (currentUser?.isAdmin == true && !isMe)
                         InkWell(
@@ -459,7 +460,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                                 const Icon(Icons.handshake_rounded, color: AppColors.coral, size: 16),
                                 const SizedBox(width: 6),
                                 Text(
-                                  isBrView ? "Procurando parceiro(a)" : "Recherche activement un partenaire",
+                                  AppL10n.tr(context, fr: "Recherche activement un partenaire", en: "Actively looking for a partner", pt: "Procurando parceiro(a)", es: "Buscando pareja activamente", it: "Cerca attivamente un compagno/a"),
                                   style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
                                 ),
                               ],
@@ -471,7 +472,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                         // Stats Grid (Niveau · Classement FFT / CBT)
                         Row(
                           children: [
-                            Expanded(child: _buildStatCard(isBrView ? "Nível" : "Niveau", "Niv. ${player.level}", Icons.star, AppColors.gold)),
+                            Expanded(child: _buildStatCard(AppL10n.tr(context, fr: "Niveau", en: "Level", pt: "Nível", es: "Nivel", it: "Livello"), "Niv. ${player.level}", Icons.star, AppColors.gold)),
                             const SizedBox(width: 12),
                             Expanded(child: _buildStatCard(
                               isBrView ? "Cat. CBT 🇧🇷" : "Rang FFT",
@@ -498,21 +499,21 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(isPt ? "PREFERÊNCIAS DE JOGO" : "PRÉFÉRENCES DE JEU", style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: AppColors.gold, letterSpacing: 1.1)),
+                                Text(AppL10n.tr(context, fr: "PRÉFÉRENCES DE JEU", en: "PLAYING PREFERENCES", pt: "PREFERÊNCIAS DE JOGO", es: "PREFERENCIAS DE JUEGO", it: "PREFERENZE DI GIOCO"), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: AppColors.gold, letterSpacing: 1.1)),
                                 const SizedBox(height: 14),
                                 if (player.racket != null && player.racket!.isNotEmpty) ...[
-                                  _buildInfoRow(Icons.sports_tennis, isPt ? "Raquete" : "Raquette", player.racket!),
+                                  _buildInfoRow(Icons.sports_tennis, AppL10n.tr(context, fr: "Raquette", en: "Racket", pt: "Raquete", es: "Pala", it: "Racchetta"), player.racket!),
                                   if ((player.preferredPosition != null && player.preferredPosition!.isNotEmpty) ||
                                       (player.availability != null && player.availability!.isNotEmpty))
                                     const Divider(color: Colors.white24, height: 20),
                                 ],
                                 if (player.preferredPosition != null && player.preferredPosition!.isNotEmpty)
-                                  _buildInfoRow(Icons.swap_horiz_rounded, isPt ? "Posição preferida" : "Côté préféré", player.preferredPosition!),
+                                  _buildInfoRow(Icons.swap_horiz_rounded, AppL10n.tr(context, fr: "Côté préféré", en: "Preferred side", pt: "Posição preferida", es: "Lado preferido", it: "Lato preferito"), AppL10n.preferredPosition(context, player.preferredPosition)),
                                 if (player.preferredPosition != null && player.preferredPosition!.isNotEmpty &&
                                     player.availability != null && player.availability!.isNotEmpty)
                                   const Divider(color: Colors.white24, height: 20),
                                 if (player.availability != null && player.availability!.isNotEmpty)
-                                  _buildInfoRow(Icons.access_time_rounded, isPt ? "Disponibilidade" : "Disponibilités", player.availability!),
+                                  _buildInfoRow(Icons.access_time_rounded, AppL10n.tr(context, fr: "Disponibilités", en: "Availability", pt: "Disponibilidade", es: "Disponibilidad", it: "Disponibilità"), AppL10n.availability(context, player.availability)),
                               ],
                             ),
                           ),
@@ -529,7 +530,9 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                isBrView ? "INFORMAÇÕES DO ATLETA 🇧🇷" : "INFORMATIONS JOUEUR",
+                                isBrView
+                                    ? "INFORMAÇÕES DO ATLETA 🇧🇷"
+                                    : AppL10n.tr(context, fr: "INFORMATIONS JOUEUR", en: "PLAYER INFORMATION", pt: "INFORMAÇÕES DO ATLETA", es: "INFORMACIÓN DEL JUGADOR", it: "INFORMAZIONI GIOCATORE"),
                                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: AppColors.gold, letterSpacing: 1.1),
                               ),
                               if (isBrView) ...[
@@ -599,7 +602,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                                     );
                                   },
                                   icon: const Icon(Icons.chat_bubble_rounded, size: 18),
-                                  label: Text(isPt ? "Mensagem" : "Message", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                                  label: Text(AppL10n.tr(context, fr: "Message", en: "Message", pt: "Mensagem", es: "Mensaje", it: "Messaggio"), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.gold,
                                     foregroundColor: Colors.black,
@@ -620,7 +623,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                                     }
                                   },
                                   icon: Icon(isFriend ? Icons.check_circle_rounded : Icons.person_add_rounded, size: 18),
-                                  label: Text(isFriend ? (isPt ? "Amigo(a) ✓" : "Ami ✓") : (isPt ? "Adicionar" : "Ajouter"), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                                  label: Text(isFriend ? AppL10n.tr(context, fr: "Ami ✓", en: "Friend ✓", pt: "Amigo(a) ✓", es: "Amigo ✓", it: "Amico ✓") : AppL10n.tr(context, fr: "Ajouter", en: "Add", pt: "Adicionar", es: "Añadir", it: "Aggiungi"), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: isFriend ? Colors.white.withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.12),
                                     foregroundColor: isFriend ? Colors.greenAccent : Colors.white,
@@ -641,7 +644,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                                     );
                                   },
                                   icon: const Icon(Icons.sports_tennis_rounded, size: 18),
-                                  label: Text(isPt ? "Convidar" : "Inviter", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                                  label: Text(AppL10n.tr(context, fr: "Inviter", en: "Invite", pt: "Convidar", es: "Invitar", it: "Invita"), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.coral,
                                     foregroundColor: Colors.white,

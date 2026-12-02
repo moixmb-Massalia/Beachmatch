@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../services/feature_discovery_service.dart';
 import '../theme/colors.dart';
+import '../utils/l10n_helper.dart';
 
 /// Bulle explicative élégante et compacte (Dark Glass & Or).
 /// Ne s'affiche qu'une seule et unique fois pour chaque fonctionnalité.
@@ -153,7 +154,7 @@ class _FeatureDiscoveryBubbleState extends State<FeatureDiscoveryBubble> with Si
                           constraints: const BoxConstraints(),
                           icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 18),
                           onPressed: _dismiss,
-                          tooltip: "Fermer",
+                          tooltip: AppL10n.tr(context, fr: "Fermer", en: "Close", pt: "Fechar", es: "Cerrar", it: "Chiudi"),
                         ),
                       ],
                     ),
@@ -187,19 +188,19 @@ class _FeatureDiscoveryBubbleState extends State<FeatureDiscoveryBubble> with Si
                               )
                             ],
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                "Compris !",
-                                style: TextStyle(
+                                AppL10n.tr(context, fr: "Compris !", en: "Got it!", pt: "Entendi !", es: "¡Entendido!", it: "Capito!"),
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              SizedBox(width: 4),
-                              Icon(Icons.check_rounded, color: Colors.white, size: 14),
+                              const SizedBox(width: 4),
+                              const Icon(Icons.check_rounded, color: Colors.white, size: 14),
                             ],
                           ),
                         ),

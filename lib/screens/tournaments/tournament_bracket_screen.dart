@@ -16,6 +16,7 @@ import '../../services/tournament_pdf_service.dart';
 import '../../services/whatsapp_share_service.dart';
 import '../../services/jat_authorization_service.dart';
 import '../../theme/colors.dart';
+import '../../utils/l10n_helper.dart';
 import '../../widgets/add_pair_autocomplete_dialog.dart';
 import '../../widgets/court_schedule_presets_dialog.dart';
 import 'jat_draw_ceremony_screen.dart';
@@ -760,7 +761,7 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                     children: [
                       Flexible(
                         child: Text(
-                          isBr ? "CHAVE DO TORNEIO" : "COCKPIT DU TOURNOI",
+                          AppL10n.tr(context, fr: "COCKPIT DU TOURNOI", en: "TOURNAMENT COCKPIT", pt: "CHAVE DO TORNEIO", es: "COCKPIT DEL TORNEO", it: "COCKPIT DEL TORNEO"),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 12.5,
@@ -827,14 +828,14 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: AppColors.gold.withValues(alpha: 0.7), width: 1.0),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.cached_rounded, color: AppColors.gold, size: 14),
-                  SizedBox(width: 4),
+                  const Icon(Icons.cached_rounded, color: AppColors.gold, size: 14),
+                  const SizedBox(width: 4),
                   Text(
-                    "Rotations",
-                    style: TextStyle(
+                    AppL10n.tr(context, fr: "Rotations", en: "Rotations", pt: "Rotações", es: "Rotaciones", it: "Rotazioni"),
+                    style: const TextStyle(
                       color: AppColors.gold,
                       fontSize: 11,
                       fontWeight: FontWeight.w900,
@@ -865,14 +866,14 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                   ),
                 ],
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.ios_share_rounded, color: Color(0xFF0F172A), size: 14),
-                  SizedBox(width: 4),
+                  const Icon(Icons.ios_share_rounded, color: Color(0xFF0F172A), size: 14),
+                  const SizedBox(width: 4),
                   Text(
-                    "Exporter",
-                    style: TextStyle(
+                    AppL10n.tr(context, fr: "Exporter", en: "Export", pt: "Exportar", es: "Exportar", it: "Esporta"),
+                    style: const TextStyle(
                       color: Color(0xFF0F172A),
                       fontSize: 11,
                       fontWeight: FontWeight.w900,
@@ -956,7 +957,16 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                   children: [
                     const Icon(Icons.help_outline_rounded, color: AppColors.gold, size: 18),
                     const SizedBox(width: 10),
-                    Text(isBr ? "Guia do Árbitro" : "Guide JAT & Tirage", style: const TextStyle(color: Colors.white, fontSize: 13)),
+                    Text(
+                      AppL10n.tr(context,
+                        fr: "Guide JAT & Tirage",
+                        en: "Referee & Draw Guide",
+                        pt: "Guia do Árbitro",
+                        es: "Guía del Árbitro y Sorteo",
+                        it: "Guida Arbitro e Sorteggio",
+                      ),
+                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                    ),
                   ],
                 ),
               ),
@@ -966,18 +976,26 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                   children: [
                     Icon(_isHeaderCollapsed ? Icons.unfold_more_rounded : Icons.unfold_less_rounded, color: Colors.white70, size: 18),
                     const SizedBox(width: 10),
-                    Text(_isHeaderCollapsed ? "Afficher l'en-tête" : "Masquer l'en-tête", style: const TextStyle(color: Colors.white, fontSize: 13)),
+                    Text(
+                      _isHeaderCollapsed
+                          ? AppL10n.tr(context, fr: "Afficher l'en-tête", en: "Show header", pt: "Mostrar cabeçalho", es: "Mostrar encabezado", it: "Mostra intestazione")
+                          : AppL10n.tr(context, fr: "Masquer l'en-tête", en: "Hide header", pt: "Ocultar cabeçalho", es: "Ocultar encabezado", it: "Nascondi intestazione"),
+                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                    ),
                   ],
                 ),
               ),
               if (!_isAuthorizedUser)
                 PopupMenuItem(
                   value: 'spectator',
-                  child: const Row(
+                  child: Row(
                     children: [
-                      Icon(Icons.visibility_rounded, color: Colors.white70, size: 18),
-                      SizedBox(width: 10),
-                      Text("Accès JAT officiel", style: TextStyle(color: Colors.white, fontSize: 13)),
+                      const Icon(Icons.visibility_rounded, color: Colors.white70, size: 18),
+                      const SizedBox(width: 10),
+                      Text(
+                        AppL10n.tr(context, fr: "Accès JAT officiel", en: "Official Referee Access", pt: "Acesso Oficial de Árbitro", es: "Acceso Oficial de Árbitro", it: "Accesso Ufficiale Arbitro"),
+                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                      ),
                     ],
                   ),
                 ),
@@ -985,11 +1003,14 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                 const PopupMenuDivider(),
                 PopupMenuItem(
                   value: 'reset',
-                  child: const Row(
+                  child: Row(
                     children: [
-                      Icon(Icons.delete_sweep_rounded, color: Colors.redAccent, size: 18),
-                      SizedBox(width: 10),
-                      Text("Réinitialiser le Tableau", style: TextStyle(color: Colors.redAccent, fontSize: 13)),
+                      const Icon(Icons.delete_sweep_rounded, color: Colors.redAccent, size: 18),
+                      const SizedBox(width: 10),
+                      Text(
+                        AppL10n.tr(context, fr: "Réinitialiser le Tableau", en: "Reset Bracket", pt: "Redefinir Chave", es: "Reiniciar Cuadro", it: "Reimposta Tabellone"),
+                        style: const TextStyle(color: Colors.redAccent, fontSize: 13),
+                      ),
                     ],
                   ),
                 ),
@@ -1009,29 +1030,58 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF0F172A),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.sports_score_rounded, color: AppColors.gold, size: 24),
-            SizedBox(width: 8),
+            const Icon(Icons.sports_score_rounded, color: AppColors.gold, size: 24),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
-                "Accès Juge-Arbitre (JAT)",
-                style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                AppL10n.tr(
+                  context,
+                  fr: "Accès Juge-Arbitre (JAT)",
+                  en: "Official Referee Access",
+                  pt: "Acesso de Árbitro Geral",
+                  es: "Acceso de Juez-Árbitro",
+                  it: "Accesso Giudice Arbitro",
+                ),
+                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
           ],
         ),
         content: Text(
-          "Ce tournoi et son tableau officiel sont sous la responsabilité de $name.\n\n"
-          "Conformément au règlement fédéral, seuls les Juges-Arbitres officiellement répertoriés dans notre base de données ont les droits pour saisir les scores, générer les poules et modifier les matchs.\n\n"
-          "Compte actuel : ${FirebaseAuth.instance.currentUser?.email ?? 'Non connecté'}\n"
-          "Si vous êtes l'arbitre officiel, connectez-vous avec votre adresse email accréditée pour activer vos accès JAT automatiquement.",
+          AppL10n.tr(
+            context,
+            fr: "Ce tournoi et son tableau officiel sont sous la responsabilité de $name.\n\n"
+                "Conformément au règlement fédéral, seuls les Juges-Arbitres officiellement répertoriés dans notre base de données ont les droits pour saisir les scores, générer les poules et modifier les matchs.\n\n"
+                "Compte actuel : ${FirebaseAuth.instance.currentUser?.email ?? 'Non connecté'}\n"
+                "Si vous êtes l'arbitre officiel, connectez-vous avec votre adresse email accréditée pour activer vos accès JAT automatiquement.",
+            en: "This tournament and official draw are managed by $name.\n\n"
+                "In accordance with official regulations, only certified referees have permission to enter scores, generate pools, and modify matches.\n\n"
+                "Current account: ${FirebaseAuth.instance.currentUser?.email ?? 'Not connected'}\n"
+                "If you are the official referee, log in with your accredited email to automatically activate access.",
+            pt: "Este torneio e sua chave oficial estão sob a responsabilidade de $name.\n\n"
+                "De acordo com as regras oficiais, somente árbitros certificados têm permissão para registrar placares, gerar grupos e modificar jogos.\n\n"
+                "Conta atual: ${FirebaseAuth.instance.currentUser?.email ?? 'Desconectado'}\n"
+                "Se você é o árbitro oficial, faça login com seu e-mail cadastrado para ativar o acesso de árbitro automaticamente.",
+            es: "Este torneo y su cuadro oficial están bajo la responsabilidad de $name.\n\n"
+                "De acuerdo con el reglamento oficial, solo los jueces-árbitros certificados tienen permisos para introducir resultados, generar grupos y modificar partidos.\n\n"
+                "Cuenta actual: ${FirebaseAuth.instance.currentUser?.email ?? 'No conectado'}\n"
+                "Si eres el árbitro oficial, inicia sesión con tu email acreditado para activar el acceso automáticamente.",
+            it: "Questo torneo e il suo tabellone ufficiale sono sotto la responsabilità di $name.\n\n"
+                "In conformità con il regolamento ufficiale, solo gli arbitri certificati possono inserire i punteggi, generare i gironi e modificare le partite.\n\n"
+                "Account attuale: ${FirebaseAuth.instance.currentUser?.email ?? 'Non connesso'}\n"
+                "Se sei l'arbitro ufficiale, accedi con la tua email accreditata per attivare automaticamente l'accesso.",
+          ),
           style: const TextStyle(color: Colors.white70, fontSize: 13),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text("Compris", style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold)),
+            child: Text(
+              AppL10n.tr(context, fr: "Compris", en: "Got it", pt: "Entendi", es: "Entendido", it: "Ho capito"),
+              style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -1149,21 +1199,35 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                       child: const Icon(Icons.menu_book_rounded, color: AppColors.gold, size: 22),
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "Guide JAT · Tableaux & Tirage",
-                            style: TextStyle(
+                            AppL10n.tr(
+                              context,
+                              fr: "Guide JAT · Tableaux & Tirage",
+                              en: "Referee Guide · Draws & Ceremony",
+                              pt: "Guia do Árbitro · Chaves & Sorteio",
+                              es: "Guía del Árbitro · Cuadros & Sorteo",
+                              it: "Guida Arbitro · Tabelloni & Sorteggio",
+                            ),
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 16,
                               fontWeight: FontWeight.w900,
                             ),
                           ),
                           Text(
-                            "Pilotage direct des tableaux & tirage au sort certifié",
-                            style: TextStyle(
+                            AppL10n.tr(
+                              context,
+                              fr: "Pilotage direct des tableaux & tirage au sort certifié",
+                              en: "Direct draw control & certified public draw ceremony",
+                              pt: "Controle direto das chaves & sorteio oficial certificado",
+                              es: "Control directo de cuadros y sorteo oficial certificado",
+                              it: "Gestione diretta tabelloni e sorteggio ufficiale",
+                            ),
+                            style: const TextStyle(
                               color: Colors.white60,
                               fontSize: 11,
                             ),
@@ -1186,40 +1250,110 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                         step: "1",
                         icon: Icons.cloud_sync_rounded,
                         accentColor: AppColors.gold,
-                        title: "Zéro Ressaisie · Connecté à Ten'Up",
-                        description: "Le tournoi, ses catégories (DH, DD, DX) et vos coordonnées JAT sont déjà automatiquement synchronisés. Aucun besoin de recréer le tournoi !",
+                        title: AppL10n.tr(
+                          context,
+                          fr: "Zéro Ressaisie · Connecté à Ten'Up",
+                          en: "Zero Retyping · Fast Sync",
+                          pt: "Sincronização Rápida · Sem Retrabalho",
+                          es: "Sincronización Rápida · Cero Retrabajo",
+                          it: "Sincronizzazione Rapida · Nessun Errore",
+                        ),
+                        description: AppL10n.tr(
+                          context,
+                          fr: "Le tournoi, ses catégories (DH, DD, DX) et vos coordonnées JAT sont déjà automatiquement synchronisés. Aucun besoin de recréer le tournoi !",
+                          en: "The tournament, categories, and referee credentials are automatically synchronized.",
+                          pt: "O torneio, as categorias (Dupla Masc, Fem, Mista) e seus dados de árbitro já estão sincronizados automaticamente.",
+                          es: "El torneo, sus categorías y tus datos de árbitro ya están sincronizados automáticamente.",
+                          it: "Il torneo, le categorie e i tuoi dati arbitro sono già sincronizzati automaticamente.",
+                        ),
                       ),
                       const SizedBox(height: 12),
                       _buildJatGuideStepCard(
                         step: "2",
                         icon: Icons.content_paste_rounded,
                         accentColor: const Color(0xFF38BDF8),
-                        title: "Importation Instantanée des Paires",
-                        description: "Dans l'onglet 'Paires', appuyez sur 'Coller' pour importer votre listing de Ten'Up en 1 clic. Tous les séparateurs et numéros de lignes sont automatiquement reconnus.",
+                        title: AppL10n.tr(
+                          context,
+                          fr: "Importation Instantanée des Paires",
+                          en: "Instant Pair Import",
+                          pt: "Importação Instantânea de Duplas",
+                          es: "Importación Instantánea de Parejas",
+                          it: "Importazione Istantanea delle Coppie",
+                        ),
+                        description: AppL10n.tr(
+                          context,
+                          fr: "Dans l'onglet 'Paires', appuyez sur 'Coller' pour importer votre listing de Ten'Up en 1 clic. Tous les séparateurs et numéros de lignes sont automatiquement reconnus.",
+                          en: "In the 'Pairs' tab, paste your roster in 1 tap. Separators and line numbers are recognized automatically.",
+                          pt: "Na aba 'Duplas', cole a lista de inscritos em 1 toque. Separadores e rankings são reconhecidos automaticamente.",
+                          es: "En la pestaña 'Parejas', pega tu lista en 1 clic. Separadores y rankings se reconocen automáticamente.",
+                          it: "Nella scheda 'Coppie', incolla il tuo elenco in 1 tocco. Separatori e classifiche sono riconosciuti automaticamente.",
+                        ),
                       ),
                       const SizedBox(height: 12),
                       _buildJatGuideStepCard(
                         step: "3",
                         icon: Icons.casino_rounded,
                         accentColor: AppColors.coral,
-                        title: "Cérémonie du Tirage au Sort FFT",
-                        description: "Effectuez le tirage en direct devant les joueurs avec les règles France FFT (TS1 en bas, TS2 en haut). L'animation génère automatiquement le Procès-Verbal horodaté.",
+                        title: AppL10n.tr(
+                          context,
+                          fr: "Cérémonie du Tirage au Sort FFT",
+                          en: "Official Public Draw Ceremony",
+                          pt: "Cerimônia do Sorteio da Chave",
+                          es: "Ceremonia de Sorteo Oficial",
+                          it: "Cerimonia di Sorteggio Ufficiale",
+                        ),
+                        description: AppL10n.tr(
+                          context,
+                          fr: "Effectuez le tirage en direct devant les joueurs avec les règles France FFT (TS1 en bas, TS2 en haut). L'animation génère automatiquement le Procès-Verbal horodaté.",
+                          en: "Run live draw ceremony in front of players with official seeding rules. Automatically generates timestamped report.",
+                          pt: "Realize o sorteio ao vivo na presença dos atletas com regras oficiais de cabeças de chave. Gera súmula oficial e ata auditada.",
+                          es: "Realiza el sorteo en directo ante los jugadores con reglas oficiales. Genera acta oficial con fecha y hora.",
+                          it: "Effettua il sorteggio dal vivo davanti ai giocatori con le regole ufficiali. Genera verbale ufficiale con data e ora.",
+                        ),
                       ),
                       const SizedBox(height: 12),
                       _buildJatGuideStepCard(
                         step: "4",
                         icon: Icons.sports_score_rounded,
                         accentColor: const Color(0xFF22C55E),
-                        title: "Gestion des Tableaux & Résultats",
-                        description: "Basculez entre Vue Arbre et Vue Liste avec filtres par tour (1/8, Quarts, Demis, Finale). Saisissez les scores, validez les vainqueurs et lancez les appels de terrains.",
+                        title: AppL10n.tr(
+                          context,
+                          fr: "Gestion des Tableaux & Résultats",
+                          en: "Draws & Results Management",
+                          pt: "Gestão das Chaves & Resultados",
+                          es: "Gestión de Cuadros & Resultados",
+                          it: "Gestione Tabelloni & Risultati",
+                        ),
+                        description: AppL10n.tr(
+                          context,
+                          fr: "Basculez entre Vue Arbre et Vue Liste avec filtres par tour (1/8, Quarts, Demis, Finale). Saisissez les scores, validez les vainqueurs et lancez les appels de terrains.",
+                          en: "Switch between Tree and List view. Enter scores, confirm winners, and call players to courts.",
+                          pt: "Alterne entre Chave em Árvore e Lista por rodadas (Oitavas, Quartas, Semis, Final). Lance os placares, valide os vencedores e chame as quadras.",
+                          es: "Alterna entre Árbol y Lista por rondas. Introduce resultados, valida ganadores y llama a pista.",
+                          it: "Alterna tra vista Albero e Lista. Inserisci i punteggi, convalida i vincitori e chiama i campi.",
+                        ),
                       ),
                       const SizedBox(height: 12),
                       _buildJatGuideStepCard(
                         step: "5",
                         icon: Icons.picture_as_pdf_rounded,
                         accentColor: const Color(0xFFA855F7),
-                        title: "Export PV Global MOJA & WhatsApp",
-                        description: "Générez d'un seul geste le dossier PDF A4 complet (tous tableaux DH, DD, DX) avec signature JAT ou copiez le texte formaté prêt à coller dans MOJA.",
+                        title: AppL10n.tr(
+                          context,
+                          fr: "Export PV Global MOJA & WhatsApp",
+                          en: "Full PDF Export & Sharing",
+                          pt: "Exportação de Súmula Oficial & WhatsApp",
+                          es: "Exportación de Acta Oficial & WhatsApp",
+                          it: "Esportazione Verbale Ufficiale & WhatsApp",
+                        ),
+                        description: AppL10n.tr(
+                          context,
+                          fr: "Générez d'un seul geste le dossier PDF A4 complet (tous tableaux DH, DD, DX) avec signature JAT ou copiez le texte formaté prêt à coller dans MOJA.",
+                          en: "Generate complete A4 PDF draw report with referee signature or share results directly to WhatsApp.",
+                          pt: "Gere em 1 toque o PDF A4 completo com todas as chaves e assinatura do árbitro, ou compartilhe o resumo formatado no WhatsApp.",
+                          es: "Genera en 1 toque el PDF A4 completo con firma del árbitro o comparte el resumen formateado por WhatsApp.",
+                          it: "Genera in 1 tocco il PDF A4 completo con firma dell'arbitro o condividi il riassunto formattato su WhatsApp.",
+                        ),
                       ),
                     ],
                   ),
@@ -1235,7 +1369,17 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       elevation: 4,
                     ),
-                    child: const Text("Compris, c'est parti !", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14)),
+                    child: Text(
+                      AppL10n.tr(
+                        context,
+                        fr: "Compris, c'est parti !",
+                        en: "Got it, let's go!",
+                        pt: "Entendi, vamos começar!",
+                        es: "¡Entendido, vamos!",
+                        it: "Ho capito, andiamo!",
+                      ),
+                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
+                    ),
                   ),
                 ),
               ],
@@ -2658,32 +2802,62 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
 
     if (!step1Complete) {
       currentStep = 0;
-      nextTitle = "Inscrire les Paires";
-      nextSubtitle = "Ajoutez au moins 4 paires (actuel: $pairCount) avant le tirage.";
+      nextTitle = AppL10n.tr(context, fr: "Inscrire les Paires", en: "Register Pairs", pt: "Inscrever Duplas", es: "Inscribir Parejas", it: "Iscrivi Coppie");
+      nextSubtitle = AppL10n.tr(context,
+        fr: "Ajoutez au moins 4 paires (actuel: $pairCount) avant le tirage.",
+        en: "Add at least 4 pairs (current: $pairCount) before draw.",
+        pt: "Adicione pelo menos 4 duplas (atual: $pairCount) antes do sorteio.",
+        es: "Añade al menos 4 parejas (actual: $pairCount) antes del sorteo.",
+        it: "Aggiungi almeno 4 coppie (attuale: $pairCount) prima del sorteggio.",
+      );
       nextIcon = Icons.group_add_rounded;
       onNext = () => _tabController.animateTo(2);
     } else if (!step2Complete) {
       currentStep = 1;
-      nextTitle = "Effectuer le Tirage au Sort";
-      nextSubtitle = "$pairCount paires prêtes. Lancez la cérémonie officielle FFT.";
+      nextTitle = AppL10n.tr(context, fr: "Effectuer le Tirage au Sort", en: "Run Draw Ceremony", pt: "Realizar o Sorteio da Chave", es: "Realizar el Sorteo", it: "Effettua il Sorteggio");
+      nextSubtitle = AppL10n.tr(context,
+        fr: "$pairCount paires prêtes. Lancez la cérémonie officielle FFT.",
+        en: "$pairCount pairs ready. Launch the official ceremony.",
+        pt: "$pairCount duplas confirmadas. Inicie a cerimônia oficial do sorteio.",
+        es: "$pairCount parejas listas. Inicia la ceremonia oficial del sorteo.",
+        it: "$pairCount coppie pronte. Avvia la cerimonia ufficiale del sorteggio.",
+      );
       nextIcon = Icons.casino_rounded;
       onNext = () => _openDrawCeremony(bracket);
     } else if (!step3Complete) {
       currentStep = 2;
-      nextTitle = "Affecter Terrains & Horaires";
-      nextSubtitle = "Organisez les rotations sur les ${bracket.numCourts} terrains.";
+      nextTitle = AppL10n.tr(context, fr: "Affecter Terrains & Horaires", en: "Assign Courts & Times", pt: "Definir Quadras & Horários", es: "Asignar Pistas & Horarios", it: "Assegna Campi & Orari");
+      nextSubtitle = AppL10n.tr(context,
+        fr: "Organisez les rotations sur les ${bracket.numCourts} terrains.",
+        en: "Manage rotations on the ${bracket.numCourts} courts.",
+        pt: "Organize as rotações nas ${bracket.numCourts} quadras.",
+        es: "Organiza las rotaciones en las ${bracket.numCourts} pistas.",
+        it: "Organizza le rotazioni sui ${bracket.numCourts} campi.",
+      );
       nextIcon = Icons.calendar_month_rounded;
       onNext = () => _openCourtSchedule(bracket);
     } else if (!step4Complete) {
       currentStep = 3;
-      nextTitle = "Saisir les Scores en Direct";
-      nextSubtitle = "$completedMatches / $totalMatches matches terminés. Lancez les rencontres.";
+      nextTitle = AppL10n.tr(context, fr: "Saisir les Scores en Direct", en: "Enter Live Scores", pt: "Registrar Placares ao Vivo", es: "Introducir Resultados en Vivo", it: "Inserisci Punteggi dal Vivo");
+      nextSubtitle = AppL10n.tr(context,
+        fr: "$completedMatches / $totalMatches matches terminés. Lancez les rencontres.",
+        en: "$completedMatches / $totalMatches matches done. Start matches.",
+        pt: "$completedMatches / $totalMatches jogos finalizados. Inicie as partidas.",
+        es: "$completedMatches / $totalMatches partidos finalizados. Inicia los partidos.",
+        it: "$completedMatches / $totalMatches partite completate. Avvia i match.",
+      );
       nextIcon = Icons.sports_tennis_rounded;
       onNext = () => _tabController.animateTo(0);
     } else {
       currentStep = 4;
-      nextTitle = "Télécharger Dossier & Clôturer";
-      nextSubtitle = "Tous les matches sont joués ! Exportez le rapport officiel FFT.";
+      nextTitle = AppL10n.tr(context, fr: "Télécharger Dossier & Clôturer", en: "Download Report & Close", pt: "Baixar Súmula Oficial & Concluir", es: "Descargar Acta & Cerrar", it: "Scarica Verbale & Chiudi");
+      nextSubtitle = AppL10n.tr(context,
+        fr: "Tous les matches sont joués ! Exportez le rapport officiel FFT.",
+        en: "All matches played! Export official report.",
+        pt: "Todos os jogos foram disputados! Exporte a ata e súmula oficial.",
+        es: "¡Todos los partidos jugados! Exporta el informe oficial.",
+        it: "Tutte le partite giocate! Esporta il verbale ufficiale.",
+      );
       nextIcon = Icons.verified_rounded;
       onNext = () => _showExportShareModal();
     }
@@ -2708,7 +2882,7 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
 
   Widget _buildJatWorkflowStatusBar(TournamentBracket bracket, JatWorkflowStatus status) {
     final user = context.watch<AppState>().currentUser;
-    final isBr = user?.isBrazilian == true || (widget.tournament.country ?? '').toUpperCase() == 'BR';
+    final isBr = user?.isBrazilian == true || (widget.tournament.country ?? '').toUpperCase() == 'BR' || AppL10n.code(context) == 'pt';
     final totalMatches = status.totalMatches;
     final completedMatches = status.completedMatches;
     final ratio = totalMatches > 0 ? (completedMatches / totalMatches).clamp(0.0, 1.0) : 0.0;
@@ -2736,10 +2910,8 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
           const SizedBox(width: 8),
           Text(
             isDone
-                ? (isBr ? "Torneio Finalizado ($percent%)" : "Tournoi Terminé ($percent%)")
-                : (isBr
-                    ? "$completedMatches / $totalMatches jogos ($percent%)"
-                    : "$completedMatches / $totalMatches matches ($percent%)"),
+                ? AppL10n.tr(context, fr: "Tournoi Terminé ($percent%)", en: "Tournament Finished ($percent%)", pt: "Torneio Finalizado ($percent%)", es: "Torneo Finalizado ($percent%)", it: "Torneo Terminato ($percent%)")
+                : "$completedMatches / $totalMatches ${AppL10n.tr(context, fr: 'matches', en: 'matches', pt: 'jogos', es: 'partidos', it: 'partite')} ($percent%)",
             style: TextStyle(
               color: isDone ? Colors.greenAccent : Colors.white,
               fontSize: 11.5,
@@ -2782,7 +2954,9 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    isDone ? "Export FFT" : (isBr ? "Ação" : "Action"),
+                    isDone
+                        ? AppL10n.tr(context, fr: "Export FFT", en: "Export", pt: "Exportar", es: "Exportar", it: "Esporta")
+                        : AppL10n.tr(context, fr: "Action", en: "Action", pt: "Ação", es: "Acción", it: "Azione"),
                     style: TextStyle(
                       color: isDone ? Colors.white : const Color(0xFF0F172A),
                       fontSize: 10.5,
@@ -2801,14 +2975,39 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
   Widget _buildJatWorkflowStepper(TournamentBracket bracket) {
     final status = _getWorkflowStatus(bracket);
     final user = context.watch<AppState>().currentUser;
-    final isBr = user?.isBrazilian == true || (widget.tournament.country ?? '').toUpperCase() == 'BR';
+    final isBr = user?.isBrazilian == true || (widget.tournament.country ?? '').toUpperCase() == 'BR' || AppL10n.code(context) == 'pt';
 
     final steps = [
-      {'title': isBr ? 'Inscrição' : '1. Paires', 'icon': Icons.groups_rounded, 'complete': status.step1Complete, 'index': 0},
-      {'title': isBr ? 'Sorteio' : '2. Tirage', 'icon': Icons.casino_rounded, 'complete': status.step2Complete, 'index': 1},
-      {'title': isBr ? 'Quadras' : '3. Terrains', 'icon': Icons.calendar_month_rounded, 'complete': status.step3Complete, 'index': 2},
-      {'title': isBr ? 'Placares' : '4. Scores', 'icon': Icons.sports_tennis_rounded, 'complete': status.step4Complete, 'index': 3},
-      {'title': isBr ? 'Encerramento' : '5. Clôture', 'icon': Icons.verified_rounded, 'complete': status.step5Complete, 'index': 4},
+      {
+        'title': AppL10n.tr(context, fr: '1. Paires', en: '1. Pairs', pt: '1. Inscrição', es: '1. Parejas', it: '1. Coppie'),
+        'icon': Icons.groups_rounded,
+        'complete': status.step1Complete,
+        'index': 0,
+      },
+      {
+        'title': AppL10n.tr(context, fr: '2. Tirage', en: '2. Draw', pt: '2. Sorteio', es: '2. Sorteo', it: '2. Sorteggio'),
+        'icon': Icons.casino_rounded,
+        'complete': status.step2Complete,
+        'index': 1,
+      },
+      {
+        'title': AppL10n.tr(context, fr: '3. Terrains', en: '3. Courts', pt: '3. Quadras', es: '3. Pistas', it: '3. Campi'),
+        'icon': Icons.calendar_month_rounded,
+        'complete': status.step3Complete,
+        'index': 2,
+      },
+      {
+        'title': AppL10n.tr(context, fr: '4. Scores', en: '4. Scores', pt: '4. Placares', es: '4. Marcadores', it: '4. Punteggi'),
+        'icon': Icons.sports_tennis_rounded,
+        'complete': status.step4Complete,
+        'index': 3,
+      },
+      {
+        'title': AppL10n.tr(context, fr: '5. Clôture', en: '5. Wrap-up', pt: '5. Encerramento', es: '5. Cierre', it: '5. Chiusura'),
+        'icon': Icons.verified_rounded,
+        'complete': status.step5Complete,
+        'index': 4,
+      },
     ];
 
     return Container(
@@ -2875,25 +3074,25 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                     _tabController.animateTo(2);
                   } else if (stepIdx == 1) {
                     if (!status.step1Complete) {
-                      _showLockedStepAlert("Inscrivez au moins 4 paires avant de procéder au tirage.");
+                      _showLockedStepAlert(AppL10n.tr(context, fr: "Inscrivez au moins 4 paires avant de procéder au tirage.", en: "Register at least 4 pairs before the draw.", pt: "Inscreva pelo menos 4 duplas antes de realizar o sorteio.", es: "Inscribe al menos 4 parejas antes del sorteo.", it: "Iscrivi almeno 4 coppie prima del sorteggio."));
                     } else {
                       _openDrawCeremony(bracket);
                     }
                   } else if (stepIdx == 2) {
                     if (!status.step2Complete) {
-                      _showLockedStepAlert("Générez le tableau ou les poules avant de configurer les terrains.");
+                      _showLockedStepAlert(AppL10n.tr(context, fr: "Générez le tableau ou les poules avant de configurer les terrains.", en: "Generate the bracket or groups before configuring courts.", pt: "Gere a chave ou grupos antes de configurar as quadras.", es: "Genera el cuadro o grupos antes de configurar las pistas.", it: "Genera il tabellone o i gironi prima di configurare i campi."));
                     } else {
                       _openCourtSchedule(bracket);
                     }
                   } else if (stepIdx == 3) {
                     if (!status.step2Complete) {
-                      _showLockedStepAlert("Générez le tableau avant de renseigner les scores.");
+                      _showLockedStepAlert(AppL10n.tr(context, fr: "Générez le tableau avant de renseigner les scores.", en: "Generate the bracket before entering scores.", pt: "Gere a chave antes de preencher os placares.", es: "Genera el cuadro antes de ingresar los resultados.", it: "Genera il tabellone prima di inserire i punteggi."));
                     } else {
                       _tabController.animateTo(0);
                     }
                   } else if (stepIdx == 4) {
                     if (!status.step4Complete) {
-                      _showLockedStepAlert("Tous les matches doivent être terminés (${status.completedMatches}/${status.totalMatches}) avant de clôturer.");
+                      _showLockedStepAlert(AppL10n.tr(context, fr: "Tous les matches doivent être terminés (${status.completedMatches}/${status.totalMatches}) avant de clôturer.", en: "All matches must be finished (${status.completedMatches}/${status.totalMatches}) before closing.", pt: "Todos os jogos devem estar finalizados (${status.completedMatches}/${status.totalMatches}) antes de encerrar.", es: "Todos los partidos deben finalizar (${status.completedMatches}/${status.totalMatches}) antes de cerrar.", it: "Tutte le partite devono essere terminate (${status.completedMatches}/${status.totalMatches}) prima di chiudere."));
                     } else {
                       _showExportShareModal();
                     }
@@ -2967,7 +3166,7 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    "Étape ${status.currentStep + 1}/5 : ${status.nextActionTitle}",
+                    "${AppL10n.tr(context, fr: 'Étape', en: 'Step', pt: 'Etapa', es: 'Paso', it: 'Fase')} ${status.currentStep + 1}/5 : ${status.nextActionTitle}",
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 10.5,
@@ -2979,7 +3178,7 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                 ),
                 if (status.totalMatches > 0)
                   Text(
-                    "${status.completedMatches}/${status.totalMatches} matches (${((status.completedMatches / status.totalMatches) * 100).round()}%)",
+                    "${status.completedMatches}/${status.totalMatches} ${AppL10n.tr(context, fr: 'matches', en: 'matches', pt: 'jogos', es: 'partidos', it: 'partite')} (${((status.completedMatches / status.totalMatches) * 100).round()}%)",
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 10,
@@ -2988,7 +3187,7 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                   )
                 else
                   Text(
-                    "${status.pairCount} paires",
+                    "${status.pairCount} ${AppL10n.tr(context, fr: 'paires', en: 'pairs', pt: 'duplas', es: 'parejas', it: 'coppie')}",
                     style: TextStyle(
                       color: status.step1Complete ? Colors.greenAccent : Colors.amberAccent,
                       fontSize: 10,
@@ -3033,9 +3232,16 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      "TOUR DE CONTRÔLE JAT",
-                      style: TextStyle(
+                    Text(
+                      AppL10n.tr(
+                        context,
+                        fr: "TOUR DE CONTRÔLE JAT",
+                        en: "REFEREE CONTROL TOWER",
+                        pt: "CENTRAL DE CONTROLE DO ÁRBITRO",
+                        es: "TORRE DE CONTROL DE ARBITRAJE",
+                        it: "TORRE DI CONTROLLO GIUDICE",
+                      ),
+                      style: const TextStyle(
                         color: AppColors.gold,
                         fontWeight: FontWeight.w900,
                         fontSize: 14,
@@ -3044,7 +3250,14 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      "Assistant de configuration pas-à-pas conforme aux règles FFT.",
+                      AppL10n.tr(
+                        context,
+                        fr: "Assistant de configuration pas-à-pas conforme aux règles FFT.",
+                        en: "Step-by-step setup assistant compliant with official rules.",
+                        pt: "Assistente de configuração passo a passo de acordo com as regras oficiais.",
+                        es: "Asistente de configuración paso a paso conforme al reglamento.",
+                        it: "Assistente di configurazione passo a passo conforme al regolamento.",
+                      ),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.75),
                         fontSize: 11,
@@ -3075,10 +3288,17 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                     size: 20,
                   ),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      "1. Inscriptions & Vérification des Paires",
-                      style: TextStyle(
+                      AppL10n.tr(
+                        context,
+                        fr: "1. Inscriptions & Vérification des Paires",
+                        en: "1. Registrations & Pair Verification",
+                        pt: "1. Inscrições & Duplas Confirmadas",
+                        es: "1. Inscripciones & Verificación de Parejas",
+                        it: "1. Iscrizioni & Verifica Coppie",
+                      ),
+                      style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
@@ -3092,7 +3312,7 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      "${status.pairCount} paires (min 4)",
+                      "${status.pairCount} ${AppL10n.tr(context, fr: 'paires (min 4)', en: 'pairs (min 4)', pt: 'duplas (mín. 4)', es: 'parejas (mín. 4)', it: 'coppie (min 4)')}",
                       style: TextStyle(
                         color: status.step1Complete ? Colors.greenAccent : Colors.amberAccent,
                         fontWeight: FontWeight.bold,
@@ -3104,7 +3324,14 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
               ),
               const SizedBox(height: 8),
               Text(
-                "Enregistrez les équipes avec leurs classements FFT officiels. Le système calcule automatiquement le poids des équipes et détermine les têtes de série (TS1, TS2, etc.).",
+                AppL10n.tr(
+                  context,
+                  fr: "Enregistrez les équipes avec leurs classements FFT officiels. Le système calcule automatiquement le poids des équipes et détermine les têtes de série (TS1, TS2, etc.).",
+                  en: "Register teams with official rankings. The system automatically computes seeds (TS1, TS2, etc.).",
+                  pt: "Cadastre as duplas com suas pontuações e rankings oficiais. O sistema calcula automaticamente os cabeças de chave.",
+                  es: "Registra los equipos con sus clasificaciones oficiales. El sistema calcula automáticamente los cabezas de serie.",
+                  it: "Registra le coppie con le loro classifiche ufficiali. Il sistema calcola automaticamente le teste di serie.",
+                ),
                 style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 11, height: 1.3),
               ),
               const SizedBox(height: 10),
@@ -3112,7 +3339,16 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                 width: double.infinity,
                 child: OutlinedButton.icon(
                   icon: const Icon(Icons.group_add_rounded, size: 16),
-                  label: const Text("Gérer la Liste des Paires"),
+                  label: Text(
+                    AppL10n.tr(
+                      context,
+                      fr: "Gérer la Liste des Paires",
+                      en: "Manage Pairs List",
+                      pt: "Gerenciar Lista de Duplas",
+                      es: "Gestionar Lista de Parejas",
+                      it: "Gestisci Lista Coppie",
+                    ),
+                  ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.white,
                     side: const BorderSide(color: Colors.white24),
@@ -3149,8 +3385,22 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                   Expanded(
                     child: Text(
                       isPoolFormat
-                          ? "2. Tirage des Poules & Phase Finale"
-                          : "2. Cérémonie du Tirage au Sort FFT",
+                          ? AppL10n.tr(
+                              context,
+                              fr: "2. Tirage des Poules & Phase Finale",
+                              en: "2. Pools Draw & Final Phase",
+                              pt: "2. Sorteio de Grupos & Fase Final",
+                              es: "2. Sorteo de Grupos & Fase Final",
+                              it: "2. Sorteggio Gironi & Fase Finale",
+                            )
+                          : AppL10n.tr(
+                              context,
+                              fr: "2. Cérémonie du Tirage au Sort FFT",
+                              en: "2. Official Draw Ceremony",
+                              pt: "2. Cerimônia do Sorteio da Chave",
+                              es: "2. Ceremonia del Sorteo Oficial",
+                              it: "2. Cerimonia del Sorteggio Ufficiale",
+                            ),
                       style: TextStyle(
                         color: status.step1Complete ? Colors.white : Colors.white38,
                         fontWeight: FontWeight.bold,
@@ -3163,8 +3413,22 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
               const SizedBox(height: 8),
               Text(
                 status.step1Complete
-                    ? "Toutes les conditions sont remplies ! Lancez le tirage au sort public officiel avec répartition équitable des têtes de série et exempts (BYE)."
-                    : "⚠️ Pré-requis non atteint : ajoutez au moins 4 paires avant de pouvoir effectuer le tirage au sort.",
+                    ? AppL10n.tr(
+                        context,
+                        fr: "Toutes les conditions sont remplies ! Lancez le tirage au sort public officiel avec répartition équitable des têtes de série et exempts (BYE).",
+                        en: "All requirements met! Launch the official public draw with balanced seeding and BYEs.",
+                        pt: "Todas as condições foram atendidas! Inicie o sorteio oficial com distribuição balanceada de cabeças de chave e BYEs.",
+                        es: "¡Todo listo! Inicia el sorteo oficial con distribución equilibrada de cabezas de serie y BYEs.",
+                        it: "Tutte le condizioni soddisfatte! Avvia il sorteggio ufficiale con teste di serie e BYE.",
+                      )
+                    : AppL10n.tr(
+                        context,
+                        fr: "⚠️ Pré-requis non atteint : ajoutez au moins 4 paires avant de pouvoir effectuer le tirage au sort.",
+                        en: "⚠️ Requirement missing: add at least 4 pairs before running the draw.",
+                        pt: "⚠️ Requisito pendente: adicione pelo menos 4 duplas antes de realizar o sorteio.",
+                        es: "⚠️ Requisito no cumplido: añade al menos 4 parejas antes de realizar el sorteo.",
+                        it: "⚠️ Requisito mancante: aggiungi almeno 4 coppie prima di effettuare il sorteggio.",
+                      ),
                 style: TextStyle(
                   color: status.step1Complete ? Colors.white.withValues(alpha: 0.7) : Colors.amberAccent.withValues(alpha: 0.8),
                   fontSize: 11,
@@ -3177,7 +3441,23 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                 child: ElevatedButton.icon(
                   icon: const Icon(Icons.casino_rounded, size: 16),
                   label: Text(
-                    status.step1Complete ? "Lancer le Tirage au Sort FFT" : "Tirage verrouillé (min 4 paires)",
+                    status.step1Complete
+                        ? AppL10n.tr(
+                            context,
+                            fr: "Lancer le Tirage au Sort FFT",
+                            en: "Launch Official Draw Ceremony",
+                            pt: "Iniciar Sorteio Oficial da Chave",
+                            es: "Iniciar Sorteo Oficial",
+                            it: "Avvia Sorteggio Ufficiale",
+                          )
+                        : AppL10n.tr(
+                            context,
+                            fr: "Tirage verrouillé (min 4 paires)",
+                            en: "Draw locked (min 4 pairs)",
+                            pt: "Sorteio bloqueado (mín. 4 duplas)",
+                            es: "Sorteo bloqueado (mín. 4 parejas)",
+                            it: "Sorteggio bloccato (min 4 coppie)",
+                          ),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: status.step1Complete ? AppColors.gold : Colors.white12,
@@ -3204,10 +3484,17 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                 children: [
                   const Icon(Icons.calendar_month_rounded, color: AppColors.gold, size: 20),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      "3. Planning des Terrains & Rotations",
-                      style: TextStyle(
+                      AppL10n.tr(
+                        context,
+                        fr: "3. Planning des Terrains & Rotations",
+                        en: "3. Courts Schedule & Rotations",
+                        pt: "3. Programação de Quadras & Rotações",
+                        es: "3. Programación de Pistas & Rotaciones",
+                        it: "3. Programmazione Campi & Rotazioni",
+                      ),
+                      style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
@@ -3215,14 +3502,21 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                     ),
                   ),
                   Text(
-                    "${bracket.numCourts} courts",
+                    "${bracket.numCourts} ${AppL10n.tr(context, fr: 'courts', en: 'courts', pt: 'quadras', es: 'pistas', it: 'campi')}",
                     style: const TextStyle(color: Colors.white54, fontSize: 10, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
               Text(
-                "Attribuez les terrains et organisez la rotation des matches sur les ${bracket.numCourts} courts pour garantir le temps de repos des joueurs.",
+                AppL10n.tr(
+                  context,
+                  fr: "Attribuez les terrains et organisez la rotation des matches sur les ${bracket.numCourts} courts pour garantir le temps de repos des joueurs.",
+                  en: "Assign courts and manage match rotations across ${bracket.numCourts} courts to respect player rest periods.",
+                  pt: "Atribua as quadras e organize a rotação dos jogos nas ${bracket.numCourts} quadras para garantir o tempo de descanso dos atletas.",
+                  es: "Asigna las pistas y organiza la rotación de partidos en las ${bracket.numCourts} pistas para respetar el descanso.",
+                  it: "Assegna i campi e organizza la rotazione dei match sui ${bracket.numCourts} campi per garantire il riposo dei giocatori.",
+                ),
                 style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 11, height: 1.3),
               ),
               const SizedBox(height: 10),
@@ -3230,7 +3524,16 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                 width: double.infinity,
                 child: OutlinedButton.icon(
                   icon: const Icon(Icons.calendar_month_rounded, size: 16),
-                  label: const Text("Configurer les Terrains & Horaires"),
+                  label: Text(
+                    AppL10n.tr(
+                      context,
+                      fr: "Configurer les Terrains & Horaires",
+                      en: "Configure Courts & Schedule",
+                      pt: "Configurar Quadras & Horários",
+                      es: "Configurar Pistas & Horarios",
+                      it: "Configura Campi & Orari",
+                    ),
+                  ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.white,
                     side: const BorderSide(color: Colors.white24),
@@ -3251,7 +3554,7 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
   // ==========================================
   Widget _buildTournamentProgressBar(TournamentBracket bracket) {
     final user = context.watch<AppState>().currentUser;
-    final isBr = user?.isBrazilian == true || (widget.tournament.country ?? '').toUpperCase() == 'BR';
+    final isBr = user?.isBrazilian == true || (widget.tournament.country ?? '').toUpperCase() == 'BR' || AppL10n.code(context) == 'pt';
     int totalMatches = 0;
     int completedMatches = 0;
 
@@ -3296,7 +3599,14 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
           Text(
             isBr
                 ? "$completedMatches / $totalMatches jogos finalizados ($percent%)"
-                : "$completedMatches / $totalMatches matches terminés ($percent%)",
+                : AppL10n.tr(
+                    context,
+                    fr: "$completedMatches / $totalMatches matches terminés ($percent%)",
+                    en: "$completedMatches / $totalMatches matches finished ($percent%)",
+                    pt: "$completedMatches / $totalMatches jogos finalizados ($percent%)",
+                    es: "$completedMatches / $totalMatches partidos finalizados ($percent%)",
+                    it: "$completedMatches / $totalMatches partite completate ($percent%)",
+                  ),
             style: const TextStyle(
               color: Colors.white70,
               fontSize: 11,
@@ -3361,29 +3671,29 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                   iconMargin: const EdgeInsets.only(bottom: 2),
                   icon: const Icon(Icons.grid_view_rounded, size: 16),
                   text: bracket.pools.length == 1
-                      ? (isBr ? "Grupo Único" : "Poule Unique")
+                      ? AppL10n.tr(context, fr: "Poule Unique", en: "Single Group", pt: "Grupo Único", es: "Grupo Único", it: "Girone Unico")
                       : (bracket.pools.length >= 3
-                          ? (isBr ? "Grupos & 5-7" : "Poules & 5-7")
-                          : (isBr ? "Grupos A & B" : "Poules A & B")),
+                          ? AppL10n.tr(context, fr: "Poules & 5-7", en: "Groups & 5-7", pt: "Grupos & 5-7", es: "Grupos & 5-7", it: "Gironi & 5-7")
+                          : AppL10n.tr(context, fr: "Poules A & B", en: "Groups A & B", pt: "Grupos A & B", es: "Grupos A & B", it: "Gironi A & B")),
                 ),
                 Tab(
                   iconMargin: const EdgeInsets.only(bottom: 2),
                   icon: const Icon(Icons.emoji_events_rounded, size: 16),
                   text: bracket.pools.length == 1
-                      ? (isBr ? "Pódio & Classificação" : "Podium & Classement")
-                      : (isBr ? "Fase Final" : "Phase Finale"),
+                      ? AppL10n.tr(context, fr: "Podium & Classement", en: "Podium & Standings", pt: "Pódio & Classificação", es: "Podio y Clasificación", it: "Podio & Classifica")
+                      : AppL10n.tr(context, fr: "Phase Finale", en: "Final Stage", pt: "Fase Final", es: "Fase Final", it: "Fase Finale"),
                 ),
                 Tab(
                   iconMargin: const EdgeInsets.only(bottom: 2),
                   icon: const Icon(Icons.people_alt_rounded, size: 16),
-                  text: isBr ? "Duplas ($pairsCount)" : "Paires ($pairsCount)",
+                  text: AppL10n.tr(context, fr: "Paires ($pairsCount)", en: "Teams ($pairsCount)", pt: "Duplas ($pairsCount)", es: "Parejas ($pairsCount)", it: "Coppie ($pairsCount)"),
                 ),
               ]
             : [
                 Tab(
                   iconMargin: const EdgeInsets.only(bottom: 2),
                   icon: const Icon(Icons.account_tree_rounded, size: 16),
-                  text: isBr ? "Chave Principal" : "Principal",
+                  text: AppL10n.tr(context, fr: "Principal", en: "Main Draw", pt: "Chave Principal", es: "Cuadro Principal", it: "Tabellone Principale"),
                 ),
                 Tab(
                   iconMargin: const EdgeInsets.only(bottom: 2),
@@ -3394,13 +3704,13 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
                     size: 16,
                   ),
                   text: bracket.pools.isNotEmpty
-                      ? (isBr ? "Grupo 17-20" : "Poule 17-20")
-                      : (isBr ? "Consolação" : "Consolante"),
+                      ? AppL10n.tr(context, fr: "Poule 17-20", en: "Pool 17-20", pt: "Grupo 17-20", es: "Grupo 17-20", it: "Girone 17-20")
+                      : AppL10n.tr(context, fr: "Consolante", en: "Consolation", pt: "Consolação", es: "Consolación", it: "Consolazione"),
                 ),
                 Tab(
                   iconMargin: const EdgeInsets.only(bottom: 2),
                   icon: const Icon(Icons.people_alt_rounded, size: 16),
-                  text: isBr ? "Duplas ($pairsCount)" : "Paires ($pairsCount)",
+                  text: AppL10n.tr(context, fr: "Paires ($pairsCount)", en: "Teams ($pairsCount)", pt: "Duplas ($pairsCount)", es: "Parejas ($pairsCount)", it: "Coppie ($pairsCount)"),
                 ),
               ],
       ),
@@ -3446,8 +3756,22 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
         return _buildJatSetupWizard(bracket);
       }
       return _buildEmptyState(
-        title: "Poules non générées",
-        subtitle: "Le juge-arbitre n'a pas encore publié les poules de ce tableau.",
+        title: AppL10n.tr(
+          context,
+          fr: "Poules non générées",
+          en: "Pools not generated",
+          pt: "Grupos não gerados",
+          es: "Grupos no generados",
+          it: "Gironi non generati",
+        ),
+        subtitle: AppL10n.tr(
+          context,
+          fr: "Le juge-arbitre n'a pas encore publié les poules de ce tableau.",
+          en: "The referee has not published the pools for this draw yet.",
+          pt: "O árbitro geral ainda não publicou os grupos desta chave.",
+          es: "El juez-árbitro aún no ha publicado los grupos de este cuadro.",
+          it: "Il giudice arbitro non ha ancora pubblicato i gironi di questo tabellone.",
+        ),
         actionText: null,
         onAction: null,
       );
@@ -3500,23 +3824,37 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
             child: const Icon(Icons.tune_rounded, color: AppColors.gold, size: 20),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "GESTION DES POULES (JAT)",
-                  style: TextStyle(
+                  AppL10n.tr(
+                    context,
+                    fr: "GESTION DES POULES (JAT)",
+                    en: "POOLS MANAGEMENT",
+                    pt: "GESTÃO DE GRUPOS",
+                    es: "GESTIÓN DE GRUPOS",
+                    it: "GESTIONE GIRONI",
+                  ),
+                  style: const TextStyle(
                     color: AppColors.gold,
                     fontWeight: FontWeight.w900,
                     fontSize: 12,
                     letterSpacing: 0.5,
                   ),
                 ),
-                SizedBox(height: 2),
+                const SizedBox(height: 2),
                 Text(
-                  "Réordonnez les paires ou basculez de poule au millimètre",
-                  style: TextStyle(
+                  AppL10n.tr(
+                    context,
+                    fr: "Réordonnez les paires ou basculez de poule au millimètre",
+                    en: "Reorder pairs or switch pools easily",
+                    pt: "Reorganize as duplas ou altere os grupos facilmente",
+                    es: "Reordena las parejas o cambia de grupo fácilmente",
+                    it: "Riordina le coppie o sposta tra gironi con facilità",
+                  ),
+                  style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 10,
                   ),
@@ -3533,9 +3871,16 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
               elevation: 2,
             ),
             icon: const Icon(Icons.swap_horiz_rounded, size: 16),
-            label: const Text(
-              "Organiser",
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+            label: Text(
+              AppL10n.tr(
+                context,
+                fr: "Organiser",
+                en: "Organize",
+                pt: "Organizar",
+                es: "Organizar",
+                it: "Organizza",
+              ),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
             ),
             onPressed: () => _showPoolPairReorganizerModal(bracket),
           ),

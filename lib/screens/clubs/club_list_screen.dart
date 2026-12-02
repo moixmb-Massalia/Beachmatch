@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/club.dart';
 import '../../theme/colors.dart';
+import '../../utils/l10n_helper.dart';
 import '../../services/sound_service.dart';
 import '../../providers/app_state.dart';
 import 'club_detail_screen.dart';
@@ -290,7 +291,7 @@ class _ClubListScreenState extends State<ClubListScreen> {
                 });
               },
               decoration: InputDecoration(
-                hintText: isBr ? 'Buscar uma arena, cidade...' : 'Rechercher un club, une ville...',
+                hintText: AppL10n.tr(context, fr: 'Rechercher un club, une ville...', en: 'Search a club, city...', pt: 'Buscar uma arena, cidade...', es: 'Buscar un club, ciudad...', it: 'Cerca un circolo, città...'),
                 hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
                 prefixIcon: const Icon(Icons.search, color: AppColors.gold),
                 border: InputBorder.none,

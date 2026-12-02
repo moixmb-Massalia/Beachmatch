@@ -20,6 +20,7 @@ import 'package:geolocator/geolocator.dart';
 import '../services/whatsapp_share_service.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/feature_discovery_bubble.dart';
+import '../utils/l10n_helper.dart';
 
 class MapScreen extends StatefulWidget {
   final CourtModel? initialCourt;
@@ -455,7 +456,9 @@ class _MapScreenState extends State<MapScreen> {
                                         Icon(_showListView ? Icons.map_rounded : Icons.format_list_bulleted_rounded, color: Colors.black, size: 14),
                                         const SizedBox(width: 5),
                                         Text(
-                                          _showListView ? "Carte" : "Liste (${courts.length})",
+                                          _showListView
+                                              ? AppL10n.tr(context, fr: "Carte", en: "Map", pt: "Mapa", es: "Mapa", it: "Mappa")
+                                              : AppL10n.tr(context, fr: "Liste (${courts.length})", en: "List (${courts.length})", pt: "Lista (${courts.length})", es: "Lista (${courts.length})", it: "Elenco (${courts.length})"),
                                           style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 11),
                                         ),
                                       ],
@@ -469,7 +472,14 @@ class _MapScreenState extends State<MapScreen> {
                               controller: _searchController,
                               style: const TextStyle(color: Colors.white),
                               decoration: InputDecoration(
-                                hintText: "Rechercher une ville, un terrain...",
+                                hintText: AppL10n.tr(
+                                  context,
+                                  fr: "Rechercher une ville, un terrain...",
+                                  en: "Search a city, a court...",
+                                  pt: "Buscar cidade, quadra...",
+                                  es: "Buscar ciudad, pista...",
+                                  it: "Cerca una città, un campo...",
+                                ),
                                 hintStyle: const TextStyle(color: Colors.white54),
                                 filled: true,
                                 fillColor: Colors.white.withValues(alpha: 0.1),
@@ -505,12 +515,26 @@ class _MapScreenState extends State<MapScreen> {
                               },
                             ),
 
-                            const FeatureDiscoveryBubble(
+                            FeatureDiscoveryBubble(
                               featureKey: 'map_filters',
-                              title: "Explorez les spots de Beach Tennis",
-                              message: "Filtrez en un clic entre plages libres gratuites et clubs avec filets ou éclairage. Touchez un marqueur pour voir la météo et les infos !",
+                              title: AppL10n.tr(
+                                context,
+                                fr: "Explorez les spots de Beach Tennis 🏖️",
+                                en: "Discover Beach Tennis Spots 🏖️",
+                                pt: "Explore as quadras e arenas 🏖️",
+                                es: "Explora las pistas de Beach Tennis 🏖️",
+                                it: "Esplora i campi di Beach Tennis 🏖️",
+                              ),
+                              message: AppL10n.tr(
+                                context,
+                                fr: "Filtrez en un clic entre plages libres gratuites et clubs avec filets ou éclairage. Touchez un marqueur pour voir la météo et les infos !",
+                                en: "Filter easily between free public beaches and clubs with nets or lighting. Tap any pin to see live weather and spot details!",
+                                pt: "Filtre em 1 toque entre praias públicas gratuitas e arenas com iluminação. Toque no marcador para ver o vento e a previsão !",
+                                es: "Filtra entre playas públicas gratuitas y clubes iluminados. ¡Toca un marcador para ver el viento y los detalles!",
+                                it: "Filtra tra spiagge libere e club con reti o illuminazione. Tocca un marcatore per vedere il meteo e i dettagli!",
+                              ),
                               icon: Icons.map_rounded,
-                              margin: EdgeInsets.only(top: 8, bottom: 4),
+                              margin: const EdgeInsets.only(top: 8, bottom: 4),
                             ),
 
                             // Filtres rapides d'accès & pays
@@ -524,7 +548,7 @@ class _MapScreenState extends State<MapScreen> {
                                       scrollDirection: Axis.horizontal,
                                       children: [
                                         _buildMapFilterChip(
-                                          label: "Tous 🌍",
+                                          label: AppL10n.tr(context, fr: "Tous 🌍", en: "All 🌍", pt: "Todos 🌍", es: "Todos 🌍", it: "Tutti 🌍"),
                                           isSelected: appState.selectedCourtFilter == 'ALL' &&
                                               appState.selectedCourtCountry == 'ALL' &&
                                               !appState.courtFilterHasNet &&
@@ -532,52 +556,52 @@ class _MapScreenState extends State<MapScreen> {
                                           onTap: () => appState.resetCourtFilters(),
                                         ),
                                         _buildMapFilterChip(
-                                          label: "🏖️ Plages libres",
+                                          label: AppL10n.tr(context, fr: "🏖️ Plages libres", en: "🏖️ Free Beaches", pt: "🏖️ Praias livres", es: "🏖️ Playas libres", it: "🏖️ Spiagge libere"),
                                           isSelected: appState.selectedCourtFilter == 'BEACH_FREE',
                                           onTap: () {
                                             appState.setCourtFilter(appState.selectedCourtFilter == 'BEACH_FREE' ? 'ALL' : 'BEACH_FREE');
                                           },
                                         ),
                                         _buildMapFilterChip(
-                                          label: "🏢 Clubs & Complexes",
+                                          label: AppL10n.tr(context, fr: "🏢 Clubs & Complexes", en: "🏢 Clubs & Facilities", pt: "🏢 Arenas & Clubes", es: "🏢 Clubes y Centros", it: "🏢 Club & Impianti"),
                                           isSelected: appState.selectedCourtFilter == 'CLUB_FACILITY',
                                           onTap: () {
                                             appState.setCourtFilter(appState.selectedCourtFilter == 'CLUB_FACILITY' ? 'ALL' : 'CLUB_FACILITY');
                                           },
                                         ),
                                         _buildMapFilterChip(
-                                          label: "🥅 Filet sur place",
+                                          label: AppL10n.tr(context, fr: "🥅 Filet sur place", en: "🥅 Net available", pt: "🥅 Rede no local", es: "🥅 Red disponible", it: "🥅 Rete sul posto"),
                                           isSelected: appState.courtFilterHasNet,
                                           onTap: () => appState.toggleCourtNetFilter(),
                                         ),
                                         _buildMapFilterChip(
-                                          label: "💡 Éclairage",
+                                          label: AppL10n.tr(context, fr: "💡 Éclairage", en: "💡 Floodlights", pt: "💡 Iluminação", es: "💡 Iluminación", it: "💡 Illuminazione"),
                                           isSelected: appState.courtFilterHasLights,
                                           onTap: () => appState.toggleCourtLightsFilter(),
                                         ),
                                         _buildMapFilterChip(
-                                          label: "🇫🇷 France",
+                                          label: AppL10n.tr(context, fr: "🇫🇷 France", en: "🇫🇷 France", pt: "🇫🇷 França", es: "🇫🇷 Francia", it: "🇫🇷 Francia"),
                                           isSelected: appState.selectedCourtCountry == 'FR',
                                           onTap: () {
                                             appState.setCourtCountry(appState.selectedCourtCountry == 'FR' ? 'ALL' : 'FR');
                                           },
                                         ),
                                         _buildMapFilterChip(
-                                          label: "🇪🇸 Espagne",
+                                          label: AppL10n.tr(context, fr: "🇪🇸 Espagne", en: "🇪🇸 Spain", pt: "🇪🇸 Espanha", es: "🇪🇸 España", it: "🇪🇸 Spagna"),
                                           isSelected: appState.selectedCourtCountry == 'ES',
                                           onTap: () {
                                             appState.setCourtCountry(appState.selectedCourtCountry == 'ES' ? 'ALL' : 'ES');
                                           },
                                         ),
                                         _buildMapFilterChip(
-                                          label: "🇮🇹 Italie",
+                                          label: AppL10n.tr(context, fr: "🇮🇹 Italie", en: "🇮🇹 Italy", pt: "🇮🇹 Itália", es: "🇮🇹 Italia", it: "🇮🇹 Italia"),
                                           isSelected: appState.selectedCourtCountry == 'IT',
                                           onTap: () {
                                             appState.setCourtCountry(appState.selectedCourtCountry == 'IT' ? 'ALL' : 'IT');
                                           },
                                         ),
                                         _buildMapFilterChip(
-                                          label: "🇧🇷 Brasil",
+                                          label: AppL10n.tr(context, fr: "🇧🇷 Brésil", en: "🇧🇷 Brazil", pt: "🇧🇷 Brasil", es: "🇧🇷 Brasil", it: "🇧🇷 Brasile"),
                                           isSelected: appState.selectedCourtCountry == 'BR',
                                           onTap: () {
                                             appState.setCourtCountry(appState.selectedCourtCountry == 'BR' ? 'ALL' : 'BR');
@@ -739,7 +763,9 @@ class _MapScreenState extends State<MapScreen> {
                                               borderRadius: BorderRadius.circular(4),
                                             ),
                                             child: Text(
-                                              court.accessType == 'BEACH_FREE' ? 'Plage libre' : 'Club',
+                                              court.accessType == 'BEACH_FREE'
+                                                  ? AppL10n.tr(context, fr: 'Plage libre', en: 'Free Beach', pt: 'Praia livre', es: 'Playa libre', it: 'Spiaggia libera')
+                                                  : AppL10n.tr(context, fr: 'Club', en: 'Club', pt: 'Clube', es: 'Club', it: 'Club'),
                                               style: const TextStyle(color: Colors.white60, fontSize: 9.5),
                                             ),
                                           ),
@@ -806,13 +832,25 @@ class _MapScreenState extends State<MapScreen> {
             children: [
               const Icon(Icons.beach_access_rounded, color: Colors.white24, size: 48),
               const SizedBox(height: 12),
-              const Text(
-                "Aucun spot ne correspond à vos filtres",
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+              Text(
+                AppL10n.tr(context,
+                  fr: "Aucun spot ne correspond à vos filtres",
+                  en: "No spot matches your filters",
+                  pt: "Nenhum local corresponde aos seus filtros",
+                  es: "Ningún spot coincide con tus filtros",
+                  it: "Nessun campo corrisponde ai tuoi filtri",
+                ),
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
               ),
               const SizedBox(height: 6),
               Text(
-                "Essayez de réinitialiser les filtres pour voir les 212 terrains.",
+                AppL10n.tr(context,
+                  fr: "Essayez de réinitialiser les filtres pour voir les 212 terrains.",
+                  en: "Try resetting filters to view all 212 courts.",
+                  pt: "Tente redefinir os filtros para ver as 212 quadras.",
+                  es: "Prueba a restablecer los filtros para ver las 212 pistas.",
+                  it: "Prova a reimpostare i filtri per vedere tutti i 212 campi.",
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12),
               ),
@@ -825,7 +863,16 @@ class _MapScreenState extends State<MapScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
                 icon: const Icon(Icons.refresh_rounded, size: 16),
-                label: const Text("Réinitialiser les filtres", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                label: Text(
+                  AppL10n.tr(context,
+                    fr: "Réinitialiser les filtres",
+                    en: "Reset filters",
+                    pt: "Redefinir filtros",
+                    es: "Restablecer filtros",
+                    it: "Reimposta filtri",
+                  ),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                ),
               ),
             ],
           ),
@@ -913,7 +960,11 @@ class _MapScreenState extends State<MapScreen> {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            court.accessType == 'BEACH_FREE' ? '🏖️ Plage libre' : (court.accessType == 'RENTAL' ? '💳 Location' : '🏢 Club'),
+                            court.accessType == 'BEACH_FREE'
+                                ? AppL10n.tr(context, fr: '🏖️ Plage libre', en: '🏖️ Free Beach', pt: '🏖️ Praia livre', es: '🏖️ Playa libre', it: '🏖️ Spiaggia libera')
+                                : (court.accessType == 'RENTAL'
+                                    ? AppL10n.tr(context, fr: '💳 Location', en: '💳 Rental', pt: '💳 Aluguel', es: '💳 Alquiler', it: '💳 Noleggio')
+                                    : AppL10n.tr(context, fr: '🏢 Club', en: '🏢 Club', pt: '🏢 Clube', es: '🏢 Club', it: '🏢 Club')),
                             style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w600),
                           ),
                         ),
@@ -925,7 +976,10 @@ class _MapScreenState extends State<MapScreen> {
                               color: const Color(0xFF10B981).withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: const Text("🥅 Filet OK", style: TextStyle(color: Color(0xFF10B981), fontSize: 10, fontWeight: FontWeight.bold)),
+                            child: Text(
+                              AppL10n.tr(context, fr: "🥅 Filet OK", en: "🥅 Net OK", pt: "🥅 Rede OK", es: "🥅 Red OK", it: "🥅 Rete OK"),
+                              style: const TextStyle(color: Color(0xFF10B981), fontSize: 10, fontWeight: FontWeight.bold),
+                            ),
                           ),
                           const SizedBox(width: 6),
                         ],
@@ -936,7 +990,10 @@ class _MapScreenState extends State<MapScreen> {
                               color: Colors.amber.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: const Text("💡 Éclairage", style: TextStyle(color: Colors.amber, fontSize: 10, fontWeight: FontWeight.bold)),
+                            child: Text(
+                              AppL10n.tr(context, fr: "💡 Éclairage", en: "💡 Floodlights", pt: "💡 Iluminação", es: "💡 Iluminación", it: "💡 Illuminazione"),
+                              style: const TextStyle(color: Colors.amber, fontSize: 10, fontWeight: FontWeight.bold),
+                            ),
                           ),
                         ],
                         const Spacer(),
@@ -1018,19 +1075,41 @@ class _MapScreenState extends State<MapScreen> {
     if (court.accessType == 'BEACH_FREE') {
       accessColor = const Color(0xFF00B4D8); // Sky / Beach
       accessIcon = Icons.beach_access_rounded;
-      accessLabel = "Plage Libre (Amener son filet)";
+      accessLabel = AppL10n.tr(context,
+          fr: "Plage Libre (Amener son filet)",
+          en: "Free Beach (Bring your net)",
+          pt: "Praia Livre (Levar rede e linhas)",
+          es: "Playa Libre (Traer red)",
+          it: "Spiaggia Libera (Portare rete)");
     } else if (court.accessType == 'PUBLIC_FREE') {
       accessColor = const Color(0xFF2EC4B6); // Emerald green
       accessIcon = Icons.check_circle_rounded;
-      accessLabel = "Terrain Équipé Gratuit";
+      accessLabel = AppL10n.tr(context,
+          fr: "Terrain Équipé Gratuit",
+          en: "Free Equipped Court",
+          pt: "Quadra Equipada Gratuita",
+          es: "Pista Equipada Gratuita",
+          it: "Campo Attrezzato Gratuito");
     } else if (court.accessType == 'RENTAL') {
       accessColor = AppColors.coral;
       accessIcon = Icons.credit_card_rounded;
-      accessLabel = court.priceInfo != null && court.priceInfo!.isNotEmpty ? court.priceInfo! : "Location à l'heure";
+      accessLabel = court.priceInfo != null && court.priceInfo!.isNotEmpty
+          ? court.priceInfo!
+          : AppL10n.tr(context,
+              fr: "Location à l'heure",
+              en: "Hourly Rental",
+              pt: "Locação por Hora",
+              es: "Alquiler por Hora",
+              it: "Noleggio a Ore");
     } else {
       accessColor = AppColors.gold;
       accessIcon = Icons.lock_rounded;
-      accessLabel = "Réservé Adhérents Club";
+      accessLabel = AppL10n.tr(context,
+          fr: "Réservé Adhérents Club",
+          en: "Club Members Only",
+          pt: "Exclusivo Sócios do Clube",
+          es: "Exclusivo Socios Club",
+          it: "Riservato Soci Circolo");
     }
 
     return SafeArea(
@@ -1152,7 +1231,19 @@ class _MapScreenState extends State<MapScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          court.hasNet ? "Filet et lignes permanents en place ✓" : "Amener son filet et ses lignes portables",
+                          court.hasNet
+                              ? AppL10n.tr(context,
+                                  fr: "Filet et lignes permanents en place ✓",
+                                  en: "Permanent net & lines in place ✓",
+                                  pt: "Rede e linhas permanentes no local ✓",
+                                  es: "Red y líneas permanentes instaladas ✓",
+                                  it: "Rete e linee permanenti presenti ✓")
+                              : AppL10n.tr(context,
+                                  fr: "Amener son filet et ses lignes portables",
+                                  en: "Bring portable net and boundary lines",
+                                  pt: "Trazer rede e linhas portáteis",
+                                  es: "Traer red y líneas portátiles",
+                                  it: "Portare rete e linee portatili"),
                           style: TextStyle(
                             fontSize: 12,
                             color: court.hasNet ? Colors.white : Colors.orangeAccent,
@@ -1177,11 +1268,11 @@ class _MapScreenState extends State<MapScreen> {
                 // 🚿 Commodités (Douches & Éclairage)
                 Row(
                   children: [
-                    _buildAmenityChip(Icons.shower, "Douches", court.hasShowers),
+                    _buildAmenityChip(Icons.shower, AppL10n.tr(context, fr: "Douches", en: "Showers", pt: "Duchas", es: "Duchas", it: "Docce"), court.hasShowers),
                     const SizedBox(width: 8),
-                    _buildAmenityChip(Icons.lightbulb_outline, "Éclairage", court.hasLights),
+                    _buildAmenityChip(Icons.lightbulb_outline, AppL10n.tr(context, fr: "Éclairage", en: "Lighting", pt: "Iluminação", es: "Iluminación", it: "Illuminazione"), court.hasLights),
                     const SizedBox(width: 8),
-                    _buildAmenityChip(Icons.local_bar_outlined, "Buvette / Bar", court.hasBar),
+                    _buildAmenityChip(Icons.local_bar_outlined, AppL10n.tr(context, fr: "Buvette / Bar", en: "Bar / Snacks", pt: "Bar / Lanchonete", es: "Bar / Cafetería", it: "Bar / Ristoro"), court.hasBar),
                   ],
                 ),
 
@@ -1247,7 +1338,7 @@ class _MapScreenState extends State<MapScreen> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         ),
                         icon: const Icon(Icons.navigation_rounded, size: 18),
-                        label: const Text("Itinéraire GPS", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                        label: Text(AppL10n.tr(context, fr: "Itinéraire GPS", en: "GPS Directions", pt: "Itinerário GPS", es: "Ruta GPS", it: "Indicazioni GPS"), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                         onPressed: () async {
                           final uri = Uri.parse("https://www.google.com/maps/search/?api=1&query=${court.latitude},${court.longitude}");
                           if (await canLaunchUrl(uri)) {
@@ -1269,7 +1360,7 @@ class _MapScreenState extends State<MapScreen> {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                           ),
                           icon: const Icon(Icons.phone_rounded, size: 18),
-                          label: const Text("Réserver", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                          label: Text(AppL10n.tr(context, fr: "Réserver", en: "Book", pt: "Reservar", es: "Reservar", it: "Prenota"), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                           onPressed: () async {
                             final phoneMatch = RegExp(r'\+?\d[\d\s]{7,15}').firstMatch(court.bookingContact!);
                             if (phoneMatch != null) {
@@ -1303,7 +1394,7 @@ class _MapScreenState extends State<MapScreen> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                         icon: const Icon(Icons.share_rounded, size: 16, color: Colors.greenAccent),
-                        label: const Text("Partager", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                        label: Text(AppL10n.tr(context, fr: "Partager", en: "Share", pt: "Compartilhar", es: "Compartir", it: "Condividi"), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                         onPressed: () => _shareCourt(court),
                       ),
                     ),
@@ -1317,7 +1408,7 @@ class _MapScreenState extends State<MapScreen> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                         icon: const Icon(Icons.lightbulb_outline_rounded, size: 16, color: AppColors.gold),
-                        label: const Text("Enrichir infos", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                        label: Text(AppL10n.tr(context, fr: "Enrichir infos", en: "Update info", pt: "Atualizar dados", es: "Completar info", it: "Aggiorna info"), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                         onPressed: () {
                           Navigator.pop(context);
                           _showSuggestEditCourtDialog(context, court);
@@ -1339,7 +1430,16 @@ class _MapScreenState extends State<MapScreen> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
                     icon: const Icon(Icons.add_circle_outline_rounded, color: Colors.black, size: 20),
-                    label: const Text("Organiser un match sur ce terrain", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900)),
+                    label: Text(
+                      AppL10n.tr(context,
+                        fr: "Organiser un match sur ce terrain",
+                        en: "Organize a match on this court",
+                        pt: "Organizar uma partida nesta quadra",
+                        es: "Organizar un partido en esta pista",
+                        it: "Organizza una partita su questo campo",
+                      ),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900),
+                    ),
                     onPressed: () {
                       Navigator.pop(context);
                       Navigator.push(

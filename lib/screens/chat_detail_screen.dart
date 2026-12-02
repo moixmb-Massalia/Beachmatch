@@ -1,3 +1,4 @@
+import '../utils/l10n_helper.dart';
 import 'dart:io';
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -26,6 +27,10 @@ class ChatDetailScreen extends StatefulWidget {
 }
 
 class _ChatDetailScreenState extends State<ChatDetailScreen> {
+  String _t({required String fr, required String en, String? pt, String? es, String? it}) {
+    return AppL10n.tr(context, fr: fr, en: en, pt: pt, es: es, it: it);
+  }
+
   final TextEditingController _controller = TextEditingController();
   final ChatService _chatService = ChatService();
   bool _isSending = false;
@@ -160,8 +165,8 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                     ),
                     child: const Icon(CupertinoIcons.camera_fill, color: AppColors.coral, size: 22),
                   ),
-                  title: Text(isPt ? "Tirar uma foto" : "Prendre une photo", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                  subtitle: Text(isPt ? "Abrir a câmera" : "Ouvrir l'appareil photo", style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                  title: Text(_t(fr: "Prendre une photo", en: "Take a photo", pt: "Tirar uma foto", es: "Hacer una foto", it: "Scatta una foto"), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                  subtitle: Text(_t(fr: "Ouvrir l'appareil photo", en: "Open camera", pt: "Abrir a câmera", es: "Abrir cámara", it: "Apri fotocamera"), style: const TextStyle(color: Colors.white60, fontSize: 12)),
                   onTap: () {
                     Navigator.pop(ctx);
                     _pickAndSendImage(ImageSource.camera, currentUserId);
@@ -177,8 +182,8 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                     ),
                     child: const Icon(CupertinoIcons.photo_fill_on_rectangle_fill, color: AppColors.gold, size: 22),
                   ),
-                  title: Text(isPt ? "Escolher da galeria" : "Choisir dans la galerie", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                  subtitle: Text(isPt ? "Enviar uma foto da sua galeria" : "Envoyer une photo de votre pellicule", style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                  title: Text(_t(fr: "Choisir dans la galerie", en: "Choose from gallery", pt: "Escolher da galeria", es: "Elegir de la galería", it: "Scegli dalla galleria"), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                  subtitle: Text(_t(fr: "Envoyer une photo de votre pellicule", en: "Send a photo from your gallery", pt: "Enviar uma foto da sua galeria", es: "Enviar una foto de tu galería", it: "Invia una foto dalla galleria"), style: const TextStyle(color: Colors.white60, fontSize: 12)),
                   onTap: () {
                     Navigator.pop(ctx);
                     _pickAndSendImage(ImageSource.gallery, currentUserId);
@@ -257,14 +262,14 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
               children: [
                 const Icon(CupertinoIcons.lock_shield, size: 48, color: AppColors.coral),
                 const SizedBox(height: 16),
-                Text(isPt ? "Conexão necessária" : "Connexion requise", style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                Text(_t(fr: "Connexion requise", en: "Sign-in required", pt: "Conexão necessária", es: "Inicio de sesión requerido", it: "Accesso richiesto"), style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
-                Text(isPt ? "Por favor, conecte-se para enviar mensagens." : "Veuillez vous connecter pour envoyer des messages.", style: const TextStyle(color: Colors.white70, fontSize: 14), textAlign: TextAlign.center),
+                Text(_t(fr: "Veuillez vous connecter pour envoyer des messages.", en: "Please sign in to send messages.", pt: "Por favor, conecte-se para enviar mensagens.", es: "Inicia sesión para enviar mensajes.", it: "Accedi per inviare messaggi."), style: const TextStyle(color: Colors.white70, fontSize: 14), textAlign: TextAlign.center),
                 const SizedBox(height: 20),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(backgroundColor: AppColors.coral, foregroundColor: Colors.white),
                   onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen())),
-                  child: Text(isPt ? "Entrar" : "Se connecter"),
+                  child: Text(_t(fr: "Se connecter", en: "Sign in", pt: "Entrar", es: "Iniciar sesión", it: "Accedi")),
                 ),
               ],
             ),
@@ -394,11 +399,11 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                                     builder: (context) => AlertDialog(
                                       backgroundColor: const Color(0xFF1E293B),
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                                      title: Text(isPt ? "Denunciar usuário" : "Signaler l'utilisateur", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                                      title: Text(_t(fr: "Signaler l'utilisateur", en: "Report user", pt: "Denunciar usuário", es: "Reportar usuario", it: "Segnala utente"), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                                       content: Text(isPt ? "Tem certeza de que deseja denunciar este comportamento? Nossa equipe analisará esta conversa." : "Êtes-vous sûr de vouloir signaler ce comportement ? Notre équipe va vérifier cette conversation.", style: const TextStyle(color: Colors.white70)),
                                       actions: [
-                                        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(isPt ? "Cancelar" : "Annuler", style: const TextStyle(color: Colors.white60))),
-                                        TextButton(onPressed: () => Navigator.pop(context, true), child: Text(isPt ? "Denunciar" : "Signaler", style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold))),
+                                        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(_t(fr: "Annuler", en: "Cancel", pt: "Cancelar", es: "Cancelar", it: "Annulla"), style: const TextStyle(color: Colors.white60))),
+                                        TextButton(onPressed: () => Navigator.pop(context, true), child: Text(_t(fr: "Signaler", en: "Report", pt: "Denunciar", es: "Reportar", it: "Segnala"), style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold))),
                                       ],
                                     ),
                                   );
@@ -419,10 +424,10 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                                     builder: (context) => AlertDialog(
                                       backgroundColor: const Color(0xFF1E293B),
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                                      title: Text(isPt ? "Excluir conversa" : "Supprimer la conversation", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                                      title: Text(_t(fr: "Supprimer la conversation", en: "Delete conversation", pt: "Excluir conversa", es: "Eliminar conversación", it: "Elimina conversazione"), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                                       content: Text(isPt ? "Tem certeza de que deseja excluir esta conversa de suas mensagens?" : "Êtes-vous sûr de vouloir supprimer cette conversation de votre messagerie ?", style: const TextStyle(color: Colors.white70)),
                                       actions: [
-                                        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(isPt ? "Cancelar" : "Annuler", style: const TextStyle(color: Colors.white60))),
+                                        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(_t(fr: "Annuler", en: "Cancel", pt: "Cancelar", es: "Cancelar", it: "Annulla"), style: const TextStyle(color: Colors.white60))),
                                         TextButton(onPressed: () => Navigator.pop(context, true), child: Text(isPt ? "Excluir" : "Supprimer", style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold))),
                                       ],
                                     ),
@@ -443,7 +448,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                                       title: Text(isPt ? "Bloquear este usuário" : "Bloquer cet utilisateur", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                                       content: Text(isPt ? "Deseja bloquear este usuário? Você não verá mais suas mensagens e ele não poderá mais interagir com você." : "Voulez-vous bloquer cet utilisateur ? Vous ne verrez plus ses messages et il ne pourra plus interagir avec vous.", style: const TextStyle(color: Colors.white70)),
                                       actions: [
-                                        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(isPt ? "Cancelar" : "Annuler", style: const TextStyle(color: Colors.white60))),
+                                        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(_t(fr: "Annuler", en: "Cancel", pt: "Cancelar", es: "Cancelar", it: "Annulla"), style: const TextStyle(color: Colors.white60))),
                                         TextButton(onPressed: () => Navigator.pop(context, true), child: Text(isPt ? "Bloquear" : "Bloquer", style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold))),
                                       ],
                                     ),
@@ -502,7 +507,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                                     children: [
                                       const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 18),
                                       const SizedBox(width: 10),
-                                      Text(isPt ? "Excluir" : "Supprimer", style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w600)),
+                                      Text(_t(fr: "Supprimer", en: "Delete", pt: "Excluir", es: "Eliminar", it: "Elimina"), style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w600)),
                                     ],
                                   ),
                                 ),
@@ -855,14 +860,14 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                                       IconButton(
                                         icon: const Icon(CupertinoIcons.camera_fill, color: Colors.white70, size: 22),
                                         onPressed: _isSending ? null : () => _showImagePickerOptions(context, currentUser.id),
-                                        tooltip: isPt ? "Enviar uma foto" : "Envoyer une photo",
+                                        tooltip: _t(fr: "Envoyer une photo", en: "Send photo", pt: "Enviar uma foto", es: "Enviar una foto", it: "Invia una foto"),
                                       ),
                                       Expanded(
                                         child: TextField(
                                           controller: _controller,
                                           style: const TextStyle(color: Colors.white, fontSize: 15),
                                           decoration: InputDecoration(
-                                            hintText: isPt ? "Escreva uma mensagem..." : "Écrire un message...",
+                                            hintText: _t(fr: "Écrire un message...", en: "Type a message...", pt: "Escreva uma mensagem...", es: "Escribe un mensaje...", it: "Scrivi un messaggio..."),
                                             hintStyle: const TextStyle(color: Colors.white60),
                                             border: InputBorder.none,
                                             contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
@@ -973,7 +978,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isPt ? "SOLICITAÇÃO DE MENSAGEM" : "DEMANDE DE MESSAGE",
+                      _t(fr: "DEMANDE DE MESSAGE", en: "MESSAGE REQUEST", pt: "SOLICITAÇÃO DE MENSAGEM", es: "SOLICITUD DE MENSAJE", it: "RICHIESTA DI MESSAGGIO"),
                       style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 11, letterSpacing: 0.8),
                     ),
                     Text(
@@ -1006,7 +1011,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                   );
                 },
                 icon: const Icon(CupertinoIcons.person_crop_circle, size: 14, color: Colors.white70),
-                label: Text(isPt ? "Perfil" : "Profil", style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                label: Text(_t(fr: "Profil", en: "Profile", pt: "Perfil", es: "Perfil", it: "Profilo"), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
                 style: OutlinedButton.styleFrom(
                   side: BorderSide(color: Colors.white.withValues(alpha: 0.3)),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -1036,7 +1041,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(ctx, false),
-                            child: Text(isPt ? "Cancelar" : "Annuler", style: const TextStyle(color: Colors.white60)),
+                            child: Text(_t(fr: "Annuler", en: "Cancel", pt: "Cancelar", es: "Cancelar", it: "Annulla"), style: const TextStyle(color: Colors.white60)),
                           ),
                           ElevatedButton(
                             style: ElevatedButton.styleFrom(
@@ -1044,7 +1049,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
                             onPressed: () => Navigator.pop(ctx, true),
-                            child: Text(isPt ? "Recusar" : "Refuser", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                            child: Text(_t(fr: "Refuser", en: "Decline", pt: "Recusar", es: "Rechazar", it: "Rifiuta"), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                           ),
                         ],
                       ),
@@ -1067,7 +1072,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                     }
                   },
                   icon: const Icon(CupertinoIcons.xmark_circle, size: 14, color: Colors.redAccent),
-                  label: Text(isPt ? "Recusar" : "Refuser", style: const TextStyle(color: Colors.redAccent, fontSize: 12, fontWeight: FontWeight.bold)),
+                  label: Text(_t(fr: "Refuser", en: "Decline", pt: "Recusar", es: "Rechazar", it: "Rifiuta"), style: const TextStyle(color: Colors.redAccent, fontSize: 12, fontWeight: FontWeight.bold)),
                   style: OutlinedButton.styleFrom(
                     side: BorderSide(color: Colors.redAccent.withValues(alpha: 0.6)),
                     padding: const EdgeInsets.symmetric(vertical: 10),
@@ -1095,7 +1100,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                     }
                   },
                   icon: const Icon(CupertinoIcons.checkmark_alt_circle_fill, size: 14, color: Colors.black),
-                  label: Text(isPt ? "Aceitar" : "Accepter", style: const TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.w900)),
+                  label: Text(_t(fr: "Accepter", en: "Accept", pt: "Aceitar", es: "Aceptar", it: "Accetta"), style: const TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.w900)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.gold,
                     padding: const EdgeInsets.symmetric(vertical: 10),

@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../../models/club.dart';
 import '../../providers/app_state.dart';
 import '../../theme/colors.dart';
+import '../../utils/l10n_helper.dart';
 import '../../services/chat_service.dart';
 import '../../widgets/club_invite_dialog.dart';
 import '../../widgets/beach_weather_widget.dart';
@@ -338,7 +339,7 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        isBrClub ? "Arena Oficial" : "Fiche du Club",
+                        AppL10n.tr(context, fr: "Fiche du Club", en: "Club Profile", pt: "Arena Oficial", es: "Ficha del Club", it: "Scheda Circolo"),
                         style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
                       ),
                       const Spacer(),
@@ -364,7 +365,7 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
                           ),
                           onPressed: () => _toggleMembership(currentUser.id),
                           child: Text(
-                            isMember ? (isBrClub ? "Membro ✓" : "Membre ✓") : (isBrClub ? "Participar" : "Rejoindre"),
+                            isMember ? AppL10n.tr(context, fr: "Membre ✓", en: "Member ✓", pt: "Membro ✓", es: "Miembro ✓", it: "Membro ✓") : AppL10n.tr(context, fr: "Rejoindre", en: "Join", pt: "Participar", es: "Unirse", it: "Iscriviti"),
                             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                           ),
                         )
@@ -612,7 +613,7 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
                             Expanded(
                               child: _buildInfoCard(
                                 icon: Icons.location_on,
-                                title: isBrClub ? "Localização" : "Lieu",
+                                title: AppL10n.tr(context, fr: "Lieu", en: "Location", pt: "Localização", es: "Ubicación", it: "Luogo"),
                                 value: displayLocation,
                               ),
                             ),
@@ -620,12 +621,12 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
                             Expanded(
                               child: _buildInfoCard(
                                 icon: Icons.group,
-                                title: isBrClub ? "Atletas" : "Membres",
+                                title: AppL10n.tr(context, fr: "Membres", en: "Members", pt: "Atletas", es: "Miembros", it: "Membri"),
                                 value: isBrClub
                                     ? "${widget.club.memberIds.length} atleta${widget.club.memberIds.length > 1 ? 's' : ''}"
                                     : "${widget.club.memberIds.length} joueur${widget.club.memberIds.length > 1 ? 's' : ''}",
                                 onTap: () => _showMembersBottomSheet(context),
-                                subtitleHint: isBrClub ? "Ver atletas →" : "Voir la liste →",
+                                subtitleHint: AppL10n.tr(context, fr: "Voir la liste →", en: "View members →", pt: "Ver atletas →", es: "Ver miembros →", it: "Vedi lista →"),
                               ),
                             ),
                           ],
@@ -641,7 +642,7 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
                                 children: [
                                   const Icon(Icons.info_outline, color: AppColors.gold, size: 18),
                                   const SizedBox(width: 8),
-                                  Text(isBrClub ? "Sobre a arena" : "À propos du club", style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+                                  Text(AppL10n.tr(context, fr: "À propos du club", en: "About the club", pt: "Sobre a arena", es: "Sobre el club", it: "Informazioni sul circolo"), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
                                 ],
                               ),
                               const SizedBox(height: 10),
@@ -685,7 +686,7 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
                               ),
                               icon: const Icon(Icons.chat_bubble_rounded, color: Colors.white),
                               label: Text(
-                                isBrClub ? "Chat & Resenha da Arena" : "Chat interne du club",
+                                AppL10n.tr(context, fr: "Chat interne du club", en: "Club Lounge Chat", pt: "Chat & Resenha da Arena", es: "Chat interno del club", it: "Chat interna del circolo"),
                                 style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
                               ),
                               onPressed: () {

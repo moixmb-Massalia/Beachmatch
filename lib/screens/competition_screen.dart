@@ -1,8 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../providers/app_state.dart';
 import '../theme/colors.dart';
+import '../utils/l10n_helper.dart';
 import 'tournaments/tournament_list_screen.dart';
 import 'tournaments/beach_score_hub_screen.dart';
 import 'fft_rankings_screen.dart';
@@ -14,9 +13,6 @@ class CompetitionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<AppState>().currentUser;
-    final isBr = (user?.isBrazilian == true) || (Localizations.localeOf(context).languageCode == 'pt');
-
     return DefaultTabController(
       length: 4,
       initialIndex: initialTabIndex.clamp(0, 3),
@@ -31,7 +27,13 @@ class CompetitionScreen extends StatelessWidget {
               const Icon(Icons.emoji_events_rounded, color: AppColors.gold, size: 22),
               const SizedBox(width: 8),
               Text(
-                isBr ? "Competição" : "Compétition",
+                AppL10n.tr(context,
+                  fr: "Compétition",
+                  en: "Competition",
+                  pt: "Competição",
+                  es: "Competición",
+                  it: "Competizione",
+                ),
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w900,
@@ -51,7 +53,13 @@ class CompetitionScreen extends StatelessWidget {
             tabs: [
               Tab(
                 icon: const Icon(Icons.calendar_month, size: 18),
-                text: isBr ? "Torneios" : "Tournois",
+                text: AppL10n.tr(context,
+                  fr: "Tournois",
+                  en: "Tournaments",
+                  pt: "Torneios",
+                  es: "Torneos",
+                  it: "Tornei",
+                ),
               ),
               const Tab(
                 icon: Icon(Icons.scoreboard_rounded, size: 18),
@@ -59,7 +67,13 @@ class CompetitionScreen extends StatelessWidget {
               ),
               Tab(
                 icon: const Icon(Icons.leaderboard_rounded, size: 18),
-                text: isBr ? "Ranking" : "Classement",
+                text: AppL10n.tr(context,
+                  fr: "Classement",
+                  en: "Rankings",
+                  pt: "Ranking",
+                  es: "Clasificación",
+                  it: "Classifica",
+                ),
               ),
               const Tab(
                 icon: Icon(Icons.radar, size: 18),

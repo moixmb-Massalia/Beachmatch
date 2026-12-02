@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/beachy_service.dart';
 import '../theme/colors.dart';
+import '../utils/l10n_helper.dart';
 import 'beachy_chat_modal.dart';
 
 /// Bulle flottante interactive représentant Beachy (Guide Officiel & Arbitre IA)
@@ -289,14 +290,21 @@ class _BeachyFloatingBubbleState extends State<BeachyFloatingBubble> with Ticker
                 ),
               ],
             ),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.explore_rounded, color: AppColors.gold, size: 14),
-                SizedBox(width: 5),
+                const Icon(Icons.explore_rounded, color: AppColors.gold, size: 14),
+                const SizedBox(width: 5),
                 Text(
-                  "Un doute ? Je te guide ! 🧭",
-                  style: TextStyle(
+                  AppL10n.tr(
+                    context,
+                    fr: "Un doute ? Je te guide ! 🧭",
+                    en: "Need help? I'll guide you! 🧭",
+                    pt: "Dúvidas? Eu te guio! 🧭",
+                    es: "¿Dudas? ¡Te guío! 🧭",
+                    it: "Dubbi? Ti guido io! 🧭",
+                  ),
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w800,

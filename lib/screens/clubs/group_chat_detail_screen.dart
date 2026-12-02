@@ -20,6 +20,7 @@ import '../public_profile_screen.dart';
 import '../login_screen.dart';
 import '../../widgets/feature_discovery_bubble.dart';
 import '../../widgets/chat_enhancements.dart';
+import '../../utils/l10n_helper.dart';
 
 class GroupChatDetailScreen extends StatefulWidget {
   final String clubId;
@@ -688,12 +689,26 @@ class _GroupChatDetailScreenState extends State<GroupChatDetailScreen> {
       ),
       body: Column(
         children: [
-          const FeatureDiscoveryBubble(
+          FeatureDiscoveryBubble(
             featureKey: 'club_tavern_tip',
-            title: "La Taverne de votre Club 🍻",
-            message: "Échangez avec tous les membres du club, lancez des sondages (icône sondage en bas) et suivez les annonces officielles épinglées !",
+            title: AppL10n.tr(
+              context,
+              fr: "La Taverne de votre Club 🍻",
+              en: "Your Club Lounge 💬",
+              pt: "A Taverna do seu Clube 🍻",
+              es: "El Salón de tu Club 💬",
+              it: "La Taverna del tuo Club 💬",
+            ),
+            message: AppL10n.tr(
+              context,
+              fr: "Échangez avec tous les membres du club, lancez des sondages (icône sondage en bas) et suivez les annonces officielles épinglées !",
+              en: "Chat with all club members, run quick polls (poll icon below), and follow pinned official announcements!",
+              pt: "Converse com todos os membros do clube, crie enquetes rápidas e acompanhe os comunicados oficiais fixados !",
+              es: "¡Habla con todos los miembros del club, crea encuestas y sigue los anuncios oficiales fijados!",
+              it: "Chatta con tutti i membri del club, crea sondaggi e segui gli annunci ufficiali in evidenza!",
+            ),
             icon: Icons.forum_rounded,
-            margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           ),
 
           // Bandeau Annonce Épinglée par le Président

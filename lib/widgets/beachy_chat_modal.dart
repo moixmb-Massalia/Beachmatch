@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/beachy_service.dart';
+import '../utils/l10n_helper.dart';
 import '../theme/colors.dart';
 
 class BeachyChatMessage {
@@ -45,13 +46,21 @@ class _BeachyChatModalState extends State<BeachyChatModal> {
   final List<BeachyChatMessage> _messages = [];
   bool _isThinking = false;
 
+  bool _initialMessageAdded = false;
+
   @override
   void initState() {
     super.initState();
-    // Message de bienvenue initial avec accent sur le guidage dans l'application
-    _messages.add(
-      BeachyChatMessage(
-        text: "👋 Salut champion ! Je suis **Beachy**, ton guide officiel dans l'application BeachMatch ! 🏖️\n\n"
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initialMessageAdded) {
+      _initialMessageAdded = true;
+      final welcomeText = AppL10n.tr(
+        context,
+        fr: "👋 Salut champion ! Je suis **Beachy**, ton guide officiel dans l'application BeachMatch ! 🏖️\n\n"
             "Tu te sens un peu perdu ou tu cherches une fonctionnalité ? **Je peux t'orienter pas à pas et t'emmener au bon endroit :**\n\n"
             "• 🎾 **Trouver ou créer une partie**\n"
             "• 🏆 **Consulter les tournois et classements FFT**\n"
@@ -59,10 +68,47 @@ class _BeachyChatModalState extends State<BeachyChatModal> {
             "• 👥 **Rejoindre des clubs & groupes de discussion**\n"
             "• ⚖️ **Régler un litige de règle en plein match**\n\n"
             "Dis-moi simplement ce que tu cherches ou clique sur un raccourci ci-dessous !",
-        isUser: false,
-        timestamp: DateTime.now(),
-      ),
-    );
+        en: "👋 Hey champion! I'm **Beachy**, your official BeachMatch guide! 🏖️\n\n"
+            "Looking for a feature or need quick directions? **I can guide you step by step:**\n\n"
+            "• 🎾 **Find or schedule a match**\n"
+            "• 🏆 **Explore tournaments and official rankings**\n"
+            "• 🗺️ **Find courts and beach spots**\n"
+            "• 👥 **Join clubs & group lounges**\n"
+            "• ⚖️ **Settle rule questions during matches**\n\n"
+            "Just tell me what you're looking for or tap a quick shortcut below!",
+        pt: "👋 Fala, campeão! Sou o **Beachy**, seu guia oficial no app BeachMatch! 🏖️\n\n"
+            "Procurando alguma funcionalidade ou com dúvidas? **Posso te orientar passo a passo:**\n\n"
+            "• 🎾 **Encontrar ou criar partidas**\n"
+            "• 🏆 **Ver torneios e rankings oficiais**\n"
+            "• 🗺️ **Achar quadras e arenas no mapa**\n"
+            "• 👥 **Entrar em clubes e resenhas**\n"
+            "• ⚖️ **Tirar dúvidas sobre as regras do jogo**\n\n"
+            "Me diga o que você precisa ou toque num atalho abaixo!",
+        es: "👋 ¡Hola campeón! Soy **Beachy**, tu guía oficial en BeachMatch! 🏖️\n\n"
+            "¿Buscas una función o te sientes perdido? **Puedo orientarte paso a paso:**\n\n"
+            "• 🎾 **Buscar o crear un partido**\n"
+            "• 🏆 **Consultar torneos y clasificaciones oficiales**\n"
+            "• 🗺️ **Encontrar pistas y playas libres**\n"
+            "• 👥 **Unirte a clubes y salas de charla**\n"
+            "• ⚖️ **Resolver dudas sobre las reglas de juego**\n\n"
+            "¡Dime qué buscas o toca un acceso directo abajo!",
+        it: "👋 Ciao campione! Sono **Beachy**, la tua guida ufficiale in BeachMatch! 🏖️\n\n"
+            "Cerchi una funzionalità o ti senti perso? **Posso guidarti passo dopo passo:**\n\n"
+            "• 🎾 **Trova o crea una partita**\n"
+            "• 🏆 **Consulta tornei e classifiche ufficiali**\n"
+            "• 🗺️ **Trova campi e spiagge libere**\n"
+            "• 👥 **Unisciti ai circoli e gruppi di discussione**\n"
+            "• ⚖️ **Risolvi dubbi sulle regole di gioco**\n\n"
+            "Dimmi cosa cerchi o tocca una scorciatoia qui sotto!",
+      );
+      _messages.add(
+        BeachyChatMessage(
+          text: welcomeText,
+          isUser: false,
+          timestamp: DateTime.now(),
+        ),
+      );
+    }
   }
 
   @override
@@ -107,7 +153,7 @@ class _BeachyChatModalState extends State<BeachyChatModal> {
     await Future.delayed(const Duration(milliseconds: 280));
     if (!mounted) return;
 
-    final response = _beachyService.answerQuery(query);
+    final response = _beachyService.answerQuery(query, lang: AppL10n.code(context));
 
     setState(() {
       _isThinking = false;
@@ -129,7 +175,14 @@ class _BeachyChatModalState extends State<BeachyChatModal> {
       _messages.clear();
       _messages.add(
         BeachyChatMessage(
-          text: "Conversation réinitialisée ! 🏖️ Que souhaites-tu savoir ?",
+          text: AppL10n.tr(
+            context,
+            fr: "Conversation réinitialisée ! 🏖️ Que souhaites-tu savoir ?",
+            en: "Conversation reset! 🏖️ What would you like to know?",
+            pt: "Conversa reiniciada! 🏖️ O que você gostaria de saber?",
+            es: "¡Conversación reiniciada! 🏖️ ¿Qué te gustaría saber?",
+            it: "Conversazione reimpostata! 🏖️ Cosa vorresti sapere?",
+          ),
           isUser: false,
           timestamp: DateTime.now(),
         ),
@@ -263,14 +316,21 @@ class _BeachyChatModalState extends State<BeachyChatModal> {
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(color: AppColors.gold.withValues(alpha: 0.5), width: 0.8),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.explore_rounded, color: AppColors.gold, size: 10),
-                          SizedBox(width: 3),
+                          const Icon(Icons.explore_rounded, color: AppColors.gold, size: 10),
+                          const SizedBox(width: 3),
                           Text(
-                            "Guide & Arbitre IA",
-                            style: TextStyle(
+                            AppL10n.tr(
+                              context,
+                              fr: "Guide & Arbitre IA",
+                              en: "AI Guide & Referee",
+                              pt: "Guia & Árbitro IA",
+                              es: "Guía & Árbitro IA",
+                              it: "Guida & Arbitro IA",
+                            ),
+                            style: const TextStyle(
                               color: AppColors.gold,
                               fontSize: 9.5,
                               fontWeight: FontWeight.w800,
@@ -283,7 +343,14 @@ class _BeachyChatModalState extends State<BeachyChatModal> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  "Orientation dans l'application · Règles officielles",
+                  AppL10n.tr(
+                    context,
+                    fr: "Orientation dans l'application · Règles officielles",
+                    en: "App navigation · Official rules",
+                    pt: "Navegação no app · Regras oficiais",
+                    es: "Navegación en la app · Reglas oficiales",
+                    it: "Guida nell'app · Regole ufficiali",
+                  ),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.65),
                     fontSize: 11.5,
@@ -521,7 +588,14 @@ class _BeachyChatModalState extends State<BeachyChatModal> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  "Beachy réfléchit...",
+                  AppL10n.tr(
+                    context,
+                    fr: "Beachy réfléchit...",
+                    en: "Beachy is thinking...",
+                    pt: "Beachy pensando...",
+                    es: "Beachy está pensando...",
+                    it: "Beachy sta pensando...",
+                  ),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.6),
                     fontSize: 11.5,
@@ -536,17 +610,63 @@ class _BeachyChatModalState extends State<BeachyChatModal> {
     );
   }
 
+
+  List<String> _getLocalizedQuickQuestions() {
+    final lang = AppL10n.code(context);
+    switch (lang) {
+      case 'en':
+        return const [
+          "🧭 Guide me through the app",
+          "👤 View & edit my profile",
+          "🎾 How to find or create a match?",
+          "🏆 Where to see tournaments & rankings?",
+          "🏖️ How to find courts on the map?",
+          "👥 How to join a club or group?",
+        ];
+      case 'es':
+        return const [
+          "🧭 Guíame en la aplicación",
+          "👤 Ver y editar mi perfil",
+          "🎾 ¿Cómo buscar o crear un partido?",
+          "🏆 ¿Dónde ver torneos y rankings?",
+          "🏖️ ¿Cómo encontrar pistas en el mapa?",
+          "👥 ¿Cómo unirme a un club o grupo?",
+        ];
+      case 'it':
+        return const [
+          "🧭 Guidami nell'app",
+          "👤 Vedi & modifica il profilo",
+          "🎾 Come trovare o creare una partita?",
+          "🏆 Dove vedere tornei e classifiche?",
+          "🏖️ Come trovare campi sulla mappa?",
+          "👥 Come unirsi a un circolo o gruppo?",
+        ];
+      case 'pt':
+        return const [
+          "🧭 Me guie pelo aplicativo",
+          "👤 Ver e editar meu perfil",
+          "🎾 Como achar ou criar uma partida?",
+          "🏆 Onde ver torneios e ranking?",
+          "🏖️ Como achar quadras no mapa?",
+          "👥 Como entrar em um clube ou arena?",
+        ];
+      default:
+        return BeachyService.quickQuestions;
+    }
+  }
+
   Widget _buildQuickChips() {
+    final questions = _getLocalizedQuickQuestions();
     return Container(
       height: 38,
       margin: const EdgeInsets.only(bottom: 10),
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         scrollDirection: Axis.horizontal,
-        itemCount: BeachyService.quickQuestions.length,
+        itemCount: questions.length,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
-          final question = BeachyService.quickQuestions[index];
+          final question = questions[index];
           return GestureDetector(
             onTap: () => _handleSubmitted(question),
             child: Container(
@@ -599,7 +719,14 @@ class _BeachyChatModalState extends State<BeachyChatModal> {
                   textInputAction: TextInputAction.send,
                   onSubmitted: _handleSubmitted,
                   decoration: InputDecoration(
-                    hintText: "Pose ta question à Beachy...",
+                    hintText: AppL10n.tr(
+                      context,
+                      fr: "Pose ta question à Beachy...",
+                      en: "Ask Beachy a question...",
+                      pt: "Pergunte ao Beachy...",
+                      es: "Haz tu pregunta a Beachy...",
+                      it: "Fai una domanda a Beachy...",
+                    ),
                     hintStyle: TextStyle(
                       color: Colors.white.withValues(alpha: 0.45),
                       fontSize: 13,

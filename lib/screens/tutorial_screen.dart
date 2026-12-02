@@ -510,7 +510,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                 : (lang == 'en' ? "BeachMatch Tour" : "Guide BeachMatch")));
 
     final skipLabel = widget.isReplay
-        ? (lang == 'pt' ? "Fechar" : (lang == 'en' ? "Close" : "Fermer"))
+        ? (lang == 'pt' ? "Fechar" : (lang == 'es' ? "Cerrar" : (lang == 'it' ? "Chiudi" : (lang == 'en' ? "Close" : "Fermer"))))
         : (lang == 'pt' ? "Pular" : (lang == 'es' ? "Saltar" : (lang == 'it' ? "Salta" : (lang == 'en' ? "Skip" : "Passer"))));
 
     final nextLabel = lang == 'pt'
@@ -535,7 +535,11 @@ class _TutorialScreenState extends State<TutorialScreen> {
 
     final configProfileLabel = lang == 'pt'
         ? "Configurar Categoria CBT 🇧🇷"
-        : (lang == 'en' ? "Edit Player Profile 🎾" : "Compléter mon Profil 🎾");
+        : (lang == 'es'
+            ? "Completar mi Perfil 🎾"
+            : (lang == 'it'
+                ? "Completa il mio Profilo 🎾"
+                : (lang == 'en' ? "Edit Player Profile 🎾" : "Compléter mon Profil 🎾")));
 
     final isLastPage = _currentPage == pages.length - 1;
 

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
-import '../providers/app_state.dart';
 import '../theme/colors.dart';
+import '../utils/l10n_helper.dart';
 import 'players_screen.dart';
 import 'clubs/club_list_screen.dart';
 import 'profile_screen.dart';
@@ -12,9 +11,6 @@ class CommunityScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<AppState>().currentUser;
-    final isBr = (user?.isBrazilian == true) || (Localizations.localeOf(context).languageCode == 'pt');
-
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -50,25 +46,37 @@ class CommunityScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                isBr ? "Comunidade" : "Communauté",
+                                AppL10n.tr(context,
+                                  fr: "Communauté",
+                                  en: "Community",
+                                  pt: "Comunidade",
+                                  es: "Comunidad",
+                                  it: "Comunità",
+                                ),
                                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 24),
                               ),
                               Text(
-                                isBr ? "Atletas & Arenas de Beach Tennis" : "Joueurs & Clubs de Beach Tennis",
+                                AppL10n.tr(context,
+                                  fr: "Joueurs & Clubs de Beach Tennis",
+                                  en: "Beach Tennis Players & Clubs",
+                                  pt: "Atletas & Arenas de Beach Tennis",
+                                  es: "Jugadores y Clubes de Beach Tennis",
+                                  it: "Giocatori e Club di Beach Tennis",
+                                ),
                                 style: const TextStyle(color: Colors.white70, fontSize: 13),
                               ),
                             ],
                           ),
                         ),
-                        _QuickProfileButton(isBr: isBr),
+                        const _QuickProfileButton(),
                       ],
                     ),
                   ),
 
                   // Segmented Glass TabBar
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                    child: _CommunityTabBar(isBr: isBr),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+                    child: _CommunityTabBar(),
                   ),
 
                   const SizedBox(height: 4),
@@ -120,8 +128,7 @@ class _CommunityHeaderIcon extends StatelessWidget {
 }
 
 class _CommunityTabBar extends StatelessWidget {
-  final bool isBr;
-  const _CommunityTabBar({this.isBr = false});
+  const _CommunityTabBar();
 
   @override
   Widget build(BuildContext context) {
@@ -161,7 +168,15 @@ class _CommunityTabBar extends StatelessWidget {
               children: [
                 const Icon(Icons.sports_tennis, size: 16),
                 const SizedBox(width: 8),
-                Text(isBr ? "Atletas" : "Joueurs"),
+                Text(
+                  AppL10n.tr(context,
+                    fr: "Joueurs",
+                    en: "Players",
+                    pt: "Atletas",
+                    es: "Jugadores",
+                    it: "Giocatori",
+                  ),
+                ),
               ],
             ),
           ),
@@ -171,7 +186,15 @@ class _CommunityTabBar extends StatelessWidget {
               children: [
                 const Icon(Icons.shield_outlined, size: 16),
                 const SizedBox(width: 8),
-                Text(isBr ? "Arenas & Clubes" : "Clubs"),
+                Text(
+                  AppL10n.tr(context,
+                    fr: "Clubs",
+                    en: "Clubs",
+                    pt: "Arenas & Clubes",
+                    es: "Clubes",
+                    it: "Club",
+                  ),
+                ),
               ],
             ),
           ),
@@ -182,8 +205,7 @@ class _CommunityTabBar extends StatelessWidget {
 }
 
 class _QuickProfileButton extends StatelessWidget {
-  final bool isBr;
-  const _QuickProfileButton({this.isBr = false});
+  const _QuickProfileButton();
 
   @override
   Widget build(BuildContext context) {
@@ -212,7 +234,13 @@ class _QuickProfileButton extends StatelessWidget {
             const Icon(Icons.person_rounded, color: AppColors.gold, size: 15),
             const SizedBox(width: 4),
             Text(
-              isBr ? "Meu Perfil" : "Mon Profil",
+              AppL10n.tr(context,
+                fr: "Mon Profil",
+                en: "My Profile",
+                pt: "Meu Perfil",
+                es: "Mi Perfil",
+                it: "Mio Profilo",
+              ),
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,

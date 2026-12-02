@@ -19,6 +19,7 @@ class TournamentModel {
   final String? registrationUrl;
   final String? price;
   final String? scheduleDetails;
+  final String? dotation;
   
   final String? country;
   final String? clubId;
@@ -164,6 +165,7 @@ class TournamentModel {
     this.registrationUrl,
     this.price,
     this.scheduleDetails,
+    this.dotation,
     this.country,
     this.clubId,
     this.formats = const ['DH', 'DD'],
@@ -254,6 +256,7 @@ class TournamentModel {
       registrationUrl: data['registrationUrl'],
       price: data['price']?.toString(),
       scheduleDetails: data['scheduleDetails'],
+      dotation: (data['dotation'] ?? data['prizeMoney'] ?? data['prizes'])?.toString(),
       country: data['country'],
       clubId: data['clubId'],
       formats: formats,
@@ -283,6 +286,7 @@ class TournamentModel {
       if (registrationUrl != null) 'registrationUrl': registrationUrl,
       if (price != null) 'price': price,
       if (scheduleDetails != null) 'scheduleDetails': scheduleDetails,
+      if (dotation != null) 'dotation': dotation,
       if (country != null) 'country': country,
       if (latitude != null) 'latitude': latitude,
       if (longitude != null) 'longitude': longitude,

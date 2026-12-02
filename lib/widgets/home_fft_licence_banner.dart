@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../theme/colors.dart';
+import '../utils/l10n_helper.dart';
 import 'link_fft_licence_modal.dart';
 
 /// Bannière interactive d'accueil incitant à renseigner sa licence FFT
@@ -63,9 +64,16 @@ class HomeFftLicenceBanner extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      "Débloquez votre Classement FFT 🏅",
-                      style: TextStyle(
+                    Text(
+                      AppL10n.tr(
+                        context,
+                        fr: "Débloquez votre Classement FFT 🏅",
+                        en: "Unlock your FFT Ranking 🏅",
+                        pt: "Desbloqueie seu Ranking Oficial 🏅",
+                        es: "Desbloquea tu Ranking FFT 🏅",
+                        it: "Sblocca la tua Classifica FFT 🏅",
+                      ),
+                      style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w900,
                         fontSize: 14.5,
@@ -73,9 +81,16 @@ class HomeFftLicenceBanner extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    const Text(
-                      "Liez votre licence pour certifier votre profil et rejoindre votre club en un clic.",
-                      style: TextStyle(
+                    Text(
+                      AppL10n.tr(
+                        context,
+                        fr: "Liez votre licence pour certifier votre profil et rejoindre votre club en un clic.",
+                        en: "Link your licence to verify your profile and join your club in one tap.",
+                        pt: "Vincule sua licença para certificar seu perfil e entrar no seu clube com um toque.",
+                        es: "Vincula tu licencia para certificar tu perfil y unirte a tu club en un toque.",
+                        it: "Collega la tua tessera per certificare il tuo profilo ed entrare nel tuo club in un tocco.",
+                      ),
+                      style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 12,
                         height: 1.3,
@@ -96,21 +111,28 @@ class HomeFftLicenceBanner extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.link_rounded, color: Colors.black, size: 16),
-                            SizedBox(width: 6),
+                            const Icon(Icons.link_rounded, color: Colors.black, size: 16),
+                            const SizedBox(width: 6),
                             Text(
-                              "Lier ma licence en 5s",
-                              style: TextStyle(
+                              AppL10n.tr(
+                                context,
+                                fr: "Lier ma licence en 5s",
+                                en: "Link licence in 5s",
+                                pt: "Vincular licença em 5s",
+                                es: "Vincular licencia en 5s",
+                                it: "Collega tessera in 5s",
+                              ),
+                              style: const TextStyle(
                                 color: Colors.black,
                                 fontWeight: FontWeight.w900,
                                 fontSize: 12,
                               ),
                             ),
-                            SizedBox(width: 4),
-                            Icon(Icons.arrow_forward_rounded, color: Colors.black, size: 14),
+                            const SizedBox(width: 4),
+                            const Icon(Icons.arrow_forward_rounded, color: Colors.black, size: 14),
                           ],
                         ),
                       ),

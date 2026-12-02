@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../models/tournament_bracket_model.dart';
 import '../../../services/bracket_generator_service.dart';
 import '../../../theme/colors.dart';
+import '../../../utils/l10n_helper.dart';
 
 /// Feuille modale d'action express JAT :
 /// Saisie du score en 1 clic (presets FFT officiels), sélection du vainqueur,
@@ -94,7 +95,7 @@ class JatQuickActionSheet {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              "${match.roundName} · Saisie Express JAT",
+                              "${match.roundName} · ${AppL10n.tr(context, fr: 'Saisie Express JAT', en: 'Quick Score Entry', pt: 'Lançamento Rápido de Placar', es: 'Registro Rápido de Marcador', it: 'Inserimento Rapido Punteggio')}",
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 16,
@@ -111,9 +112,16 @@ class JatQuickActionSheet {
                       const SizedBox(height: 12),
 
                       // 1. SELECTEUR DE VAINQUEUR GRAND FORMAT
-                      const Text(
-                        "1. DÉSIGNER LE VAINQUEUR (1-CLIC)",
-                        style: TextStyle(
+                      Text(
+                        AppL10n.tr(
+                          context,
+                          fr: "1. DÉSIGNER LE VAINQUEUR (1-CLIC)",
+                          en: "1. CHOOSE THE WINNER (1-TAP)",
+                          pt: "1. DEFINIR A DUPLA VENCEDORA",
+                          es: "1. ELEGIR LA PAREJA GANADORA",
+                          it: "1. SCEGLI LA COPPIA VINCITRICE",
+                        ),
+                        style: const TextStyle(
                           color: AppColors.gold,
                           fontSize: 11,
                           fontWeight: FontWeight.w900,
@@ -143,9 +151,16 @@ class JatQuickActionSheet {
                       const SizedBox(height: 16),
 
                       // 2. PRESETS DE SCORE OFFICIELS FFT
-                      const Text(
-                        "2. SCORE DU MATCH (BOUTONS RAPIDES)",
-                        style: TextStyle(
+                      Text(
+                        AppL10n.tr(
+                          context,
+                          fr: "2. SCORE DU MATCH (BOUTONS RAPIDES)",
+                          en: "2. MATCH SCORE (QUICK PRESETS)",
+                          pt: "2. PLACAR DO JOGO (PRESETS RÁPIDOS)",
+                          es: "2. RESULTADO DEL PARTIDO",
+                          it: "2. PUNTEGGIO DELLA PARTITA",
+                        ),
+                        style: const TextStyle(
                           color: AppColors.gold,
                           fontSize: 11,
                           fontWeight: FontWeight.w900,
@@ -197,7 +212,14 @@ class JatQuickActionSheet {
                           fontWeight: FontWeight.bold,
                         ),
                         decoration: InputDecoration(
-                          hintText: "Ou saisie libre (ex: 6/4 7/5 ou 9/8)",
+                          hintText: AppL10n.tr(
+                            context,
+                            fr: "Ou saisie libre (ex: 6/4 7/5 ou 9/8)",
+                            en: "Or manual entry (e.g. 6/4 7/5 or 9/8)",
+                            pt: "Ou digitação livre (ex: 6/4 7/5 ou 9/8)",
+                            es: "O entrada manual (ej: 6/4 7/5 o 9/8)",
+                            it: "O inserimento libero (es: 6/4 7/5 o 9/8)",
+                          ),
                           hintStyle: const TextStyle(color: Colors.white30, fontSize: 13),
                           prefixIcon: const Icon(Icons.edit, color: AppColors.gold, size: 18),
                           filled: true,
@@ -223,9 +245,16 @@ class JatQuickActionSheet {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            "3. TERRAIN ATTRIBUÉ",
-                            style: TextStyle(
+                          Text(
+                            AppL10n.tr(
+                              context,
+                              fr: "3. TERRAIN ATTRIBUÉ",
+                              en: "3. ASSIGNED COURT",
+                              pt: "3. QUADRA DESIGNADA",
+                              es: "3. PISTA ASIGNADA",
+                              it: "3. CAMPO ASSEGNATO",
+                            ),
+                            style: const TextStyle(
                               color: AppColors.gold,
                               fontSize: 11,
                               fontWeight: FontWeight.w900,
@@ -249,14 +278,21 @@ class JatQuickActionSheet {
                                   borderRadius: BorderRadius.circular(6),
                                   border: Border.all(color: AppColors.gold.withValues(alpha: 0.5)),
                                 ),
-                                child: const Row(
+                                child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.campaign_rounded, size: 13, color: AppColors.gold),
-                                    SizedBox(width: 4),
+                                    const Icon(Icons.campaign_rounded, size: 13, color: AppColors.gold),
+                                    const SizedBox(width: 4),
                                     Text(
-                                      "Diffuser l'appel 📢",
-                                      style: TextStyle(color: AppColors.gold, fontSize: 10, fontWeight: FontWeight.bold),
+                                      AppL10n.tr(
+                                        context,
+                                        fr: "Diffuser l'appel 📢",
+                                        en: "Broadcast call 📢",
+                                        pt: "Chamar atletas 📢",
+                                        es: "Difundir llamada 📢",
+                                        it: "Diffondi chiamata 📢",
+                                      ),
+                                      style: const TextStyle(color: AppColors.gold, fontSize: 10, fontWeight: FontWeight.bold),
                                     ),
                                   ],
                                 ),
@@ -269,12 +305,12 @@ class JatQuickActionSheet {
                         scrollDirection: Axis.horizontal,
                         child: Row(
                           children: [
-                            _buildCourtChip(null, "Aucun", selectedCourt == null, () {
+                            _buildCourtChip(null, AppL10n.tr(context, fr: "Aucun", en: "None", pt: "Nenhuma", es: "Ninguna", it: "Nessuno"), selectedCourt == null, () {
                               setSheetState(() => selectedCourt = null);
                             }),
                             const SizedBox(width: 6),
                             for (int c = 1; c <= (bracket.numCourts > 0 ? bracket.numCourts : 4); c++) ...[
-                              _buildCourtChip(c, "Court $c", selectedCourt == c, () {
+                              _buildCourtChip(c, AppL10n.tr(context, fr: "Court $c", en: "Court $c", pt: "Quadra $c", es: "Pista $c", it: "Campo $c"), selectedCourt == c, () {
                                 setSheetState(() => selectedCourt = c);
                               }),
                               const SizedBox(width: 6),
@@ -302,14 +338,21 @@ class JatQuickActionSheet {
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(color: Colors.greenAccent.withValues(alpha: 0.4)),
                             ),
-                            child: const Row(
+                            child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.share_rounded, size: 14, color: Colors.greenAccent),
-                                SizedBox(width: 6),
+                                const Icon(Icons.share_rounded, size: 14, color: Colors.greenAccent),
+                                const SizedBox(width: 6),
                                 Text(
-                                  "Envoyer la convocation (WhatsApp / SMS)",
-                                  style: TextStyle(color: Colors.greenAccent, fontSize: 11, fontWeight: FontWeight.bold),
+                                  AppL10n.tr(
+                                    context,
+                                    fr: "Envoyer la convocation (WhatsApp / SMS)",
+                                    en: "Send summons (WhatsApp / SMS)",
+                                    pt: "Enviar convocação (WhatsApp / SMS)",
+                                    es: "Enviar convocatoria (WhatsApp / SMS)",
+                                    it: "Invia convocazione (WhatsApp / SMS)",
+                                  ),
+                                  style: const TextStyle(color: Colors.greenAccent, fontSize: 11, fontWeight: FontWeight.bold),
                                 ),
                               ],
                             ),
@@ -331,8 +374,17 @@ class JatQuickActionSheet {
                         onPressed: () async {
                           if (scoreController.text.trim().isEmpty || winnerId == null) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text("Veuillez sélectionner un vainqueur et un score"),
+                              SnackBar(
+                                content: Text(
+                                  AppL10n.tr(
+                                    context,
+                                    fr: "Veuillez sélectionner un vainqueur et un score",
+                                    en: "Please select a winner and a score",
+                                    pt: "Selecione a dupla vencedora e o placar",
+                                    es: "Por favor selecciona un ganador y un resultado",
+                                    it: "Seleziona un vincitore e un punteggio",
+                                  ),
+                                ),
                                 backgroundColor: Colors.redAccent,
                               ),
                             );
@@ -398,10 +450,19 @@ class JatQuickActionSheet {
 
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text("⚡ Score enregistré ! L'arbre avance immédiatement."),
+                              SnackBar(
+                                content: Text(
+                                  AppL10n.tr(
+                                    context,
+                                    fr: "⚡ Score enregistré ! L'arbre avance immédiatement.",
+                                    en: "⚡ Score saved! Bracket progresses immediately.",
+                                    pt: "⚡ Placar registrado! A chave avançou imediatamente.",
+                                    es: "⚡ ¡Resultado guardado! El cuadro avanza.",
+                                    it: "⚡ Punteggio salvato! Il tabellone avanza.",
+                                  ),
+                                ),
                                 backgroundColor: Colors.green,
-                                duration: Duration(seconds: 2),
+                                duration: const Duration(seconds: 2),
                               ),
                             );
                           }
@@ -413,8 +474,22 @@ class JatQuickActionSheet {
                             const SizedBox(width: 8),
                             Text(
                               match.isCompleted
-                                  ? "METTRE À JOUR LE RÉSULTAT ⚡"
-                                  : "VALIDER & FAIRE AVANCER L'ARBRE ⚡",
+                                  ? AppL10n.tr(
+                                      context,
+                                      fr: "METTRE À JOUR LE RÉSULTAT ⚡",
+                                      en: "UPDATE MATCH RESULT ⚡",
+                                      pt: "ATUALIZAR O RESULTADO ⚡",
+                                      es: "ACTUALIZAR RESULTADO ⚡",
+                                      it: "AGGIORNA IL RISULTATO ⚡",
+                                    )
+                                  : AppL10n.tr(
+                                      context,
+                                      fr: "VALIDER & FAIRE AVANCER L'ARBRE ⚡",
+                                      en: "CONFIRM & ADVANCE BRACKET ⚡",
+                                      pt: "CONFIRMAR & AVANÇAR A CHAVE ⚡",
+                                      es: "CONFIRMAR & AVANZAR CUADRO ⚡",
+                                      it: "CONFERMA & AVANZA TABELLONE ⚡",
+                                    ),
                               style: const TextStyle(
                                 color: Colors.black,
                                 fontSize: 13,
@@ -451,26 +526,43 @@ class JatQuickActionSheet {
                                   borderRadius: BorderRadius.circular(20),
                                   side: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
                                 ),
-                                title: const Row(
+                                title: Row(
                                   children: [
-                                    Icon(Icons.warning_amber_rounded, color: Color(0xFFEF4444)),
-                                    SizedBox(width: 10),
+                                    const Icon(Icons.warning_amber_rounded, color: Color(0xFFEF4444)),
+                                    const SizedBox(width: 10),
                                     Expanded(
                                       child: Text(
-                                        "Réinitialiser le match ?",
-                                        style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+                                        AppL10n.tr(
+                                          context,
+                                          fr: "Réinitialiser le match ?",
+                                          en: "Reset match?",
+                                          pt: "Redefinir o jogo?",
+                                          es: "¿Reiniciar el partido?",
+                                          it: "Reimpostare la partita?",
+                                        ),
+                                        style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
                                       ),
                                     ),
                                   ],
                                 ),
                                 content: Text(
-                                  "Voulez-vous effacer le score de ce match (${match.roundName}) ?\n\nLe match sera remis en statut 'À venir' et les qualifications ou progressions associées seront annulées.",
+                                  AppL10n.tr(
+                                    context,
+                                    fr: "Voulez-vous effacer le score de ce match (${match.roundName}) ?\n\nLe match sera remis en statut 'À venir' et les qualifications ou progressions associées seront annulées.",
+                                    en: "Do you want to clear the score of this match (${match.roundName})?\n\nMatch will be reset to 'Upcoming' and associated progressions undone.",
+                                    pt: "Deseja apagar o placar deste jogo (${match.roundName})?\n\nO jogo voltará para o status 'A disputar' e as classificações da chave serão desfeitas.",
+                                    es: "¿Deseas borrar el resultado de este partido (${match.roundName})?\n\nEl partido volverá al estado 'Por disputar'.",
+                                    it: "Vuoi cancellare il punteggio di questa partita (${match.roundName})?\n\nLa partita tornerà allo stato 'Da disputare'.",
+                                  ),
                                   style: const TextStyle(color: Colors.white70, fontSize: 13),
                                 ),
                                 actions: [
                                   TextButton(
                                     onPressed: () => Navigator.pop(c, false),
-                                    child: const Text("Annuler", style: TextStyle(color: Colors.white54)),
+                                    child: Text(
+                                      AppL10n.tr(context, fr: "Annuler", en: "Cancel", pt: "Cancelar", es: "Cancelar", it: "Annulla"),
+                                      style: const TextStyle(color: Colors.white54),
+                                    ),
                                   ),
                                   ElevatedButton(
                                     style: ElevatedButton.styleFrom(
@@ -478,9 +570,9 @@ class JatQuickActionSheet {
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                     ),
                                     onPressed: () => Navigator.pop(c, true),
-                                    child: const Text(
-                                      "Effacer le score",
-                                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                    child: Text(
+                                      AppL10n.tr(context, fr: "Effacer le score", en: "Clear score", pt: "Apagar placar", es: "Borrar resultado", it: "Cancella punteggio"),
+                                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                                     ),
                                   ),
                                 ],
@@ -496,22 +588,38 @@ class JatQuickActionSheet {
                               );
                               await onSaveBracket(updated);
                               messenger.showSnackBar(
-                                const SnackBar(
-                                  content: Text("↩️ Match réinitialisé avec succès (remis à zéro) !"),
-                                  backgroundColor: Color(0xFFEF4444),
-                                  duration: Duration(seconds: 3),
+                                SnackBar(
+                                  content: Text(
+                                    AppL10n.tr(
+                                      context,
+                                      fr: "↩️ Match réinitialisé avec succès (remis à zéro) !",
+                                      en: "↩️ Match reset successfully!",
+                                      pt: "↩️ Jogo redefinido com sucesso (zerado)!",
+                                      es: "↩️ ¡Partido reiniciado con éxito!",
+                                      it: "↩️ Partita reimpostata con successo!",
+                                    ),
+                                  ),
+                                  backgroundColor: const Color(0xFFEF4444),
+                                  duration: const Duration(seconds: 3),
                                 ),
                               );
                             }
                           },
-                          child: const Row(
+                          child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.restart_alt_rounded, color: Color(0xFFEF4444), size: 18),
-                              SizedBox(width: 8),
+                              const Icon(Icons.restart_alt_rounded, color: Color(0xFFEF4444), size: 18),
+                              const SizedBox(width: 8),
                               Text(
-                                "Effacer / Réinitialiser ce match (Remise à zéro)",
-                                style: TextStyle(
+                                AppL10n.tr(
+                                  context,
+                                  fr: "Effacer / Réinitialiser ce match (Remise à zéro)",
+                                  en: "Reset this match (Clear score)",
+                                  pt: "Zerar / Redefinir este jogo",
+                                  es: "Borrar / Reiniciar este partido",
+                                  it: "Azzera / Reimposta questo match",
+                                ),
+                                style: const TextStyle(
                                   color: Color(0xFFEF4444),
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,

@@ -133,16 +133,23 @@ class AppState extends ChangeNotifier {
             }
           }
           if (_currentUser != null) {
-            if (_currentUser!.isBrazilian || _currentUser!.country.toUpperCase() == 'BR') {
-              _currentLocale = const Locale('pt', 'BR');
-            } else if (_currentUser!.country.toUpperCase() == 'ES') {
-              _currentLocale = const Locale('es');
-            } else if (_currentUser!.country.toUpperCase() == 'IT') {
-              _currentLocale = const Locale('it');
-            } else if (_currentUser!.country.toUpperCase() == 'FR' || _currentUser!.country.toUpperCase() == 'RE' || _currentUser!.country.toUpperCase() == 'ANT') {
-              _currentLocale = const Locale('fr');
-            } else if (_currentUser!.country.isNotEmpty && _currentLocale == null) {
-              _currentLocale = const Locale('en');
+            // Priorité absolue à la préférence de langue enregistrée par l'utilisateur
+            final prefs = await SharedPreferences.getInstance();
+            final savedLocale = prefs.getString('app_locale');
+            if (savedLocale == null || savedLocale.isEmpty) {
+              if (_currentLocale == null) {
+                if (_currentUser!.isBrazilian || _currentUser!.country.toUpperCase() == 'BR') {
+                  _currentLocale = const Locale('pt', 'BR');
+                } else if (_currentUser!.country.toUpperCase() == 'ES') {
+                  _currentLocale = const Locale('es');
+                } else if (_currentUser!.country.toUpperCase() == 'IT') {
+                  _currentLocale = const Locale('it');
+                } else if (_currentUser!.country.toUpperCase() == 'FR' || _currentUser!.country.toUpperCase() == 'RE' || _currentUser!.country.toUpperCase() == 'ANT') {
+                  _currentLocale = const Locale('fr');
+                } else if (_currentUser!.country.isNotEmpty) {
+                  _currentLocale = const Locale('en');
+                }
+              }
             }
           }
           await _checkAndApplyPreauthorizedRoles(user.uid, user.email);

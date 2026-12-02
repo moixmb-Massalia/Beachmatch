@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_state.dart';
+import '../utils/l10n_helper.dart';
 import '../data/tournament_cities.dart';
 import '../theme/colors.dart';
 
@@ -58,7 +59,15 @@ class _SmartCityAutocompleteFieldState extends State<SmartCityAutocompleteField>
       decoration: InputDecoration(
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.15),
-        hintText: widget.hint ?? (isBr ? "Escolher minha cidade ou região..." : "Choisir ma ville ou région..."),
+        hintText: widget.hint ??
+            AppL10n.tr(
+              context,
+              fr: "Choisir ma ville ou région...",
+              en: "Choose my city or region...",
+              pt: "Escolher minha cidade ou região...",
+              es: "Elegir mi ciudad o región...",
+              it: "Scegli la mia città o regione...",
+            ),
         hintStyle: const TextStyle(color: Colors.white54),
         prefixIcon: const Icon(Icons.location_on_rounded, color: AppColors.coral),
         suffixIcon: Row(
@@ -73,7 +82,14 @@ class _SmartCityAutocompleteFieldState extends State<SmartCityAutocompleteField>
                 border: Border.all(color: AppColors.gold.withValues(alpha: 0.5)),
               ),
               child: Text(
-                isBr ? "Escolher" : "Choisir",
+                AppL10n.tr(
+                  context,
+                  fr: "Choisir",
+                  en: "Choose",
+                  pt: "Escolher",
+                  es: "Elegir",
+                  it: "Scegli",
+                ),
                 style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 11),
               ),
             ),
@@ -115,13 +131,31 @@ class _CityPickerModalState extends State<_CityPickerModal> {
   String _selectedCountryFilter = 'ALL';
   String _searchQuery = '';
 
-  List<Map<String, String>> _getCountryPills(bool isBr) => [
-    {'code': 'ALL', 'label': isBr ? 'Todas 🌍' : 'Toutes 🌍'},
-    {'code': 'Brésil', 'label': isBr ? 'Brasil 🇧🇷' : 'Brésil 🇧🇷'},
-    {'code': 'France', 'label': isBr ? 'França 🇫🇷' : 'France 🇫🇷'},
-    {'code': 'La Réunion', 'label': isBr ? 'Reunião 🇷🇪' : 'Réunion 🇷🇪'},
-    {'code': 'Italie', 'label': isBr ? 'Itália 🇮🇹' : 'Italie 🇮🇹'},
-    {'code': 'Espagne', 'label': isBr ? 'Espanha 🇪🇸' : 'Espagne 🇪🇸'},
+  List<Map<String, String>> _getCountryPills(BuildContext context, bool isBr) => [
+    {
+      'code': 'ALL',
+      'label': AppL10n.tr(context, fr: 'Toutes 🌍', en: 'All 🌍', pt: 'Todas 🌍', es: 'Todas 🌍', it: 'Tutte 🌍'),
+    },
+    {
+      'code': 'Brésil',
+      'label': AppL10n.tr(context, fr: 'Brésil 🇧🇷', en: 'Brazil 🇧🇷', pt: 'Brasil 🇧🇷', es: 'Brasil 🇧🇷', it: 'Brasile 🇧🇷'),
+    },
+    {
+      'code': 'France',
+      'label': AppL10n.tr(context, fr: 'France 🇫🇷', en: 'France 🇫🇷', pt: 'França 🇫🇷', es: 'Francia 🇫🇷', it: 'Francia 🇫🇷'),
+    },
+    {
+      'code': 'La Réunion',
+      'label': AppL10n.tr(context, fr: 'Réunion 🇷🇪', en: 'Reunion 🇷🇪', pt: 'Reunião 🇷🇪', es: 'Reunión 🇷🇪', it: 'Riunione 🇷🇪'),
+    },
+    {
+      'code': 'Italie',
+      'label': AppL10n.tr(context, fr: 'Italie 🇮🇹', en: 'Italy 🇮🇹', pt: 'Itália 🇮🇹', es: 'Italia 🇮🇹', it: 'Italia 🇮🇹'),
+    },
+    {
+      'code': 'Espagne',
+      'label': AppL10n.tr(context, fr: 'Espagne 🇪🇸', en: 'Spain 🇪🇸', pt: 'Espanha 🇪🇸', es: 'España 🇪🇸', it: 'Spagna 🇪🇸'),
+    },
     {'code': 'Aruba', 'label': 'Aruba 🇦🇼'},
     {'code': 'Venezuela', 'label': 'Venezuela 🇻🇪'},
   ];
@@ -164,7 +198,7 @@ class _CityPickerModalState extends State<_CityPickerModal> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final isBr = (context.watch<AppState>().currentUser?.isBrazilian == true) || (Localizations.localeOf(context).languageCode == 'pt');
-    final countryPills = _getCountryPills(isBr);
+    final countryPills = _getCountryPills(context, isBr);
 
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
@@ -197,16 +231,28 @@ class _CityPickerModalState extends State<_CityPickerModal> {
                   const Icon(Icons.location_city_rounded, color: AppColors.gold, size: 22),
                   const SizedBox(width: 8),
                   Text(
-                    isBr ? "Cidades & Destinos de Beach Tennis" : "Villes & Destinations Beach Tennis",
+                    AppL10n.tr(
+                      context,
+                      fr: "Villes & Destinations Beach Tennis",
+                      en: "Beach Tennis Cities & Destinations",
+                      pt: "Cidades & Destinos de Beach Tennis",
+                      es: "Ciudades & Destinos de Beach Tennis",
+                      it: "Città & Destinazioni Beach Tennis",
+                    ),
                     style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
               const SizedBox(height: 6),
               Text(
-                isBr
-                    ? "Selecione sua cidade para calibrar seus alertas, torneios e radar no Brasil."
-                    : "Sélectionnez votre ville parmi les lieux de compétitions officielles pour calibrer vos alertes et votre radar.",
+                AppL10n.tr(
+                  context,
+                  fr: "Sélectionnez votre ville parmi les lieux de compétitions officielles pour calibrer vos alertes et votre radar.",
+                  en: "Select your city among official venues to calibrate your radar and alerts.",
+                  pt: "Selecione sua cidade para calibrar seus alertas, torneios e radar no Brasil.",
+                  es: "Selecciona tu ciudad para calibrar tus alertas, torneos y radar.",
+                  it: "Seleziona la tua città per calibrare i tuoi avvisi, tornei e radar.",
+                ),
                 style: const TextStyle(color: Colors.white60, fontSize: 12),
               ),
               const SizedBox(height: 14),
@@ -216,7 +262,14 @@ class _CityPickerModalState extends State<_CityPickerModal> {
                 controller: _searchCtrl,
                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                 decoration: InputDecoration(
-                  hintText: isBr ? "Buscar cidade (ex: Florianópolis, Santos, Rio...)" : "Rechercher une ville (ex: Marseille, Cervia...)",
+                  hintText: AppL10n.tr(
+                    context,
+                    fr: "Rechercher une ville (ex: Marseille, Cervia...)",
+                    en: "Search city (e.g. Miami, Cervia, Aruba...)",
+                    pt: "Buscar cidade (ex: Florianópolis, Santos, Rio...)",
+                    es: "Buscar ciudad (ej: Cervia, Barcelona, Gran Canaria...)",
+                    it: "Cerca città (es: Cervia, Terracina, Cagliari...)",
+                  ),
                   hintStyle: const TextStyle(color: Colors.white54, fontSize: 13),
                   prefixIcon: const Icon(Icons.search, color: AppColors.gold, size: 20),
                   filled: true,

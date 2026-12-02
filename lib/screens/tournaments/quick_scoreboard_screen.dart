@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
-import '../../providers/app_state.dart';
 import '../../theme/colors.dart';
+import '../../utils/l10n_helper.dart';
 import '../../services/sound_service.dart';
 
 /// 🎾 Marqueur de Score Officiel Beach Tennis (No-Ad, Super Tie-Break, Changement de Côté)
@@ -181,12 +180,17 @@ class _QuickScoreboardScreenState extends State<QuickScoreboardScreen> {
   }
 
   void _showSetDialog(int setNum, String winnerName) {
-    final isBr = context.read<AppState>().currentUser?.isBrazilian == true;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(isBr
-            ? "🎾 $winnerName venceu o Set $setNum ! Iniciando Set ${setNum + 1}."
-            : "🎾 $winnerName a remporté le Set $setNum ! Début du Set ${setNum + 1}."),
+        content: Text(
+          AppL10n.tr(context,
+            fr: "🎾 $winnerName a remporté le Set $setNum ! Début du Set ${setNum + 1}.",
+            en: "🎾 $winnerName won Set $setNum! Starting Set ${setNum + 1}.",
+            pt: "🎾 $winnerName venceu o Set $setNum ! Iniciando Set ${setNum + 1}.",
+            es: "🎾 ¡$winnerName ganó el Set $setNum! Iniciando Set ${setNum + 1}.",
+            it: "🎾 $winnerName ha vinto il Set $setNum! Inizio Set ${setNum + 1}.",
+          ),
+        ),
         backgroundColor: AppColors.gold,
         duration: const Duration(seconds: 3),
       ),
@@ -194,7 +198,6 @@ class _QuickScoreboardScreenState extends State<QuickScoreboardScreen> {
   }
 
   void _showStbDialog() {
-    final isBr = context.read<AppState>().currentUser?.isBrazilian == true;
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -206,15 +209,25 @@ class _QuickScoreboardScreenState extends State<QuickScoreboardScreen> {
             const Icon(Icons.flash_on_rounded, color: AppColors.gold, size: 28),
             const SizedBox(width: 10),
             Text(
-              isBr ? "Super Tie-Break !" : "Super Tie-Break !",
+              AppL10n.tr(context,
+                fr: "Super Tie-Break !",
+                en: "Super Tie-Break!",
+                pt: "Super Tie-Break !",
+                es: "¡Super Tie-Break!",
+                it: "Super Tie-Break!",
+              ),
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900),
             ),
           ],
         ),
         content: Text(
-          isBr
-              ? "1 Set a 1 ! A partida será decidida em um Super Tie-Break emocionante até 10 pontos (com 2 de diferença)."
-              : "1 Set partout ! Le match va se décider au Super Tie-Break décisif en 10 points gagnants (avec 2 points d'écart).",
+          AppL10n.tr(context,
+            fr: "1 Set partout ! Le match va se décider au Super Tie-Break décisif en 10 points gagnants (avec 2 points d'écart).",
+            en: "1 Set all! The match will be decided in a 10-point Super Tie-Break (with 2 points difference).",
+            pt: "1 Set a 1 ! A partida será decidida em um Super Tie-Break emocionante até 10 pontos (com 2 de diferença).",
+            es: "¡1 Set iguales! El partido se decidirá en un Super Tie-Break a 10 puntos (con 2 de diferencia).",
+            it: "1 Set pari! Il match si deciderà al Super Tie-Break a 10 punti (con 2 di scarto).",
+          ),
           style: const TextStyle(color: Colors.white70, fontSize: 14),
         ),
         actions: [
@@ -225,7 +238,16 @@ class _QuickScoreboardScreenState extends State<QuickScoreboardScreen> {
               foregroundColor: Colors.black,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            child: Text(isBr ? "Iniciar Super TB 🔥" : "Lancer le Super TB 🔥", style: const TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(
+              AppL10n.tr(context,
+                fr: "Lancer le Super TB 🔥",
+                en: "Start Super TB 🔥",
+                pt: "Iniciar Super TB 🔥",
+                es: "Iniciar Super TB 🔥",
+                it: "Inizia Super TB 🔥",
+              ),
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -234,7 +256,6 @@ class _QuickScoreboardScreenState extends State<QuickScoreboardScreen> {
 
   void _showVictoryDialog(int winningTeam) {
     SoundService.playVictory();
-    final isBr = context.read<AppState>().currentUser?.isBrazilian == true;
     final winnerName = winningTeam == 1 ? _team1Ctrl.text : _team2Ctrl.text;
     showDialog(
       context: context,
@@ -247,7 +268,7 @@ class _QuickScoreboardScreenState extends State<QuickScoreboardScreen> {
             const Icon(Icons.emoji_events_rounded, color: AppColors.gold, size: 48),
             const SizedBox(height: 8),
             Text(
-              isBr ? "VITÓRIA !" : "VICTOIRE !",
+              AppL10n.tr(context, fr: "VICTOIRE !", en: "VICTORY!", pt: "VITÓRIA !", es: "¡VICTORIA!", it: "VITTORIA!"),
               style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.w900, fontSize: 22),
             ),
           ],
@@ -262,9 +283,13 @@ class _QuickScoreboardScreenState extends State<QuickScoreboardScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              isBr
-                  ? "Placar final : $_set1Games1/$_set1Games2 · $_set2Games1/$_set2Games2 ${_isSuperTieBreak ? '· [$_stbPoints1-$_stbPoints2]' : ''}"
-                  : "Score final : $_set1Games1/$_set1Games2 · $_set2Games1/$_set2Games2 ${_isSuperTieBreak ? '· [$_stbPoints1-$_stbPoints2]' : ''}",
+              AppL10n.tr(context,
+                fr: "Score final : $_set1Games1/$_set1Games2 · $_set2Games1/$_set2Games2 ${_isSuperTieBreak ? '· [$_stbPoints1-$_stbPoints2]' : ''}",
+                en: "Final score: $_set1Games1/$_set1Games2 · $_set2Games1/$_set2Games2 ${_isSuperTieBreak ? '· [$_stbPoints1-$_stbPoints2]' : ''}",
+                pt: "Placar final : $_set1Games1/$_set1Games2 · $_set2Games1/$_set2Games2 ${_isSuperTieBreak ? '· [$_stbPoints1-$_stbPoints2]' : ''}",
+                es: "Marcador final: $_set1Games1/$_set1Games2 · $_set2Games1/$_set2Games2 ${_isSuperTieBreak ? '· [$_stbPoints1-$_stbPoints2]' : ''}",
+                it: "Punteggio finale: $_set1Games1/$_set1Games2 · $_set2Games1/$_set2Games2 ${_isSuperTieBreak ? '· [$_stbPoints1-$_stbPoints2]' : ''}",
+              ),
               style: const TextStyle(color: Colors.white70, fontSize: 15, fontWeight: FontWeight.bold),
             ),
           ],
@@ -275,7 +300,7 @@ class _QuickScoreboardScreenState extends State<QuickScoreboardScreen> {
               Navigator.pop(ctx);
               _resetMatch();
             },
-            child: Text(isBr ? "Nova Partida" : "Nouveau Match", style: const TextStyle(color: AppColors.gold)),
+            child: Text(AppL10n.tr(context, fr: "Nouveau Match", en: "New Match", pt: "Nova Partida", es: "Nuevo Partido", it: "Nuova Partita"), style: const TextStyle(color: AppColors.gold)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx),
@@ -284,7 +309,7 @@ class _QuickScoreboardScreenState extends State<QuickScoreboardScreen> {
               foregroundColor: Colors.black,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            child: Text(isBr ? "Concluir" : "Terminer", style: const TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(AppL10n.tr(context, fr: "Terminer", en: "Finish", pt: "Concluir", es: "Terminar", it: "Concludi"), style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -311,7 +336,6 @@ class _QuickScoreboardScreenState extends State<QuickScoreboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isBr = context.watch<AppState>().currentUser?.isBrazilian == true;
     final totalGames = (_currentSet == 1 ? _set1Games1 + _set1Games2 : _set2Games1 + _set2Games2);
     final shouldChangeEnds = !_isSuperTieBreak && totalGames > 0 && totalGames % 2 == 1 && _points1 == 0 && _points2 == 0;
 
@@ -329,7 +353,7 @@ class _QuickScoreboardScreenState extends State<QuickScoreboardScreen> {
             const Icon(Icons.sports_tennis_rounded, color: AppColors.gold, size: 22),
             const SizedBox(width: 8),
             Text(
-              isBr ? "Placar de Jogo" : "Marqueur de Score",
+              AppL10n.tr(context, fr: "Marqueur de Score", en: "Scoreboard", pt: "Placar de Jogo", es: "Marcador de Partido", it: "Segnapunti"),
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17),
             ),
           ],
@@ -337,31 +361,55 @@ class _QuickScoreboardScreenState extends State<QuickScoreboardScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.undo_rounded, color: Colors.white70),
-            tooltip: isBr ? "Desfazer ponto" : "Annuler point",
+            tooltip: AppL10n.tr(context, fr: "Annuler point", en: "Undo point", pt: "Desfazer ponto", es: "Deshacer punto", it: "Annulla punto"),
             onPressed: _history.isNotEmpty ? _undo : null,
           ),
           IconButton(
             icon: const Icon(Icons.refresh_rounded, color: Colors.white70),
-            tooltip: isBr ? "Zerar partida" : "Réinitialiser",
+            tooltip: AppL10n.tr(context, fr: "Réinitialiser", en: "Reset", pt: "Zerar partida", es: "Reiniciar", it: "Azzera"),
             onPressed: () {
               showDialog(
                 context: context,
                 builder: (ctx) => AlertDialog(
                   backgroundColor: const Color(0xFF162032),
-                  title: Text(isBr ? "Zerar partida ?" : "Réinitialiser le match ?", style: const TextStyle(color: Colors.white)),
+                  title: Text(
+                    AppL10n.tr(context,
+                      fr: "Réinitialiser le match ?",
+                      en: "Reset match?",
+                      pt: "Zerar partida ?",
+                      es: "¿Reiniciar partido?",
+                      it: "Azzerare la partita?",
+                    ),
+                    style: const TextStyle(color: Colors.white),
+                  ),
                   content: Text(
-                    isBr ? "Todos os pontos e sets serão zerados." : "Tous les points et sets actuels seront remis à zéro.",
+                    AppL10n.tr(context,
+                      fr: "Tous les points et sets actuels seront remis à zéro.",
+                      en: "All points and sets will be reset.",
+                      pt: "Todos os pontos e sets serão zerados.",
+                      es: "Todos los puntos y sets se restablecerán a cero.",
+                      it: "Tutti i punti e i set saranno azzerati.",
+                    ),
                     style: const TextStyle(color: Colors.white70),
                   ),
                   actions: [
-                    TextButton(onPressed: () => Navigator.pop(ctx), child: Text(isBr ? "Cancelar" : "Annuler", style: const TextStyle(color: Colors.white60))),
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: Text(
+                        AppL10n.tr(context, fr: "Annuler", en: "Cancel", pt: "Cancelar", es: "Cancelar", it: "Annulla"),
+                        style: const TextStyle(color: Colors.white60),
+                      ),
+                    ),
                     ElevatedButton(
                       onPressed: () {
                         Navigator.pop(ctx);
                         _resetMatch();
                       },
                       style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
-                      child: Text(isBr ? "Zerar" : "Réinitialiser", style: const TextStyle(color: Colors.white)),
+                      child: Text(
+                        AppL10n.tr(context, fr: "Réinitialiser", en: "Reset", pt: "Zerar", es: "Reiniciar", it: "Azzera"),
+                        style: const TextStyle(color: Colors.white),
+                      ),
                     ),
                   ],
                 ),
@@ -389,10 +437,15 @@ class _QuickScoreboardScreenState extends State<QuickScoreboardScreen> {
                   const SizedBox(width: 8),
                   Text(
                     shouldChangeEnds
-                        ? (isBr ? "TROCA DE LADO ! (Número ímpar de games)" : "CHANGEMENT DE CÔTÉ ! (Nombre impair de jeux)")
+                        ? AppL10n.tr(context, fr: "CHANGEMENT DE CÔTÉ ! (Nombre impair de jeux)", en: "CHANGE OF SIDES! (Odd number of games)", pt: "TROCA DE LADO ! (Número ímpar de games)", es: "¡CAMBIO DE LADO! (Número impar de juegos)", it: "CAMBIO CAMPO! (Numero dispari di game)")
                         : (_isSuperTieBreak
-                            ? (isBr ? "SUPER TIE-BREAK (ATÉ 10 PTS)" : "SUPER TIE-BREAK (10 POINTS)")
-                            : (isBr ? "SET $_currentSet EM ANDAMENTO (NO-AD)" : "SET $_currentSet EN COURS (POINT DÉCISIF NO-AD)")),
+                            ? AppL10n.tr(context, fr: "SUPER TIE-BREAK (10 POINTS)", en: "SUPER TIE-BREAK (10 POINTS)", pt: "SUPER TIE-BREAK (ATÉ 10 PTS)", es: "SUPER TIE-BREAK (10 PUNTOS)", it: "SUPER TIE-BREAK (10 PUNTI)")
+                            : AppL10n.tr(context,
+                                fr: "SET $_currentSet EN COURS (POINT DÉCISIF NO-AD)",
+                                en: "SET $_currentSet IN PROGRESS (NO-AD DECIDING POINT)",
+                                pt: "SET $_currentSet EM ANDAMENTO (NO-AD)",
+                                es: "SET $_currentSet EN JUEGO (PUNTO DECISIVO NO-AD)",
+                                it: "SET $_currentSet IN CORSO (PUNTO DECISIVO NO-AD)")),
                     style: TextStyle(
                       color: shouldChangeEnds ? Colors.black : Colors.white,
                       fontWeight: FontWeight.w900,
@@ -415,14 +468,14 @@ class _QuickScoreboardScreenState extends State<QuickScoreboardScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      isBr ? "PLACAR OFICIAL" : "SCORE OFFICIEL",
+                      AppL10n.tr(context, fr: "SCORE OFFICIEL", en: "OFFICIAL SCORE", pt: "PLACAR OFICIAL", es: "MARCADOR OFICIAL", it: "PUNTEGGIO UFFICIALE"),
                       style: const TextStyle(color: Colors.white60, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.5),
                     ),
                   ),
                   _buildSetHeaderCell("S1"),
                   _buildSetHeaderCell("S2"),
                   if (_isSuperTieBreak || _currentSet == 3) _buildSetHeaderCell("STB"),
-                  _buildSetHeaderCell("JEU", width: 50, color: AppColors.gold),
+                  _buildSetHeaderCell(AppL10n.tr(context, fr: "JEU", en: "GAME", pt: "GAME", es: "JUEGO", it: "GAME"), width: 50, color: AppColors.gold),
                 ],
               ),
             ),
@@ -465,7 +518,11 @@ class _QuickScoreboardScreenState extends State<QuickScoreboardScreen> {
                     child: _buildBigPointButton(
                       teamNum: 1,
                       teamName: _team1Ctrl.text,
-                      pointText: _isSuperTieBreak ? "+1 PT" : (_points1 == 3 ? "Balle de Jeu" : "+ POINT"),
+                      pointText: _isSuperTieBreak
+                          ? "+1 PT"
+                          : (_points1 == 3
+                              ? AppL10n.tr(context, fr: "Balle de Jeu", en: "Game Point", pt: "Game Point", es: "Bola de Juego", it: "Game Point")
+                              : AppL10n.tr(context, fr: "+ POINT", en: "+ POINT", pt: "+ PONTO", es: "+ PUNTO", it: "+ PUNTO")),
                       color: const Color(0xFF2563EB),
                       onTap: () => _addPoint(1),
                     ),
@@ -476,7 +533,11 @@ class _QuickScoreboardScreenState extends State<QuickScoreboardScreen> {
                     child: _buildBigPointButton(
                       teamNum: 2,
                       teamName: _team2Ctrl.text,
-                      pointText: _isSuperTieBreak ? "+1 PT" : (_points2 == 3 ? "Balle de Jeu" : "+ POINT"),
+                      pointText: _isSuperTieBreak
+                          ? "+1 PT"
+                          : (_points2 == 3
+                              ? AppL10n.tr(context, fr: "Balle de Jeu", en: "Game Point", pt: "Game Point", es: "Bola de Juego", it: "Game Point")
+                              : AppL10n.tr(context, fr: "+ POINT", en: "+ POINT", pt: "+ PONTO", es: "+ PUNTO", it: "+ PUNTO")),
                       color: const Color(0xFFE11D48),
                       onTap: () => _addPoint(2),
                     ),
@@ -495,9 +556,13 @@ class _QuickScoreboardScreenState extends State<QuickScoreboardScreen> {
                 },
                 icon: const Icon(Icons.sports_tennis_rounded, color: AppColors.gold, size: 16),
                 label: Text(
-                  isBr
-                      ? "Mudar Sacador (Atual: ${_servingTeam == 1 ? _team1Ctrl.text : _team2Ctrl.text})"
-                      : "Changer de Serveur (Actuel: ${_servingTeam == 1 ? _team1Ctrl.text : _team2Ctrl.text})",
+                  AppL10n.tr(context,
+                    fr: "Changer de Serveur (Actuel: ${_servingTeam == 1 ? _team1Ctrl.text : _team2Ctrl.text})",
+                    en: "Change Server (Current: ${_servingTeam == 1 ? _team1Ctrl.text : _team2Ctrl.text})",
+                    pt: "Mudar Sacador (Atual: ${_servingTeam == 1 ? _team1Ctrl.text : _team2Ctrl.text})",
+                    es: "Cambiar Sacador (Actual: ${_servingTeam == 1 ? _team1Ctrl.text : _team2Ctrl.text})",
+                    it: "Cambia Battitore (Attuale: ${_servingTeam == 1 ? _team1Ctrl.text : _team2Ctrl.text})",
+                  ),
                   style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
                 style: OutlinedButton.styleFrom(

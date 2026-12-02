@@ -21,6 +21,7 @@ import '../widgets/link_fft_licence_modal.dart';
 import '../l10n/app_localizations.dart';
 import 'fft_rankings_screen.dart';
 import 'tutorial_screen.dart';
+import '../utils/l10n_helper.dart';
 import '../widgets/beach_racket_card.dart';
 import '../widgets/smart_racket_picker_dialog.dart';
 
@@ -121,7 +122,7 @@ class ProfileScreen extends StatelessWidget {
                               const Icon(Icons.edit_rounded, color: AppColors.gold, size: 16),
                               const SizedBox(width: 5),
                               Text(
-                                isBr ? "Editar" : "Modifier",
+                                AppL10n.tr(context, fr: "Modifier", en: "Edit", pt: "Editar", es: "Editar", it: "Modifica"),
                                 style: const TextStyle(
                                   color: AppColors.gold,
                                   fontWeight: FontWeight.w900,
@@ -438,7 +439,7 @@ class ProfileScreen extends StatelessWidget {
                     const SizedBox(width: 7),
                     Flexible(
                       child: Text(
-                        isBr ? "Arena : ${user.clubName}" : "Club : ${user.clubName}",
+                        AppL10n.tr(context, fr: "Club : ${user.clubName}", en: "Club: ${user.clubName}", pt: "Arena : ${user.clubName}", es: "Club: ${user.clubName}", it: "Circolo: ${user.clubName}"),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 12,
@@ -486,7 +487,7 @@ class ProfileScreen extends StatelessWidget {
                   const Icon(Icons.edit_rounded, color: Colors.white, size: 18),
                   const SizedBox(width: 8),
                   Text(
-                    isBr ? "Editar meu perfil & informações" : "Modifier mon profil & mes infos",
+                    AppL10n.tr(context, fr: "Modifier mon profil & mes infos", en: "Edit my profile & info", pt: "Editar meu perfil & informações", es: "Editar mi perfil e información", it: "Modifica il mio profilo e info"),
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w900,
@@ -532,7 +533,7 @@ class ProfileScreen extends StatelessWidget {
 
     return Row(
       children: [
-        Expanded(child: _buildStatCard(isBr ? "Partidas 🎾" : "Matchs joués 🎾", totalMatches.toString(), isBr: isBr)), 
+        Expanded(child: _buildStatCard(AppL10n.tr(context, fr: "Matchs joués 🎾", en: "Matches played 🎾", pt: "Partidas 🎾", es: "Partidos jugados 🎾", it: "Partite giocate 🎾"), totalMatches.toString(), isBr: isBr)), 
         const SizedBox(width: 14),
         Expanded(
           child: GestureDetector(
@@ -621,9 +622,11 @@ class ProfileScreen extends StatelessWidget {
           ),
           if (isClickable) ...[
             const SizedBox(height: 4),
-            Text(
-              isBr ? "Ver o ranking ›" : "Voir le classement ›",
-              style: const TextStyle(color: AppColors.gold, fontSize: 10, fontWeight: FontWeight.w600),
+            Builder(
+              builder: (context) => Text(
+                AppL10n.tr(context, fr: "Voir le classement ›", en: "View ranking ›", pt: "Ver o ranking ›", es: "Ver ranking ›", it: "Vedi classifica ›"),
+                style: const TextStyle(color: AppColors.gold, fontSize: 10, fontWeight: FontWeight.w600),
+              ),
             ),
           ],
         ],
@@ -645,7 +648,7 @@ class ProfileScreen extends StatelessWidget {
                   const Icon(Icons.people_alt_rounded, color: AppColors.gold, size: 22),
                   const SizedBox(width: 8),
                   Text(
-                    isBr ? "Meus Amigos" : "Mes Amis",
+                    AppL10n.tr(context, fr: "Mes Amis", en: "My Friends", pt: "Meus Amigos", es: "Mis Amigos", it: "I Miei Amici"),
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
                   ),
                   const SizedBox(width: 8),
@@ -666,7 +669,7 @@ class ProfileScreen extends StatelessWidget {
                 GestureDetector(
                   onTap: () => _showFriendsBottomSheet(context, user),
                   child: Text(
-                    isBr ? "Ver todos →" : "Voir tout →",
+                    AppL10n.tr(context, fr: "Voir tout →", en: "View all →", pt: "Ver todos →", es: "Ver todos →", it: "Vedi tutti →"),
                     style: const TextStyle(color: AppColors.coral, fontWeight: FontWeight.bold, fontSize: 12),
                   ),
                 ),
@@ -1163,7 +1166,7 @@ class ProfileScreen extends StatelessWidget {
                       const Icon(Icons.edit, color: Colors.white, size: 13),
                       const SizedBox(width: 4),
                       Text(
-                        _isBr(context, user) ? "Editar" : "Modifier",
+                        AppL10n.tr(context, fr: "Modifier", en: "Edit", pt: "Editar", es: "Editar", it: "Modifica"),
                         style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                     ],
@@ -1176,30 +1179,30 @@ class ProfileScreen extends StatelessWidget {
           _buildListTile(
             Icons.sports_tennis,
             AppLocalizations.of(context).profilePrefPosition,
-            user.preferredPosition ?? AppLocalizations.of(context).profilePrefNotSet,
+            AppL10n.preferredPosition(context, user.preferredPosition),
           ),
           Divider(color: Colors.white.withValues(alpha: 0.2)),
           _buildListTile(
             Icons.access_time_filled,
             AppLocalizations.of(context).profilePrefAvailability,
-            user.availability ?? AppLocalizations.of(context).profilePrefNotSet,
+            AppL10n.availability(context, user.availability),
           ),
           Divider(color: Colors.white.withValues(alpha: 0.2)),
           _buildListTile(
             Icons.sports_tennis,
-            _isBr(context, user) ? "Sua Raquete" : "Raquette de Beach Tennis",
+            AppL10n.tr(context, fr: "Votre raquette de beach tennis", en: "Beach Tennis Racket", pt: "Sua Raquete de Beach Tennis", es: "Pala de Beach Tennis", it: "Racchetta da Beach Tennis"),
             (user.racket != null && user.racket!.trim().isNotEmpty)
                 ? user.racket!
-                : (_isBr(context, user) ? "Configurar raquete ⚡" : "Configurer ma raquette ⚡"),
+                : AppL10n.tr(context, fr: "Configurer ma raquette ⚡", en: "Set up my racket ⚡", pt: "Configurar minha raquete ⚡", es: "Configurar mi pala ⚡", it: "Configura racchetta ⚡"),
             onTap: () => SmartRacketPickerDialog.show(context, currentUser: user),
           ),
           Divider(color: Colors.white.withValues(alpha: 0.2)),
           _buildListTile(
             Icons.handshake_rounded,
-            _isBr(context, user) ? "Procurando parceiro(a)" : "Recherche partenaire",
+            AppL10n.tr(context, fr: "Recherche partenaire", en: "Partner search", pt: "Procurando parceiro(a)", es: "Buscando pareja", it: "Cerco compagno/a"),
             user.isLookingForPartner
-                ? (_isBr(context, user) ? "Ativo 🤝" : "Actif 🤝")
-                : (_isBr(context, user) ? "Não" : "Non"),
+                ? AppL10n.tr(context, fr: "Actif 🤝", en: "Active 🤝", pt: "Ativo 🤝", es: "Activo 🤝", it: "Attivo 🤝")
+                : AppL10n.tr(context, fr: "Non", en: "No", pt: "Não", es: "No", it: "No"),
           ),
         ],
       ),
@@ -1207,29 +1210,38 @@ class ProfileScreen extends StatelessWidget {
   }
 
   void _showEditGamePreferencesModal(BuildContext context, UserModel user) {
-    String? selectedPos = user.preferredPosition;
-    String? selectedAvail = user.availability;
+    String? selectedPosId = AppL10n.normalizePositionId(user.preferredPosition);
+    if (selectedPosId != 'LEFT' && selectedPosId != 'RIGHT' && selectedPosId != 'BOTH') {
+      selectedPosId = null;
+    }
+    String? selectedAvailId = AppL10n.normalizeAvailabilityId(user.availability);
+    if (selectedAvailId != 'EVENINGS_WEEKENDS' && selectedAvailId != 'WEEKDAYS' && selectedAvailId != 'ALWAYS' && selectedAvailId != 'VARIABLE') {
+      selectedAvailId = null;
+    }
     int selectedLevel = user.level;
     bool isLooking = user.isLookingForPartner;
     final racketController = TextEditingController(text: user.racket ?? '');
-    final isBr = user.isBrazilian || Localizations.localeOf(context).languageCode == 'pt';
 
-    final positions = isBr
-        ? ["Esquerda", "Direita", "Polivalente"]
-        : ["Gauche", "Droite", "Polyvalent"];
-    final availabilities = isBr
-        ? [
-            "Noites & Fins de semana",
-            "Dias de semana",
-            "Sempre disponível",
-            "Horários flexíveis",
-          ]
-        : [
-            "Soirs & Week-ends",
-            "En semaine",
-            "Tout le temps",
-            "Variable",
-          ];
+    final posOptions = [
+      {'id': 'LEFT', 'label': AppL10n.tr(context, fr: "Gauche", en: "Left", pt: "Esquerda", es: "Izquierda", it: "Sinistra")},
+      {'id': 'RIGHT', 'label': AppL10n.tr(context, fr: "Droite", en: "Right", pt: "Direita", es: "Derecha", it: "Destra")},
+      {'id': 'BOTH', 'label': AppL10n.tr(context, fr: "Polyvalent", en: "Both sides", pt: "Polivalente", es: "Polivalente", it: "Polivalente")},
+    ];
+
+    final availOptions = [
+      {'id': 'EVENINGS_WEEKENDS', 'label': AppL10n.tr(context, fr: "Soirs & Week-ends", en: "Evenings & Weekends", pt: "Noites & Fins de semana", es: "Tardes y Fines de semana", it: "Sere e Fine settimana")},
+      {'id': 'WEEKDAYS', 'label': AppL10n.tr(context, fr: "En semaine", en: "Weekdays", pt: "Dias de semana", es: "Entre semana", it: "In settimana")},
+      {'id': 'ALWAYS', 'label': AppL10n.tr(context, fr: "Tout le temps", en: "Always available", pt: "Sempre disponível", es: "Siempre disponible", it: "Sempre disponibile")},
+      {'id': 'VARIABLE', 'label': AppL10n.tr(context, fr: "Variable", en: "Flexible", pt: "Horários flexíveis", es: "Horarios flexibles", it: "Orari flessibili")},
+    ];
+
+    final levelLabels = [
+      AppL10n.tr(context, fr: "1 (Débutant)", en: "1 (Beginner)", pt: "1 (Iniciante)", es: "1 (Principiante)", it: "1 (Principiante)"),
+      AppL10n.tr(context, fr: "2 (Intermédiaire)", en: "2 (Intermediate)", pt: "2 (Intermediário)", es: "2 (Intermedio)", it: "2 (Intermedio)"),
+      AppL10n.tr(context, fr: "3 (Confirmé)", en: "3 (Advanced)", pt: "3 (Avançado)", es: "3 (Avanzado)", it: "3 (Avanzato)"),
+      AppL10n.tr(context, fr: "4 (Compétiteur)", en: "4 (Competitor)", pt: "4 (Competidor)", es: "4 (Competidor)", it: "4 (Competitivo)"),
+      AppL10n.tr(context, fr: "5 (Expert)", en: "5 (Expert / Pro)", pt: "5 (Profissional)", es: "5 (Experto / Pro)", it: "5 (Esperto / Pro)"),
+    ];
 
     showModalBottomSheet(
       context: context,
@@ -1270,39 +1282,44 @@ class ProfileScreen extends StatelessWidget {
                       const Icon(Icons.tune_rounded, color: AppColors.gold, size: 24),
                       const SizedBox(width: 10),
                       Text(
-                        isBr ? "Preferências de Jogo" : "Préférences de Jeu",
+                        AppL10n.tr(context, fr: "Préférences de Jeu", en: "Playing Preferences", pt: "Preferências de Jogo", es: "Preferencias de Juego", it: "Preferenze di Gioco"),
                         style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    isBr
-                        ? "Personalize seu estilo e horários para encontrar os melhores parceiros."
-                        : "Personnalisez votre style et vos disponibilités pour trouver les meilleurs partenaires.",
+                    AppL10n.tr(
+                      context,
+                      fr: "Personnalisez votre style et vos disponibilités pour trouver les meilleurs partenaires.",
+                      en: "Customize your style and availability to find the best playing partners.",
+                      pt: "Personalize seu estilo e horários para encontrar os melhores parceiros.",
+                      es: "Personaliza tu estilo y disponibilidad para encontrar los mejores compañeros.",
+                      it: "Personalizza il tuo stile e le tue disponibilità per trovare i migliori compagni di gioco.",
+                    ),
                     style: const TextStyle(color: Colors.white60, fontSize: 13),
                   ),
                   const SizedBox(height: 20),
 
                   // Côté de jeu
                   Text(
-                    isBr ? "Posição preferida em quadra" : "Côté de jeu préféré",
+                    AppL10n.tr(context, fr: "Côté de jeu préféré", en: "Preferred court side", pt: "Posição preferida em quadra", es: "Lado de juego preferido", it: "Lato di gioco preferito"),
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: positions.map((pos) {
-                      final isSelected = selectedPos == pos;
+                    children: posOptions.map((opt) {
+                      final isSelected = selectedPosId == opt['id'];
                       return ChoiceChip(
-                        label: Text(pos, style: TextStyle(color: isSelected ? Colors.white : Colors.white70, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
+                        label: Text(opt['label']!, style: TextStyle(color: isSelected ? Colors.white : Colors.white70, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
                         selected: isSelected,
                         selectedColor: AppColors.coral,
                         backgroundColor: Colors.white.withValues(alpha: 0.08),
                         onSelected: (selected) {
                           setModalState(() {
-                            selectedPos = selected ? pos : null;
+                            selectedPosId = selected ? opt['id'] : null;
                           });
                         },
                       );
@@ -1312,23 +1329,23 @@ class ProfileScreen extends StatelessWidget {
 
                   // Disponibilités
                   Text(
-                    isBr ? "Disponibilidade" : "Disponibilités",
+                    AppL10n.tr(context, fr: "Disponibilités", en: "Availability", pt: "Disponibilidade", es: "Disponibilidad", it: "Disponibilità"),
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: availabilities.map((avail) {
-                      final isSelected = selectedAvail == avail;
+                    children: availOptions.map((opt) {
+                      final isSelected = selectedAvailId == opt['id'];
                       return ChoiceChip(
-                        label: Text(avail, style: TextStyle(color: isSelected ? Colors.white : Colors.white70, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
+                        label: Text(opt['label']!, style: TextStyle(color: isSelected ? Colors.white : Colors.white70, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
                         selected: isSelected,
                         selectedColor: AppColors.primary,
                         backgroundColor: Colors.white.withValues(alpha: 0.08),
                         onSelected: (selected) {
                           setModalState(() {
-                            selectedAvail = selected ? avail : null;
+                            selectedAvailId = selected ? opt['id'] : null;
                           });
                         },
                       );
@@ -1338,7 +1355,7 @@ class ProfileScreen extends StatelessWidget {
 
                   // Niveau de jeu auto-évalué
                   Text(
-                    isBr ? "Nível autoavaliado" : "Niveau auto-évalué",
+                    AppL10n.tr(context, fr: "Niveau auto-évalué", en: "Self-assessed level", pt: "Nível autoavaliado", es: "Nivel autoevaluado", it: "Livello autovalutato"),
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                   const SizedBox(height: 8),
@@ -1348,11 +1365,8 @@ class ProfileScreen extends StatelessWidget {
                     children: List.generate(5, (index) {
                       final lvl = index + 1;
                       final isSelected = selectedLevel == lvl;
-                      final labels = isBr
-                          ? ["1 (Iniciante)", "2 (Intermediário)", "3 (Avançado)", "4 (Competidor)", "5 (Profissional)"]
-                          : ["1 (Débutant)", "2 (Intermédiaire)", "3 (Confirmé)", "4 (Compétiteur)", "5 (Expert)"];
                       return ChoiceChip(
-                        label: Text(labels[index], style: TextStyle(color: isSelected ? Colors.white : Colors.white70, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal, fontSize: 12)),
+                        label: Text(levelLabels[index], style: TextStyle(color: isSelected ? Colors.white : Colors.white70, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal, fontSize: 12)),
                         selected: isSelected,
                         selectedColor: AppColors.gold,
                         backgroundColor: Colors.white.withValues(alpha: 0.08),
@@ -1373,7 +1387,7 @@ class ProfileScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        isBr ? "Sua Raquete 🎾" : "Votre Raquette 🎾",
+                        AppL10n.tr(context, fr: "Votre Raquette de Beach Tennis 🎾", en: "Your Beach Tennis Racket 🎾", pt: "Sua Raquete de Beach Tennis 🎾", es: "Tu Pala de Beach Tennis 🎾", it: "La Tua Racchetta da Beach Tennis 🎾"),
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                       ),
                       TextButton.icon(
@@ -1384,7 +1398,7 @@ class ProfileScreen extends StatelessWidget {
                         ),
                         icon: const Icon(Icons.auto_awesome, color: Color(0xFF00E5FF), size: 14),
                         label: Text(
-                          isBr ? "Configurador Inteligente" : "Configurateur Intelligent",
+                          AppL10n.tr(context, fr: "Configurateur Intelligent", en: "Smart Configurator", pt: "Configurador Inteligente", es: "Configurador Inteligente", it: "Configuratore Intelligente"),
                           style: const TextStyle(color: Color(0xFF00E5FF), fontSize: 11, fontWeight: FontWeight.bold),
                         ),
                         onPressed: () async {
@@ -1399,7 +1413,14 @@ class ProfileScreen extends StatelessWidget {
                     controller: racketController,
                     style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                     decoration: InputDecoration(
-                      hintText: isBr ? "Ex: Drop Shot Conqueror, Heroe's..." : "Ex: Drop Shot, Nox, Heroe's Predator, Sexy...",
+                      hintText: AppL10n.tr(
+                        context,
+                        fr: "Ex: Drop Shot, Nox, Heroe's Predator, Sexy...",
+                        en: "Ex: Drop Shot, Nox, Heroe's Predator, Sexy...",
+                        pt: "Ex: Drop Shot Conqueror, Heroe's...",
+                        es: "Ej: Drop Shot, Nox, Heroe's Predator, Sexy...",
+                        it: "Es: Drop Shot, Nox, Heroe's Predator, Sexy...",
+                      ),
                       hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
                       prefixIcon: const Icon(Icons.sports_tennis, color: AppColors.gold, size: 20),
                       filled: true,
@@ -1456,11 +1477,11 @@ class ProfileScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                isBr ? "Procurando parceiro(a)" : "Recherche de partenaire",
+                                AppL10n.tr(context, fr: "Recherche de partenaire", en: "Looking for a partner", pt: "Procurando parceiro(a)", es: "Buscando pareja", it: "Cerco compagno/a"),
                                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                               ),
                               Text(
-                                isBr ? "Ficar visível para atletas da região" : "Être visible par les joueurs de la région",
+                                AppL10n.tr(context, fr: "Être visible par les joueurs de la région", en: "Be visible to local players", pt: "Ficar visível para atletas da região", es: "Ser visible para jugadores locales", it: "Essere visibile ai giocatori locali"),
                                 style: const TextStyle(color: Colors.white60, fontSize: 11),
                               ),
                             ],
@@ -1493,8 +1514,8 @@ class ProfileScreen extends StatelessWidget {
                         Navigator.pop(ctx);
                         try {
                           await context.read<AppState>().updateGamePreferences(
-                            preferredPosition: selectedPos,
-                            availability: selectedAvail,
+                            preferredPosition: selectedPosId,
+                            availability: selectedAvailId,
                             level: selectedLevel,
                             isLookingForPartner: isLooking,
                             racket: racketController.text.trim().isNotEmpty ? racketController.text.trim() : null,
@@ -1504,7 +1525,7 @@ class ProfileScreen extends StatelessWidget {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
-                                  isBr ? "Preferências de jogo atualizadas ! 🎾" : "Préférences de jeu mises à jour ! 🎾",
+                                  AppL10n.tr(context, fr: "Préférences de jeu mises à jour ! 🎾", en: "Game preferences updated! 🎾", pt: "Preferências de jogo atualizadas ! 🎾", es: "¡Preferencias de juego actualizadas! 🎾", it: "Preferenze di gioco aggiornate! 🎾"),
                                 ),
                                 backgroundColor: Colors.green,
                               ),
@@ -1522,7 +1543,7 @@ class ProfileScreen extends StatelessWidget {
                         }
                       },
                       child: Text(
-                        isBr ? "Salvar preferências" : "Enregistrer mes préférences",
+                        AppL10n.tr(context, fr: "Enregistrer mes préférences", en: "Save preferences", pt: "Salvar preferências", es: "Guardar preferencias", it: "Salva preferenze"),
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
                       ),
                     ),
@@ -1633,13 +1654,25 @@ class ProfileScreen extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.explore_rounded, color: AppColors.gold),
             title: Text(
-              _isBr(context, user) ? "Guia do App · Tour das Funcionalidades 🇧🇷" : "Guide de l'App · Tour complet",
+              AppL10n.tr(
+                context,
+                fr: "Guide de l'App · Tour complet",
+                en: "App Guide · Complete Tour",
+                pt: "Guia do App · Tour das Funcionalidades 🇧🇷",
+                es: "Guía de la App · Tour completo",
+                it: "Guida dell'App · Tour completo",
+              ),
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
             ),
             subtitle: Text(
-              _isBr(context, user) 
-                  ? "Conheça todos os menus e recursos do app em uma só passada" 
-                  : "Découvrez toutes les fonctionnalités et onglets de l'application",
+              AppL10n.tr(
+                context,
+                fr: "Découvrez toutes les fonctionnalités et onglets de l'application",
+                en: "Discover all features, tabs, and tools of the app",
+                pt: "Conheça todos os menus e recursos do app em uma só passada",
+                es: "Descubre todas las funciones y pestañas de la aplicación",
+                it: "Scopri tutte le funzionalità e le schede dell'applicazione",
+              ),
               style: const TextStyle(color: Colors.white60, fontSize: 12),
             ),
             trailing: const Icon(Icons.chevron_right, color: Colors.white54),
@@ -1655,7 +1688,7 @@ class ProfileScreen extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.policy_rounded, color: AppColors.gold),
             title: Text(
-              _isBr(context, user) ? "Termos Gerais & Privacidade" : "Conditions Générales & Confidentialité",
+              AppL10n.tr(context, fr: "Conditions Générales & Confidentialité", en: "Terms & Privacy Policy", pt: "Termos Gerais & Privacidade", es: "Términos y Privacidad", it: "Termini & Privacy"),
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
             ),
             subtitle: Text(
@@ -1703,7 +1736,7 @@ class ProfileScreen extends StatelessWidget {
                     backgroundColor: const Color(0xFF1E293B),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                     title: Text(
-                      _isBr(context, user) ? "Sair da conta ?" : "Se déconnecter ?",
+                      AppL10n.tr(context, fr: "Se déconnecter ?", en: "Log out?", pt: "Sair da conta ?", es: "¿Cerrar sesión?", it: "Disconnettersi?"),
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                     ),
                     content: Text(
@@ -1716,7 +1749,7 @@ class ProfileScreen extends StatelessWidget {
                       TextButton(
                         onPressed: () => Navigator.pop(ctx, false),
                         child: Text(
-                          _isBr(context, user) ? "Cancelar" : "Annuler",
+                          AppL10n.tr(context, fr: "Annuler", en: "Cancel", pt: "Cancelar", es: "Cancelar", it: "Annulla"),
                           style: const TextStyle(color: Colors.white60),
                         ),
                       ),
@@ -1724,7 +1757,7 @@ class ProfileScreen extends StatelessWidget {
                         style: ElevatedButton.styleFrom(backgroundColor: AppColors.coral, foregroundColor: Colors.white),
                         onPressed: () => Navigator.pop(ctx, true),
                         child: Text(
-                          _isBr(context, user) ? "Sair" : "Déconnexion",
+                          AppL10n.tr(context, fr: "Déconnexion", en: "Log out", pt: "Sair", es: "Cerrar sesión", it: "Disconnetti"),
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),

@@ -6,6 +6,7 @@ import '../models/tournament.dart';
 import '../models/user.dart';
 import '../theme/colors.dart';
 import '../screens/tournaments/tournament_detail_screen.dart';
+import '../utils/l10n_helper.dart';
 
 /// Carrousel 3D Orbital / Cylindrique qui pivote sur place au centre de l'accueil
 /// Chaque tournoi passe l'un derrière l'autre avec un effet globe / mappemonde 3D
@@ -347,7 +348,14 @@ class _HomeTournament3dGlobeState extends State<HomeTournament3dGlobe> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isBr ? "Torneios & Chaves" : "Tournois & Tableaux",
+                        AppL10n.tr(
+                          context,
+                          fr: "Tournois & Tableaux",
+                          en: "Tournaments & Draws",
+                          pt: "Torneios & Chaves",
+                          es: "Torneos & Cuadros",
+                          it: "Tornei & Tabelloni",
+                        ),
                         style: const TextStyle(
                           fontSize: 19,
                           fontWeight: FontWeight.w900,
@@ -356,7 +364,14 @@ class _HomeTournament3dGlobeState extends State<HomeTournament3dGlobe> {
                         ),
                       ),
                       Text(
-                        isBr ? "Personalizado para sua região & Mundo 🌍" : "Personnalisé selon votre région & Monde 🌍",
+                        AppL10n.tr(
+                          context,
+                          fr: "Personnalisé selon votre région & Monde 🌍",
+                          en: "Tailored to your region & World 🌍",
+                          pt: "Personalizado para sua região & Mundo 🌍",
+                          es: "Personalizado para tu región y el Mundo 🌍",
+                          it: "Personalizzato per la tua regione e Mondo 🌍",
+                        ),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
@@ -516,9 +531,14 @@ class _HomeTournament3dGlobeState extends State<HomeTournament3dGlobe> {
                 const Icon(Icons.touch_app_outlined, size: 13, color: AppColors.gold),
                 const SizedBox(width: 6),
                 Text(
-                  isBr
-                      ? "Arraste para girar a órbita · Destaques da sua região"
-                      : "Glissez pour tourner l'orbite · En tête : votre région",
+                  AppL10n.tr(
+                    context,
+                    fr: "Glissez pour tourner l'orbite · En tête : votre région",
+                    en: "Swipe to rotate orbit · Featured: your region",
+                    pt: "Arraste para girar a órbita · Destaques da sua região",
+                    es: "Desliza para girar la órbita · Destacados: tu región",
+                    it: "Scorri per ruotare l'orbita · In evidenza: la tua regione",
+                  ),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.8),
                     fontSize: 11,
@@ -633,7 +653,16 @@ class _HomeTournament3dGlobeState extends State<HomeTournament3dGlobe> {
                             border: Border.all(color: badgeColor, width: 1.2),
                           ),
                           child: Text(
-                            tournament.category.isNotEmpty ? tournament.category : (isBr ? "TORNEIO" : "TOURNOI"),
+                            tournament.category.isNotEmpty
+                                ? tournament.category
+                                : AppL10n.tr(
+                                    context,
+                                    fr: "TOURNOI",
+                                    en: "TOURNAMENT",
+                                    pt: "TORNEIO",
+                                    es: "TORNEO",
+                                    it: "TORNEO",
+                                  ),
                             style: TextStyle(
                               color: badgeColor,
                               fontWeight: FontWeight.w900,
@@ -662,7 +691,14 @@ class _HomeTournament3dGlobeState extends State<HomeTournament3dGlobe> {
                                 const Icon(Icons.location_on, size: 10, color: AppColors.coral),
                                 const SizedBox(width: 2),
                                 Text(
-                                  isBr ? "Perto" : "Proche",
+                                  AppL10n.tr(
+                                    context,
+                                    fr: "Proche",
+                                    en: "Nearby",
+                                    pt: "Perto",
+                                    es: "Cerca",
+                                    it: "Vicino",
+                                  ),
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 9.5,
@@ -688,7 +724,14 @@ class _HomeTournament3dGlobeState extends State<HomeTournament3dGlobe> {
                           const Icon(Icons.bolt, color: Color(0xFF00E676), size: 11),
                           const SizedBox(width: 2),
                           Text(
-                            isBr ? "ABERTO" : "OUVERT",
+                            AppL10n.tr(
+                                context,
+                                fr: "OUVERT",
+                                en: "OPEN",
+                                pt: "ABERTO",
+                                es: "ABIERTO",
+                                it: "APERTO",
+                              ),
                             style: const TextStyle(
                               color: Color(0xFF00E676),
                               fontSize: 9.5,
@@ -743,7 +786,16 @@ class _HomeTournament3dGlobeState extends State<HomeTournament3dGlobe> {
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
-                            tournament.dateString.isNotEmpty ? tournament.dateString : (isBr ? "Datas a confirmar" : "Dates à confirmer"),
+                            tournament.dateString.isNotEmpty
+                                ? tournament.dateString
+                                : AppL10n.tr(
+                                    context,
+                                    fr: "Dates à confirmer",
+                                    en: "Dates TBC",
+                                    pt: "Datas a confirmar",
+                                    es: "Fechas por confirmar",
+                                    it: "Date da confermare",
+                                  ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -796,7 +848,14 @@ class _HomeTournament3dGlobeState extends State<HomeTournament3dGlobe> {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            isBr ? "Chaves" : "Tableaux",
+                            AppL10n.tr(
+                                context,
+                                fr: "Tableaux",
+                                en: "Draws",
+                                pt: "Chaves",
+                                es: "Cuadros",
+                                it: "Tabelloni",
+                              ),
                             style: TextStyle(
                               color: isCenter ? Colors.black87 : Colors.white,
                               fontSize: 11,
@@ -887,7 +946,14 @@ class _HomeTournament3dGlobeState extends State<HomeTournament3dGlobe> {
             const Icon(Icons.public, color: AppColors.gold, size: 36),
             const SizedBox(height: 8),
             Text(
-              isBr ? "Carregando torneios oficiais..." : "Chargement des tournois officiels...",
+              AppL10n.tr(
+                context,
+                fr: "Chargement des tournois officiels...",
+                en: "Loading official tournaments...",
+                pt: "Carregando torneios oficiais...",
+                es: "Cargando torneos oficiales...",
+                it: "Caricamento tornei ufficiali...",
+              ),
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
             ),
           ],

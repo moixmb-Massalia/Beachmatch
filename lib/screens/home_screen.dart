@@ -14,6 +14,7 @@ import '../models/news_item.dart';
 import '../services/news_service.dart';
 import '../widgets/beach_weather_widget.dart';
 import '../l10n/app_localizations.dart';
+import '../utils/l10n_helper.dart';
 import '../widgets/home_radar_card.dart';
 import '../widgets/home_tournament_3d_globe.dart';
 import '../services/jat_reminder_service.dart';
@@ -403,7 +404,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   const Icon(Icons.person_rounded, color: Colors.white, size: 15),
                   const SizedBox(width: 4),
                   Text(
-                    ((user?.isBrazilian == true) || Localizations.localeOf(context).languageCode == 'pt') ? "Meu Perfil" : "Mon Profil",
+                    AppL10n.tr(
+                      context,
+                      fr: "Mon Profil",
+                      en: "My Profile",
+                      pt: "Meu Perfil",
+                      es: "Mi Perfil",
+                      it: "Il Mio Profilo",
+                    ),
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w900,
@@ -768,9 +776,16 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         Row(
                           children: [
-                            const Text(
-                              "ESPACE ARBITRAGE (JAT)",
-                              style: TextStyle(
+                            Text(
+                              AppL10n.tr(
+                                context,
+                                fr: "ESPACE ARBITRAGE (JAT)",
+                                en: "REFEREE HUB (JAT)",
+                                pt: "ÁREA DE ARBITRAGEM",
+                                es: "ÁREA DE ARBITRAJE",
+                                it: "AREA ARBITRI",
+                              ),
+                              style: const TextStyle(
                                 color: AppColors.gold,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w900,
@@ -784,9 +799,16 @@ class _HomeScreenState extends State<HomeScreen> {
                                 color: Colors.redAccent.withValues(alpha: 0.3),
                                 borderRadius: BorderRadius.circular(4),
                               ),
-                              child: const Text(
-                                "EN DIRECT",
-                                style: TextStyle(color: Colors.redAccent, fontSize: 8, fontWeight: FontWeight.w900),
+                              child: Text(
+                                AppL10n.tr(
+                                  context,
+                                  fr: "EN DIRECT",
+                                  en: "LIVE",
+                                  pt: "AO VIVO",
+                                  es: "EN DIRECTO",
+                                  it: "IN DIRETTA",
+                                ),
+                                style: const TextStyle(color: Colors.redAccent, fontSize: 8, fontWeight: FontWeight.w900),
                               ),
                             ),
                           ],
@@ -805,7 +827,14 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                "Vous êtes le Juge-Arbitre officiel · ${tourney.club.isNotEmpty ? tourney.club : 'Tournoi en cours'}",
+                AppL10n.tr(
+                  context,
+                  fr: "Vous êtes le Juge-Arbitre officiel · ${tourney.club.isNotEmpty ? tourney.club : 'Tournoi en cours'}",
+                  en: "You are the official referee · ${tourney.club.isNotEmpty ? tourney.club : 'Ongoing tournament'}",
+                  pt: "Você é o Árbitro Geral oficial · ${tourney.club.isNotEmpty ? tourney.club : 'Torneio em andamento'}",
+                  es: "Eres el Juez-Árbitro oficial · ${tourney.club.isNotEmpty ? tourney.club : 'Torneo en curso'}",
+                  it: "Sei il Giudice Arbitro ufficiale · ${tourney.club.isNotEmpty ? tourney.club : 'Torneo in corso'}",
+                ),
                 style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
               ),
               const SizedBox(height: 14),
@@ -826,9 +855,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         );
                       },
                       icon: const Icon(Icons.account_tree_rounded, size: 16, color: Colors.black),
-                      label: const Text(
-                        "Tableau & Live",
-                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Colors.black),
+                      label: Text(
+                        AppL10n.tr(context, fr: "Tableau & Live", en: "Draw & Live", pt: "Chave & Ao Vivo", es: "Cuadro & En Vivo", it: "Tabellone & Live"),
+                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Colors.black),
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.gold,
@@ -853,9 +882,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         );
                       },
                       icon: const Icon(Icons.stadium_rounded, size: 16, color: Colors.white),
-                      label: const Text(
-                        "Terrains",
-                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Colors.white),
+                      label: Text(
+                        AppL10n.tr(context, fr: "Terrains", en: "Courts", pt: "Quadras", es: "Pistas", it: "Campi"),
+                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Colors.white),
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF1E293B),
@@ -922,9 +951,16 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         Row(
                           children: [
-                            const Text(
-                              "ESPACE ARBITRAGE (JAT)",
-                              style: TextStyle(
+                            Text(
+                              AppL10n.tr(
+                                context,
+                                fr: "ESPACE ARBITRAGE (JAT)",
+                                en: "REFEREE HUB (JAT)",
+                                pt: "ÁREA DE ARBITRAGEM",
+                                es: "ÁREA DE ARBITRAJE",
+                                it: "AREA ARBITRI",
+                              ),
+                              style: const TextStyle(
                                 color: AppColors.gold,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w900,
@@ -939,17 +975,31 @@ class _HomeScreenState extends State<HomeScreen> {
                                 borderRadius: BorderRadius.circular(4),
                                 border: Border.all(color: AppColors.gold.withValues(alpha: 0.5), width: 0.8),
                               ),
-                              child: const Text(
-                                "PRÊT",
-                                style: TextStyle(color: AppColors.gold, fontSize: 8.5, fontWeight: FontWeight.w900),
+                              child: Text(
+                                AppL10n.tr(
+                                  context,
+                                  fr: "PRÊT",
+                                  en: "READY",
+                                  pt: "PRONTO",
+                                  es: "LISTO",
+                                  it: "PRONTO",
+                                ),
+                                style: const TextStyle(color: AppColors.gold, fontSize: 8.5, fontWeight: FontWeight.w900),
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 2),
-                        const Text(
-                          "Cockpit & Table de Marque",
-                          style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                        Text(
+                          AppL10n.tr(
+                            context,
+                            fr: "Cockpit & Table de Marque",
+                            en: "Score Table & Cockpit",
+                            pt: "Mesa de Controle & Cockpit",
+                            es: "Mesa de Control & Cockpit",
+                            it: "Tavolo di Controllo & Cockpit",
+                          ),
+                          style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -960,7 +1010,14 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 10),
               Text(
-                "Aucun tournoi assigné en direct aujourd'hui · Créez votre tableau personnalisé ou pilotez un événement existant.",
+                AppL10n.tr(
+                  context,
+                  fr: "Aucun tournoi assigné en direct aujourd'hui · Créez votre tableau personnalisé ou pilotez un événement existant.",
+                  en: "No live tournament assigned today · Create your custom draw or manage an event.",
+                  pt: "Nenhum torneio ao vivo hoje · Crie sua chave personalizada ou gerencie um evento.",
+                  es: "Ningún torneo asignado hoy · Crea tu cuadro personalizado o gestiona un evento.",
+                  it: "Nessun torneo assegnato oggi · Crea il tuo tabellone o gestisci un evento.",
+                ),
                 style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
               ),
               const SizedBox(height: 14),
@@ -992,9 +1049,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         );
                       },
                       icon: const Icon(Icons.account_tree_rounded, size: 16, color: Colors.black),
-                      label: const Text(
-                        "Créer un Tableau",
-                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Colors.black),
+                      label: Text(
+                        AppL10n.tr(context, fr: "Créer un Tableau", en: "Create a Draw", pt: "Criar uma Chave", es: "Crear un Cuadro", it: "Crea un Tabellone"),
+                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Colors.black),
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.gold,
@@ -1012,9 +1069,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         _showTournamentSelectorModal(context, tournaments);
                       },
                       icon: const Icon(Icons.format_list_bulleted_rounded, size: 16, color: Colors.white),
-                      label: const Text(
-                        "Mes Tournois",
-                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Colors.white),
+                      label: Text(
+                        AppL10n.tr(context, fr: "Mes Tournois", en: "My Tournaments", pt: "Meus Torneios", es: "Mis Torneos", it: "I Miei Tornei"),
+                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Colors.white),
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF1E293B),
@@ -1066,10 +1123,17 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       const Icon(Icons.sports_tennis_rounded, color: AppColors.gold, size: 22),
                       const SizedBox(width: 10),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          "Sélectionner un Tournoi",
-                          style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                          AppL10n.tr(
+                            context,
+                            fr: "Sélectionner un Tournoi",
+                            en: "Select a Tournament",
+                            pt: "Selecionar um Torneio",
+                            es: "Seleccionar un Torneo",
+                            it: "Seleziona un Torneo",
+                          ),
+                          style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                         ),
                       ),
                       IconButton(
@@ -1081,11 +1145,18 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const Divider(color: Colors.white12),
                 if (tournaments.isEmpty)
-                  const Expanded(
+                  Expanded(
                     child: Center(
                       child: Text(
-                        "Aucun tournoi disponible",
-                        style: TextStyle(color: Colors.white60),
+                        AppL10n.tr(
+                          context,
+                          fr: "Aucun tournoi disponible",
+                          en: "No tournament available",
+                          pt: "Nenhum torneio disponível",
+                          es: "Ningún torneo disponible",
+                          it: "Nessun torneo disponibile",
+                        ),
+                        style: const TextStyle(color: Colors.white60),
                       ),
                     ),
                   )

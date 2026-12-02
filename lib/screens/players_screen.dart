@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../theme/colors.dart';
+import '../utils/l10n_helper.dart';
 import '../providers/app_state.dart';
 import '../models/user.dart';
 import 'chat_detail_screen.dart';
@@ -142,7 +143,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(isBr ? "Encontrar parceiro(a)" : "Trouver un partenaire", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 22)),
+                    Text(AppL10n.tr(context, fr: "Trouver un partenaire", en: "Find a partner", pt: "Encontrar parceiro(a)", es: "Buscar compañero/a", it: "Trova un compagno/a"), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 22)),
                     Text(
                       query.isEmpty 
                           ? (isBr ? "${allPlayers.length} atletas cadastrados" : "${allPlayers.length} membres inscrits")
@@ -180,7 +181,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                     setState(() {});
                   },
                   decoration: InputDecoration(
-                    hintText: isBr ? "Nome, sobrenome ou cidade..." : "Nom, prénom ou n° licence (ex: 4008757)...",
+                    hintText: AppL10n.tr(context, fr: "Nom, prénom ou n° licence (ex: 4008757)...", en: "First name, last name or city...", pt: "Nome, sobrenome ou cidade...", es: "Nombre, apellido o ciudad...", it: "Nome, cognome o città..."),
                     hintStyle: const TextStyle(fontSize: 14, color: Colors.white60, fontWeight: FontWeight.normal),
                     prefixIcon: const Icon(Icons.search, color: AppColors.gold),
                     suffixIcon: isSearching 
@@ -278,7 +279,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                             const Icon(Icons.search_off_rounded, size: 60, color: Colors.white60),
                             const SizedBox(height: 16),
                             Text(
-                              isBr ? "Nenhum atleta encontrado" : "Aucun joueur trouvé",
+                              AppL10n.tr(context, fr: "Aucun joueur trouvé", en: "No player found", pt: "Nenhum atleta encontrado", es: "Ningún jugador encontrado", it: "Nessun giocatore trovato"),
                               style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 4),
@@ -311,7 +312,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                         Padding(
                           padding: const EdgeInsets.only(left: 4, bottom: 8, top: 4),
                           child: Text(
-                            isBr ? "MEUS AMIGOS (${myFriends.length})" : "MES AMIS (${myFriends.length})",
+                            AppL10n.tr(context, fr: "MES AMIS (${myFriends.length})", en: "MY FRIENDS (${myFriends.length})", pt: "MEUS AMIGOS (${myFriends.length})", es: "MIS AMIGOS (${myFriends.length})", it: "I MIEI AMICI (${myFriends.length})"),
                             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: AppColors.coral, letterSpacing: 1.1),
                           ),
                         ),
@@ -450,7 +451,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(color: Colors.greenAccent, width: 1),
                             ),
-                            child: Text(isBr ? "🟢 Disponível" : "🟢 Dispo", style: const TextStyle(color: Colors.greenAccent, fontSize: 10, fontWeight: FontWeight.bold)),
+                            child: Text(AppL10n.tr(context, fr: "🟢 Dispo", en: "🟢 Available", pt: "🟢 Disponível", es: "🟢 Disponible", it: "🟢 Disponibile"), style: const TextStyle(color: Colors.greenAccent, fontSize: 10, fontWeight: FontWeight.bold)),
                           ),
                         ],
                       ],
@@ -515,7 +516,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                   );
                 },
                 icon: const Icon(Icons.chat_bubble_outline, color: Colors.white),
-                tooltip: isBr ? "Enviar mensagem" : "Envoyer un message",
+                tooltip: AppL10n.tr(context, fr: "Envoyer un message", en: "Send message", pt: "Enviar mensagem", es: "Enviar mensaje", it: "Invia messaggio"),
               ),
               // Add/Remove Friend Button
               IconButton(
@@ -540,7 +541,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                   );
                 },
                 icon: const Icon(Icons.sports_tennis, size: 16),
-                label: Text(isBr ? "Convidar" : "Inviter", style: const TextStyle(fontWeight: FontWeight.bold)),
+                label: Text(AppL10n.tr(context, fr: "Inviter", en: "Invite", pt: "Convidar", es: "Invitar", it: "Invita"), style: const TextStyle(fontWeight: FontWeight.bold)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.coral,
                   foregroundColor: Colors.white,
@@ -902,7 +903,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                     Row(
                       children: [
                         Text(
-                          isBr ? "Meu status de busca" : "Mon statut de recherche",
+                          AppL10n.tr(context, fr: "Mon statut de recherche", en: "My search status", pt: "Meu status de busca", es: "Mi estado de búsqueda", it: "Il mio stato di ricerca"),
                           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
                         ),
                         const SizedBox(width: 6),

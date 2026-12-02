@@ -9,6 +9,7 @@ import '../providers/app_state.dart';
 import '../models/user.dart';
 import '../models/court.dart';
 import '../widgets/feature_discovery_bubble.dart';
+import '../utils/l10n_helper.dart';
 import 'public_profile_screen.dart';
 
 class CreateMatchScreen extends StatefulWidget {
@@ -22,6 +23,10 @@ class CreateMatchScreen extends StatefulWidget {
 }
 
 class _CreateMatchScreenState extends State<CreateMatchScreen> {
+  String _t({required String fr, required String en, String? pt, String? es, String? it}) {
+    return AppL10n.tr(context, fr: fr, en: en, pt: pt, es: es, it: it);
+  }
+
   String? _selectedCourtId;
   DateTime _selectedDate = DateTime.now();
   TimeOfDay _selectedTime = TimeOfDay.now();
@@ -72,7 +77,7 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
     final isBrazilian = (context.read<AppState>().currentUser?.isBrazilian == true) || (Localizations.localeOf(context).languageCode == 'pt');
     if (_selectedCourtId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(isBrazilian ? "Por favor, selecione uma quadra de Beach Tennis." : "Veuillez sélectionner un terrain de Beach Tennis.")),
+        SnackBar(content: Text(_t(fr: "Veuillez sélectionner un terrain de Beach Tennis.", en: "Please select a Beach Tennis court.", pt: "Por favor, selecione uma quadra de Beach Tennis.", es: "Por favor, selecciona una pista de Beach Tennis.", it: "Seleziona un campo da Beach Tennis."))),
       );
       return;
     }
@@ -157,7 +162,7 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
             const Text("🎉", style: TextStyle(fontSize: 40)),
             const SizedBox(height: 8),
             Text(
-              isBrazilian ? "Partida criada com sucesso !" : "Partie créée avec succès !",
+              _t(fr: "Partie créée avec succès !", en: "Match created successfully!", pt: "Partida criada com sucesso !", es: "¡Partido creado con éxito!", it: "Partita creata con successo!"),
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18),
             ),
@@ -188,7 +193,7 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
               ),
               icon: const Icon(Icons.share_rounded, size: 20),
               label: Text(
-                isBrazilian ? "Convidar no WhatsApp" : "Partager sur WhatsApp",
+                _t(fr: "Partager sur WhatsApp", en: "Share on WhatsApp", pt: "Convidar no WhatsApp", es: "Compartir en WhatsApp", it: "Condividi su WhatsApp"),
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
               ),
               onPressed: () {
@@ -205,7 +210,7 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
                 Navigator.pop(context);
               },
               child: Text(
-                isBrazilian ? "Ver minhas partidas" : "Voir mes matchs",
+                _t(fr: "Voir mes matchs", en: "View my matches", pt: "Ver minhas partidas", es: "Ver mis partidos", it: "Vedi le mie partite"),
                 style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold),
               ),
             ),
@@ -225,7 +230,7 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(
-          isBrazilian ? "Criar uma Partida" : "Créer une partie",
+          _t(fr: "Créer une partie", en: "Create a Match", pt: "Criar uma Partida", es: "Crear un Partido", it: "Crea una Partita"),
           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900),
         ),
         backgroundColor: Colors.transparent,
@@ -256,10 +261,22 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
                 children: [
                   FeatureDiscoveryBubble(
                     featureKey: 'create_match_tip',
-                    title: isBrazilian ? "Organização rápida de partidas" : "Organisation de partie simplifiée",
-                    message: isBrazilian
-                        ? "Digite uma cidade ou arena para encontrar a quadra. Escolha o horário, formato (Dupla ou Rei da Praia) e convide seus parceiros no WhatsApp !"
-                        : "Tapez une ville ou un club pour auto-compléter le terrain. Choisissez l'heure, le format (2v2 ou 1v1) et partagez l'invitation avec vos amis !",
+                    title: AppL10n.tr(
+                      context,
+                      fr: "Organisation de partie simplifiée",
+                      en: "Easy Match Scheduling 🎾",
+                      pt: "Organização rápida de partidas",
+                      es: "Organización rápida de partidos 🎾",
+                      it: "Organizzazione rapida delle partite 🎾",
+                    ),
+                    message: AppL10n.tr(
+                      context,
+                      fr: "Tapez une ville ou un club pour auto-compléter le terrain. Choisissez l'heure, le format (2v2 ou 1v1) et partagez l'invitation avec vos amis !",
+                      en: "Type a city or venue to find a court. Choose time, format (Doubles or Singles), and invite your teammates on WhatsApp!",
+                      pt: "Digite uma cidade ou arena para encontrar a quadra. Escolha o horário, formato (Dupla ou Rei da Praia) e convide seus parceiros no WhatsApp !",
+                      es: "Escribe una ciudad o club para encontrar pista. ¡Elige horario, formato (Dobles o Individual) e invita a tus amigos por WhatsApp!",
+                      it: "Digita una città o circolo per trovare il campo. Scegli orario, formato (Doppio o Singolo) e invita i tuoi amici su WhatsApp!",
+                    ),
                     icon: Icons.sports_tennis_rounded,
                     margin: const EdgeInsets.only(bottom: 16),
                   ),
@@ -320,7 +337,7 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
                             const Icon(Icons.visibility_rounded, color: AppColors.gold, size: 20),
                             const SizedBox(width: 8),
                             Text(
-                              isBrazilian ? "Visibilidade da partida" : "Visibilité de la partie",
+                              _t(fr: "Visibilité de la partie", en: "Match Visibility", pt: "Visibilidade da partida", es: "Visibilidad del partido", it: "Visibilità della partita"),
                               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                             ),
                           ],
@@ -330,8 +347,8 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
                           children: [
                             Expanded(
                               child: _buildVisibilityOption(
-                                title: isBrazilian ? "Pública 🌐" : "Publique 🌐",
-                                subtitle: isBrazilian ? "Aberta a todos os atletas" : "Ouverte à tous les beacheurs",
+                                title: _t(fr: "Publique 🌐", en: "Public 🌐", pt: "Pública 🌐", es: "Pública 🌐", it: "Pubblica 🌐"),
+                                subtitle: _t(fr: "Ouverte à tous les beacheurs", en: "Open to all players", pt: "Aberta a todos os atletas", es: "Abierta a todos los jugadores", it: "Aperta a tutti i giocatori"),
                                 isSelected: !_isPrivate,
                                 onTap: () => setState(() => _isPrivate = false),
                               ),
@@ -339,8 +356,8 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
                             const SizedBox(width: 12),
                             Expanded(
                               child: _buildVisibilityOption(
-                                title: isBrazilian ? "Privada 🔒" : "Privée 🔒",
-                                subtitle: isBrazilian ? "Amigos / Apenas convidados" : "Amis / Sur invitation",
+                                title: _t(fr: "Privée 🔒", en: "Private 🔒", pt: "Privada 🔒", es: "Privada 🔒", it: "Privata 🔒"),
+                                subtitle: _t(fr: "Amis / Sur invitation", en: "Friends / By invitation", pt: "Amigos / Apenas convidados", es: "Amigos / Con invitación", it: "Amici / Su invito"),
                                 isSelected: _isPrivate,
                                 onTap: () => setState(() => _isPrivate = true),
                               ),
@@ -362,7 +379,7 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
                             const Icon(Icons.location_on_rounded, color: AppColors.coral, size: 20),
                             const SizedBox(width: 8),
                             Text(
-                              isBrazilian ? "Quadra de Beach Tennis" : "Terrain de Beach Tennis",
+                              _t(fr: "Terrain de Beach Tennis", en: "Beach Tennis Court", pt: "Quadra de Beach Tennis", es: "Pista de Beach Tennis", it: "Campo di Beach Tennis"),
                               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                             ),
                           ],
@@ -524,7 +541,7 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
                               onEditingComplete: onEditingComplete,
                               style: const TextStyle(color: Colors.white),
                               decoration: InputDecoration(
-                                hintText: isBrazilian ? "Buscar uma quadra ou arena..." : "Rechercher un terrain de plage...",
+                                hintText: _t(fr: "Rechercher un terrain de plage...", en: "Search for a court or beach spot...", pt: "Buscar uma quadra ou arena...", es: "Buscar una pista o arena...", it: "Cerca un campo o spiaggia..."),
                                 hintStyle: const TextStyle(color: Colors.white38),
                                 filled: true,
                                 fillColor: Colors.white.withValues(alpha: 0.08),
@@ -581,7 +598,7 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
                             const Icon(Icons.calendar_month_rounded, color: AppColors.gold, size: 20),
                             const SizedBox(width: 8),
                             Text(
-                              isBrazilian ? "Data & Horário da partida" : "Date & Heure du match",
+                              _t(fr: "Date & Heure du match", en: "Date & Match Time", pt: "Data & Horário da partida", es: "Fecha & Hora del partido", it: "Data & Ora della partita"),
                               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                             ),
                           ],
@@ -655,14 +672,14 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
                             const Icon(Icons.sports_tennis_rounded, color: AppColors.coral, size: 20),
                             const SizedBox(width: 8),
                             Text(
-                              isBrazilian ? "Nível & Formato" : "Niveau cible & Format",
+                              _t(fr: "Niveau cible & Format", en: "Target Level & Format", pt: "Nível & Formato", es: "Nivel & Formato", it: "Livello & Formato"),
                               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                             ),
                           ],
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          isBrazilian ? "Nível dos atletas" : "Niveau des participants",
+                          _t(fr: "Niveau des participants", en: "Players Level", pt: "Nível dos atletas", es: "Nivel de los participantes", it: "Livello dei partecipanti"),
                           style: const TextStyle(color: Colors.white70, fontSize: 12),
                         ),
                         const SizedBox(height: 8),
@@ -672,7 +689,7 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
                           children: List.generate(5, (index) => _buildLevelChip(index + 1)),
                         ),
                         Text(
-                          isBrazilian ? "Número de jogadores & Formato" : "Nombre de joueurs",
+                          _t(fr: "Nombre de joueurs", en: "Number of Players & Format", pt: "Número de jogadores & Formato", es: "Número de jugadores", it: "Numero di giocatori"),
                           style: const TextStyle(color: Colors.white70, fontSize: 12),
                         ),
                         const SizedBox(height: 8),
@@ -680,15 +697,15 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
                           spacing: 8,
                           runSpacing: 8,
                           children: [
-                            _buildPlayerCountChip(label: isBrazilian ? "Dupla (4)" : "Double (4)", count: 4),
+                            _buildPlayerCountChip(label: _t(fr: "Double (4)", en: "Doubles (4)", pt: "Dupla (4)", es: "Dobles (4)", it: "Doppio (4)"), count: 4),
                             _buildPlayerCountChip(
                               label: "👑 Rei da Praia (4)",
                               count: 4,
                               isReiDaPraia: true,
                             ),
-                            _buildPlayerCountChip(label: isBrazilian ? "Simples (2)" : "Simple (2)", count: 2),
-                            _buildPlayerCountChip(label: isBrazilian ? "8 jogadores" : "8 joueurs", count: 8),
-                            _buildPlayerCountChip(label: isBrazilian ? "Personalizar" : "Personnaliser", count: _maxPlayers, isCustom: true),
+                            _buildPlayerCountChip(label: _t(fr: "Simple (2)", en: "Singles (2)", pt: "Simples (2)", es: "Individual (2)", it: "Singolo (2)"), count: 2),
+                            _buildPlayerCountChip(label: _t(fr: "8 joueurs", en: "8 players", pt: "8 jogadores", es: "8 jugadores", it: "8 giocatori"), count: 8),
+                            _buildPlayerCountChip(label: _t(fr: "Personnaliser", en: "Custom", pt: "Personalizar", es: "Personalizar", it: "Personalizza"), count: _maxPlayers, isCustom: true),
                           ],
                         ),
                       ],
@@ -706,7 +723,7 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
                             const Icon(Icons.notes_rounded, color: AppColors.gold, size: 20),
                             const SizedBox(width: 8),
                             Text(
-                              isBrazilian ? "Mensagem / Observações (Opcional)" : "Message / Consignes (Optionnel)",
+                              _t(fr: "Message / Consignes (Optionnel)", en: "Message / Notes (Optional)", pt: "Mensagem / Observações (Opcional)", es: "Mensaje / Notas (Opcional)", it: "Messaggio / Note (Opzionale)"),
                               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                             ),
                           ],
@@ -717,7 +734,7 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
                           maxLines: 2,
                           style: const TextStyle(color: Colors.white),
                           decoration: InputDecoration(
-                            hintText: isBrazilian ? "Ex: Bolinhas inclusas, jogo descontraído..." : "Ex : Balles fournies, match amical détendu...",
+                            hintText: _t(fr: "Ex : Balles fournies, match amical détendu...", en: "Ex: Balls provided, friendly match...", pt: "Ex: Bolinhas inclusas, jogo descontraído...", es: "Ej: Pelotas incluidas, partido amistoso...", it: "Es: Palline fornite, partita amichevole..."),
                             hintStyle: const TextStyle(color: Colors.white38),
                             filled: true,
                             fillColor: Colors.white.withValues(alpha: 0.08),
@@ -810,7 +827,7 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
                               const Icon(Icons.add_task_rounded, size: 20),
                               const SizedBox(width: 8),
                               Text(
-                                isBrazilian ? "Criar e publicar partida" : "Publier la partie",
+                                _t(fr: "Publier la partie", en: "Publish Match", pt: "Criar e publicar partida", es: "Publicar el partido", it: "Pubblica la partita"),
                                 style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
                               ),
                             ],
@@ -899,7 +916,7 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
               : null,
         ),
         child: Text(
-          isBr ? "Nível $level" : "Niveau $level",
+          _t(fr: "Niveau $level", en: "Level $level", pt: "Nível $level", es: "Nivel $level", it: "Livello $level"),
           style: TextStyle(
             color: isSelected ? Colors.white : Colors.white70,
             fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,

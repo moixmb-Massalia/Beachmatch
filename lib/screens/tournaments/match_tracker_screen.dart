@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../theme/colors.dart';
 import '../../services/sound_service.dart';
+import '../../utils/l10n_helper.dart';
 
 /// Écran Match Tracker 2D Animé Beach Tennis (Style SofaScore / FlashScore)
 class MatchTrackerScreen extends StatefulWidget {
@@ -126,7 +127,7 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> with SingleTick
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded, color: AppColors.gold),
-            tooltip: "Actualiser le direct",
+            tooltip: AppL10n.tr(context, fr: "Actualiser le direct", en: "Refresh live", pt: "Atualizar ao vivo", es: "Actualizar en vivo", it: "Aggiorna live"),
             onPressed: () {
               HapticFeedback.mediumImpact();
               SoundService.playRacketPop();
@@ -193,10 +194,10 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> with SingleTick
                         unselectedLabelColor: Colors.white54,
                         labelStyle: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12),
                         unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
-                        tabs: const [
-                          Tab(text: "Direct 2D 🔴"),
-                          Tab(text: "Statistiques 📊"),
-                          Tab(text: "Chronologie ⏱️"),
+                        tabs: [
+                          Tab(text: AppL10n.tr(context, fr: "Direct 2D 🔴", en: "Live 2D 🔴", pt: "Ao Vivo 2D 🔴", es: "En Directo 2D 🔴", it: "Diretta 2D 🔴")),
+                          Tab(text: AppL10n.tr(context, fr: "Statistiques 📊", en: "Statistics 📊", pt: "Estatísticas 📊", es: "Estadísticas 📊", it: "Statistiche 📊")),
+                          Tab(text: AppL10n.tr(context, fr: "Chronologie ⏱️", en: "Timeline ⏱️", pt: "Linha do Tempo ⏱️", es: "Cronología ⏱️", it: "Cronologia ⏱️")),
                         ],
                       ),
                     ),
@@ -284,22 +285,22 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> with SingleTick
                         ),
                       ),
                       const SizedBox(width: 6),
-                      const Text(
-                        "EN DIRECT 🔴",
-                        style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w900, fontSize: 11),
+                      Text(
+                        AppL10n.tr(context, fr: "EN DIRECT 🔴", en: "LIVE 🔴", pt: "AO VIVO 🔴", es: "EN DIRECTO 🔴", it: "IN DIRETTA 🔴"),
+                        style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w900, fontSize: 11),
                       ),
                     ] else if (isFinished) ...[
                       const Icon(Icons.emoji_events_rounded, color: AppColors.gold, size: 14),
                       const SizedBox(width: 6),
-                      const Text(
-                        "TERMINÉ 🏆",
-                        style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.w900, fontSize: 11),
+                      Text(
+                        AppL10n.tr(context, fr: "TERMINÉ 🏆", en: "FINISHED 🏆", pt: "FINALIZADO 🏆", es: "FINALIZADO 🏆", it: "TERMINATO 🏆"),
+                        style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.w900, fontSize: 11),
                       ),
                     ] else ...[
                       const Icon(Icons.schedule_rounded, color: Colors.white70, size: 14),
                       const SizedBox(width: 6),
                       Text(
-                        match['time'] ?? 'Programmé',
+                        match['time'] ?? AppL10n.tr(context, fr: "Programmé", en: "Scheduled", pt: "Programado", es: "Programado", it: "In programma"),
                         style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w900, fontSize: 11),
                       ),
                     ],
@@ -307,7 +308,7 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> with SingleTick
                 ),
               ),
               Text(
-                match['day'] ?? 'Aujourd\'hui',
+                match['day'] ?? AppL10n.tr(context, fr: "Aujourd'hui", en: "Today", pt: "Hoje", es: "Hoy", it: "Oggi"),
                 style: const TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.w600),
               ),
             ],
@@ -499,22 +500,29 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> with SingleTick
                             child: const Text("🎾", style: TextStyle(fontSize: 16)),
                           ),
                           const SizedBox(width: 8),
-                          const Text(
-                            "Échange en cours · Attaque smashée",
-                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11.5),
+                          Text(
+                            AppL10n.tr(context, fr: "Échange en cours · Attaque smashée", en: "Rally in progress · Smash attack", pt: "Jogada em andamento · Smash de ataque", es: "Punto en juego · Remate ganador", it: "Scambio in corso · Smash d'attacco"),
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11.5),
                           ),
                         ] else if (isFinished) ...[
                           const Icon(Icons.emoji_events_rounded, color: AppColors.gold, size: 16),
                           const SizedBox(width: 6),
-                          const Text(
-                            "Match Terminé · Score Final Officiel",
-                            style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 11.5),
+                          Text(
+                            AppL10n.tr(context, fr: "Match Terminé · Score Final Officiel", en: "Match Finished · Official Final Score", pt: "Partida Finalizada · Placar Final Oficial", es: "Partido Finalizado · Resultado Oficial", it: "Partita Terminata · Punteggio Finale Ufficiale"),
+                            style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 11.5),
                           ),
                         ] else ...[
                           const Icon(Icons.schedule_rounded, color: Colors.white70, size: 14),
                           const SizedBox(width: 6),
                           Text(
-                            "Match programmé · Coup d'envoi à ${match['time'] ?? 'venir'}",
+                            AppL10n.tr(
+                              context,
+                              fr: "Match programmé · Coup d'envoi à ${match['time'] ?? 'venir'}",
+                              en: "Scheduled match · Start at ${match['time'] ?? 'TBD'}",
+                              pt: "Partida programada · Início às ${match['time'] ?? 'definir'}",
+                              es: "Partido programado · Comienzo a las ${match['time'] ?? 'definir'}",
+                              it: "Partita in programma · Inizio alle ${match['time'] ?? 'definire'}",
+                            ),
                             style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.bold, fontSize: 11.5),
                           ),
                         ],
@@ -649,11 +657,14 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> with SingleTick
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.bolt_rounded, color: AppColors.gold, size: 18),
-                    SizedBox(width: 8),
-                    Text("MOMENTUM & DOMINATION", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                    const Icon(Icons.bolt_rounded, color: AppColors.gold, size: 18),
+                    const SizedBox(width: 8),
+                    Text(
+                      AppL10n.tr(context, fr: "MOMENTUM & DOMINATION", en: "MOMENTUM & DOMINANCE", pt: "MOMENTUM & DOMÍNIO", es: "MOMENTUM & DOMINIO", it: "MOMENTUM & DOMINIO"),
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -705,15 +716,29 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> with SingleTick
                     const Icon(Icons.schedule_rounded, color: AppColors.gold, size: 18),
                     const SizedBox(width: 8),
                     Text(
-                      "RENCONTRE PROGRAMMÉE · ${match['time'] ?? 'À venir'}",
+                      AppL10n.tr(
+                        context,
+                        fr: "RENCONTRE PROGRAMMÉE · ${match['time'] ?? 'À venir'}",
+                        en: "SCHEDULED MATCH · ${match['time'] ?? 'Upcoming'}",
+                        pt: "PARTIDA PROGRAMADA · ${match['time'] ?? 'Em breve'}",
+                        es: "PARTIDO PROGRAMADO · ${match['time'] ?? 'Próximo'}",
+                        it: "PARTITA IN PROGRAMMA · ${match['time'] ?? 'In arrivo'}",
+                      ),
                       style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 12),
                     ),
                   ],
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  "L'animation 2D du court et le radar des échanges s'activeront dès que l'arbitre officiel donnera le premier coup d'envoi.",
-                  style: TextStyle(color: Colors.white, fontSize: 13, height: 1.4),
+                Text(
+                  AppL10n.tr(
+                    context,
+                    fr: "L'animation 2D du court et le radar des échanges s'activeront dès que l'arbitre officiel donnera le premier coup d'envoi.",
+                    en: "2D court animation and rally radar will activate once the official referee starts the match.",
+                    pt: "A animação 2D da quadra e o radar de jogadas serão ativados assim que o árbitro oficial iniciar a partida.",
+                    es: "La animación 2D de la pista y el radar de intercambios se activarán en cuanto el árbitro dé comienzo al partido.",
+                    it: "L'animazione 2D del campo e il radar degli scambi si attiveranno non appena l'arbitro ufficiale darà il via alla partita.",
+                  ),
+                  style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.4),
                 ),
               ],
             ),
@@ -731,15 +756,15 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> with SingleTick
           ),
           child: Column(
             children: [
-              _buildInfoRow(Icons.emoji_events_rounded, "Tournoi", widget.tournament['name'] ?? 'Tournoi Pro'),
+              _buildInfoRow(Icons.emoji_events_rounded, AppL10n.tr(context, fr: "Tournoi", en: "Tournament", pt: "Torneio", es: "Torneo", it: "Torneo"), widget.tournament['name'] ?? 'Tournoi Pro'),
               const Divider(color: Colors.white10, height: 16),
-              _buildInfoRow(Icons.place_rounded, "Lieu", widget.tournament['city'] ?? 'Plage du tournoi'),
+              _buildInfoRow(Icons.place_rounded, AppL10n.tr(context, fr: "Lieu", en: "Location", pt: "Local", es: "Lugar", it: "Luogo"), widget.tournament['city'] ?? 'Plage'),
               const Divider(color: Colors.white10, height: 16),
-              _buildInfoRow(Icons.waves_rounded, "Surface", widget.tournament['surface'] ?? "Sable fin de plage (Outdoor)"),
+              _buildInfoRow(Icons.waves_rounded, AppL10n.tr(context, fr: "Surface", en: "Surface", pt: "Piso", es: "Superficie", it: "Superficie"), AppL10n.tr(context, fr: "Sable fin de plage (Outdoor)", en: "Beach sand (Outdoor)", pt: "Areia fina de praia (Outdoor)", es: "Arena fina de playa (Outdoor)", it: "Sabbia fine da spiaggia (Outdoor)")),
               const Divider(color: Colors.white10, height: 16),
-              _buildInfoRow(Icons.sports_rounded, "Tableau", match['draw'] ?? 'DH'),
+              _buildInfoRow(Icons.sports_rounded, AppL10n.tr(context, fr: "Tableau", en: "Draw", pt: "Chave", es: "Cuadro", it: "Tabellone"), match['draw'] ?? 'DH'),
               const Divider(color: Colors.white10, height: 16),
-              _buildInfoRow(Icons.timer_rounded, "Format", "2 sets gagnants (Tie-break à 6-6)"),
+              _buildInfoRow(Icons.timer_rounded, AppL10n.tr(context, fr: "Format", en: "Format", pt: "Formato", es: "Formato", it: "Formato"), AppL10n.tr(context, fr: "2 sets gagnants (Tie-break à 6-6)", en: "Best of 3 sets (Tie-break at 6-6)", pt: "Melhor de 3 sets (Tie-break no 6-6)", es: "Mejor de 3 sets (Tie-break en 6-6)", it: "Al meglio dei 3 set (Tie-break sul 6-6)")),
             ],
           ),
         ),
@@ -788,12 +813,12 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> with SingleTick
           ),
           child: Column(
             children: [
-              _buildStatBar("Smashs & Points Gagnants", stats.winnersP1, stats.winnersP2),
-              _buildStatBar("Aces / Services Gagnants", stats.acesP1, stats.acesP2),
-              _buildStatBar("% 1er Service Réussi", stats.firstServeP1, stats.firstServeP2, isPercentage: true),
-              _buildStatBar("Balles de Break Converties", stats.breakPointsP1, stats.breakPointsP2),
-              _buildStatBar("Fautes Directes", stats.unforcedErrorsP1, stats.unforcedErrorsP2, inverseWinner: true),
-              _buildStatBar("Total des Points Gagnés", stats.totalPointsP1, stats.totalPointsP2),
+              _buildStatBar(AppL10n.tr(context, fr: "Smashs & Points Gagnants", en: "Smashes & Winners", pt: "Smashes & Winners", es: "Remates & Ganadores", it: "Smash & Vincenti"), stats.winnersP1, stats.winnersP2),
+              _buildStatBar(AppL10n.tr(context, fr: "Aces / Services Gagnants", en: "Aces & Service Winners", pt: "Aces & Serviços Ganhadores", es: "Aces & Servicios Ganadores", it: "Ace & Servizi Vincenti"), stats.acesP1, stats.acesP2),
+              _buildStatBar(AppL10n.tr(context, fr: "% 1er Service Réussi", en: "1st Serve In %", pt: "% 1º Serviço em Quadra", es: "% 1er Servicio Dentro", it: "% 1° Servizio"), stats.firstServeP1, stats.firstServeP2, isPercentage: true),
+              _buildStatBar(AppL10n.tr(context, fr: "Balles de Break Converties", en: "Break Points Converted", pt: "Break Points Convertidos", es: "Puntos de Break Convertidos", it: "Palle Break Convertite"), stats.breakPointsP1, stats.breakPointsP2),
+              _buildStatBar(AppL10n.tr(context, fr: "Fautes Directes", en: "Unforced Errors", pt: "Erros Não Forçados", es: "Errores No Forzados", it: "Errori Non Forzati"), stats.unforcedErrorsP1, stats.unforcedErrorsP2, inverseWinner: true),
+              _buildStatBar(AppL10n.tr(context, fr: "Total des Points Gagnés", en: "Total Points Won", pt: "Total de Pontos Ganhos", es: "Puntos Totales Ganados", it: "Punti Totali Vinti"), stats.totalPointsP1, stats.totalPointsP2),
             ],
           ),
         ),
@@ -803,9 +828,9 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> with SingleTick
 
   // ⏳ Vue d'avant-match quand les statistiques ne sont pas encore jouées
   Widget _buildPreMatchStatsTab(Map<String, dynamic> match) {
-    final time = match['time'] ?? 'Programmé';
-    final day = match['day'] ?? 'À venir';
-    final court = match['court'] ?? 'Court Central';
+    final time = match['time'] ?? AppL10n.tr(context, fr: "Programmé", en: "Scheduled", pt: "Programado", es: "Programado", it: "In programma");
+    final day = match['day'] ?? AppL10n.tr(context, fr: "À venir", en: "Upcoming", pt: "Em breve", es: "Próximo", it: "In arrivo");
+    final court = match['court'] ?? AppL10n.tr(context, fr: "Court Central", en: "Center Court", pt: "Quadra Central", es: "Pista Central", it: "Campo Centrale");
     final round = _formatRound(match['round']);
 
     return ListView(
@@ -831,14 +856,28 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> with SingleTick
                 child: const Icon(Icons.bar_chart_rounded, color: AppColors.gold, size: 32),
               ),
               const SizedBox(height: 14),
-              const Text(
-                "Statistiques Disponibles dès le Coup d'Envoi",
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+              Text(
+                AppL10n.tr(
+                  context,
+                  fr: "Statistiques Disponibles dès le Coup d'Envoi",
+                  en: "Stats Available at Match Start",
+                  pt: "Estatísticas Disponíveis no Início do Jogo",
+                  es: "Estadísticas Disponibles al Inicio del Partido",
+                  it: "Statistiche Disponibili all'Inizio del Match",
+                ),
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
               Text(
-                "Ce match n'a pas encore débuté ($day · $time). Les statistiques en direct seront enregistrées et actualisées point par point dès le premier échange.",
+                AppL10n.tr(
+                  context,
+                  fr: "Ce match n'a pas encore débuté ($day · $time). Les statistiques en direct seront enregistrées et actualisées point par point dès le premier échange.",
+                  en: "This match has not started yet ($day · $time). Live stats will be updated point-by-point once the first rally begins.",
+                  pt: "Esta partida ainda não começou ($day · $time). As estatísticas ao vivo serão atualizadas ponto a ponto assim que o jogo iniciar.",
+                  es: "Este partido aún no ha comenzado ($day · $time). Las estadísticas en directo se actualizarán punto por punto en cuanto empiece el juego.",
+                  it: "Questa partita non è ancora iniziata ($day · $time). Le statistiche live saranno aggiornate punto su punto all'inizio del gioco.",
+                ),
                 style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
                 textAlign: TextAlign.center,
               ),
@@ -858,28 +897,35 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> with SingleTick
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Row(
+              Row(
                 children: [
-                  Icon(Icons.insights_rounded, color: AppColors.coral, size: 18),
-                  SizedBox(width: 8),
+                  const Icon(Icons.insights_rounded, color: AppColors.coral, size: 18),
+                  const SizedBox(width: 8),
                   Text(
-                    "DONNÉES QUI SERONT ENREGISTRÉES EN DIRECT",
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                    AppL10n.tr(
+                      context,
+                      fr: "DONNÉES QUI SERONT ENREGISTRÉES EN DIRECT",
+                      en: "DATA TRACKED LIVE",
+                      pt: "DADOS ACOMPANHADOS AO VIVO",
+                      es: "DATOS REGISTRADOS EN DIRECTO",
+                      it: "DATI REGISTRATI DAL VIVO",
+                    ),
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
                   ),
                 ],
               ),
               const SizedBox(height: 14),
-              _buildMetricItem(Icons.bolt_rounded, "Smashs & Points Gagnants", "Comptabilisation des attaques décisives"),
+              _buildMetricItem(Icons.bolt_rounded, AppL10n.tr(context, fr: "Smashs & Points Gagnants", en: "Smashes & Winners", pt: "Smashes & Winners", es: "Remates & Ganadores", it: "Smash & Vincenti"), AppL10n.tr(context, fr: "Comptabilisation des attaques décisives", en: "Tracking decisive attacks", pt: "Contabilização dos ataques decisivos", es: "Contabilización de ataques decisivos", it: "Conteggio attacchi decisivi")),
               const Divider(color: Colors.white10, height: 16),
-              _buildMetricItem(Icons.sports_tennis_rounded, "Aces & Services Gagnants", "Efficacité sur première balle de service"),
+              _buildMetricItem(Icons.sports_tennis_rounded, AppL10n.tr(context, fr: "Aces & Services Gagnants", en: "Aces & Service Winners", pt: "Aces & Serviços Vencedores", es: "Aces & Servicios Ganadores", it: "Ace & Servizi Vincenti"), AppL10n.tr(context, fr: "Efficacité sur première balle de service", en: "Efficiency on first serve", pt: "Eficiência no primeiro saque", es: "Eficacia en primer saque", it: "Efficienza sulla prima di servizio")),
               const Divider(color: Colors.white10, height: 16),
-              _buildMetricItem(Icons.percent_rounded, "% 1er Service Réussi", "Régularité et précision de mise en jeu"),
+              _buildMetricItem(Icons.percent_rounded, AppL10n.tr(context, fr: "% 1er Service Réussi", en: "1st Serve In %", pt: "% 1º Saque em Quadra", es: "% 1er Servicio Dentro", it: "% 1° Servizio In"), AppL10n.tr(context, fr: "Régularité et précision de mise en jeu", en: "Serve regularity and precision", pt: "Regularidade e precisão de saque", es: "Regularidad y precisión del saque", it: "Continuità e precisione della battuta")),
               const Divider(color: Colors.white10, height: 16),
-              _buildMetricItem(Icons.crisis_alert_rounded, "Balles de Break Converties", "Performance sur les points clés"),
+              _buildMetricItem(Icons.crisis_alert_rounded, AppL10n.tr(context, fr: "Balles de Break Converties", en: "Break Points Converted", pt: "Break Points Convertidos", es: "Puntos de Break Convertidos", it: "Palle Break Convertite"), AppL10n.tr(context, fr: "Performance sur les points clés", en: "Performance on clutch points", pt: "Desempenho nos pontos decisivos", es: "Rendimiento en puntos clave", it: "Rendimento nei punti chiave")),
               const Divider(color: Colors.white10, height: 16),
-              _buildMetricItem(Icons.shield_outlined, "Fautes Directes Évitées", "Solidité défensive et constance des échanges"),
+              _buildMetricItem(Icons.shield_outlined, AppL10n.tr(context, fr: "Fautes Directes Évitées", en: "Unforced Errors Avoided", pt: "Erros Não Forçados Evitados", es: "Errores No Forzados Evitados", it: "Errori Non Forzati Evitati"), AppL10n.tr(context, fr: "Solidité défensive et constance des échanges", en: "Defensive solidity and rally consistency", pt: "Solidez defensiva e regularidade nas jogadas", es: "Solidez defensiva y consistencia en el peloteo", it: "Solidità difensiva e continuità negli scambi")),
               const Divider(color: Colors.white10, height: 16),
-              _buildMetricItem(Icons.timeline_rounded, "Momentum de Domination", "Graphique d'ascendant psychologique en direct"),
+              _buildMetricItem(Icons.timeline_rounded, AppL10n.tr(context, fr: "Momentum de Domination", en: "Dominance Momentum", pt: "Momentum de Domínio", es: "Momentum de Dominio", it: "Momentum di Dominio"), AppL10n.tr(context, fr: "Graphique d'ascendant psychologique en direct", en: "Live psychological ascendancy chart", pt: "Gráfico de ascendência psicológica ao vivo", es: "Gráfico de dominio psicológico en vivo", it: "Grafico di predominio psicologico in diretta")),
             ],
           ),
         ),
@@ -895,13 +941,13 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> with SingleTick
           ),
           child: Column(
             children: [
-              _buildInfoRow(Icons.schedule_rounded, "Horaire", "$day · $time"),
+              _buildInfoRow(Icons.schedule_rounded, AppL10n.tr(context, fr: "Horaire", en: "Time", pt: "Horário", es: "Horario", it: "Orario"), "$day · $time"),
               const Divider(color: Colors.white10, height: 16),
-              _buildInfoRow(Icons.place_rounded, "Court", court),
+              _buildInfoRow(Icons.place_rounded, AppL10n.tr(context, fr: "Court", en: "Court", pt: "Quadra", es: "Pista", it: "Campo"), court),
               const Divider(color: Colors.white10, height: 16),
-              _buildInfoRow(Icons.emoji_events_rounded, "Tour", round),
+              _buildInfoRow(Icons.emoji_events_rounded, AppL10n.tr(context, fr: "Tour", en: "Round", pt: "Rodada", es: "Ronda", it: "Turno"), round),
               const Divider(color: Colors.white10, height: 16),
-              _buildInfoRow(Icons.timer_rounded, "Format", "2 sets gagnants (Tie-break à 6-6, No-Ad)"),
+              _buildInfoRow(Icons.timer_rounded, AppL10n.tr(context, fr: "Format", en: "Format", pt: "Formato", es: "Formato", it: "Formato"), AppL10n.tr(context, fr: "2 sets gagnants (Tie-break à 6-6, No-Ad)", en: "Best of 3 sets (Tie-break at 6-6, No-Ad)", pt: "Melhor de 3 sets (Tie-break no 6-6, No-Ad)", es: "Mejor de 3 sets (Tie-break en 6-6, No-Ad)", it: "Al meglio dei 3 set (Tie-break sul 6-6, No-Ad)")),
             ],
           ),
         ),
@@ -1087,14 +1133,28 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> with SingleTick
               ),
               const SizedBox(height: 16),
               Text(
-                "Match Programmé · ${match['time'] ?? 'Aujourd\'hui'}",
+                AppL10n.tr(
+                  context,
+                  fr: "Match Programmé · ${match['time'] ?? 'Aujourd\'hui'}",
+                  en: "Scheduled Match · ${match['time'] ?? 'Today'}",
+                  pt: "Partida Programada · ${match['time'] ?? 'Hoje'}",
+                  es: "Partido Programado · ${match['time'] ?? 'Hoy'}",
+                  it: "Partita in Programma · ${match['time'] ?? 'Oggi'}",
+                ),
                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
-              const Text(
-                "Le fil des jeux et des points en direct s'activera dès le début du premier échange sur le court !",
-                style: TextStyle(color: Colors.white60, fontSize: 13),
+              Text(
+                AppL10n.tr(
+                  context,
+                  fr: "Le fil des jeux et des points en direct s'activeront dès le début du premier échange sur le court !",
+                  en: "Live game-by-game tracker will activate with the first rally on court!",
+                  pt: "O acompanhamento ponto a ponto ao vivo será ativado com o início da partida na quadra!",
+                  es: "¡El seguimiento punto a punto en directo se activará con el primer intercambio en pista!",
+                  it: "Il tracciamento dei punti dal vivo si attiverà all'inizio del primo scambio in campo!",
+                ),
+                style: const TextStyle(color: Colors.white60, fontSize: 13),
                 textAlign: TextAlign.center,
               ),
             ],

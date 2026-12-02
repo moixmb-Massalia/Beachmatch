@@ -13,6 +13,7 @@ import 'dart:ui';
 import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/colors.dart';
+import '../../utils/l10n_helper.dart';
 import '../../widgets/tournament_live_scores_card.dart';
 import '../../models/partner_request.dart';
 import '../../services/whatsapp_share_service.dart';
@@ -364,28 +365,28 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
     final isPt = Localizations.localeOf(context).languageCode == 'pt';
 
     // Calcul dynamique de l'état temporel & compte à rebours
-    String countdownText = isPt ? "Em breve" : "Bientôt";
+    String countdownText = AppL10n.tr(context, fr: "Bientôt", en: "Coming soon", pt: "Em breve", es: "Muy pronto", it: "A breve");
     Color countdownColor = const Color(0xFF38BDF8);
     final start = widget.tournament.startDate;
     final end = widget.tournament.endDate ?? start;
     final now = DateTime.now();
 
     if (widget.tournament.isPassed) {
-      countdownText = isPt ? "Finalizado" : "Terminé";
+      countdownText = AppL10n.tr(context, fr: "Terminé", en: "Finished", pt: "Finalizado", es: "Finalizado", it: "Terminato");
       countdownColor = Colors.white54;
     } else if (start != null && end != null && now.isAfter(start) && now.isBefore(end.add(const Duration(days: 1)))) {
-      countdownText = isPt ? "Ao vivo 🔴" : "En direct 🔴";
+      countdownText = AppL10n.tr(context, fr: "En direct 🔴", en: "Live 🔴", pt: "Ao vivo 🔴", es: "En directo 🔴", it: "Dal vivo 🔴");
       countdownColor = const Color(0xFFEF4444);
     } else if (start != null) {
       final diffDays = start.difference(DateTime(now.year, now.month, now.day)).inDays;
       if (diffDays == 0) {
-        countdownText = isPt ? "Hoje !" : "Aujourd'hui !";
+        countdownText = AppL10n.tr(context, fr: "Aujourd'hui !", en: "Today!", pt: "Hoje !", es: "¡Hoy!", it: "Oggi!");
         countdownColor = const Color(0xFF10B981);
       } else if (diffDays == 1) {
-        countdownText = isPt ? "Amanhã !" : "Demain !";
+        countdownText = AppL10n.tr(context, fr: "Demain !", en: "Tomorrow!", pt: "Amanhã !", es: "¡Mañana!", it: "Domani!");
         countdownColor = AppColors.gold;
       } else if (diffDays > 1) {
-        countdownText = isPt ? "D-$diffDays" : "J-$diffDays";
+        countdownText = AppL10n.tr(context, fr: "J-$diffDays", en: "D-$diffDays", pt: "D-$diffDays", es: "D-$diffDays", it: "G-$diffDays");
         countdownColor = AppColors.gold;
       }
     }
@@ -430,7 +431,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                 elevation: 0,
                 leading: IconButton(
                   icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
-                  tooltip: isPt ? "Voltar" : "Retour",
+                  tooltip: AppL10n.tr(context, fr: "Retour", en: "Back", pt: "Voltar", es: "Volver", it: "Indietro"),
                   onPressed: () => Navigator.pop(context),
                 ),
                 title: Text(
@@ -444,18 +445,18 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                     if ((FirebaseAuth.instance.currentUser?.email ?? '').toLowerCase().trim() == 'moixmb@gmail.com')
                       IconButton(
                         icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 22),
-                        tooltip: isPt ? "Excluir torneio" : "Supprimer le tournoi",
+                        tooltip: AppL10n.tr(context, fr: "Supprimer le tournoi", en: "Delete tournament", pt: "Excluir torneio", es: "Eliminar torneo", it: "Elimina torneo"),
                         onPressed: () => _confirmDeleteTournament(context),
                       ),
                     IconButton(
                       icon: const Icon(Icons.admin_panel_settings_rounded, color: AppColors.gold, size: 22),
-                      tooltip: isPt ? "Gerenciar Torneio" : "Gestion Tournoi",
+                      tooltip: AppL10n.tr(context, fr: "Gestion Tournoi", en: "Tournament Management", pt: "Gerenciar Torneio", es: "Gestión del Torneo", it: "Gestione Torneo"),
                       onPressed: () => _showAdminManagementModal(context),
                     ),
                   ],
                   IconButton(
                     icon: const Icon(Icons.share_rounded, color: Colors.white, size: 22),
-                    tooltip: isPt ? "Compartilhar no WhatsApp" : "Partager sur WhatsApp",
+                    tooltip: AppL10n.tr(context, fr: "Partager sur WhatsApp", en: "Share on WhatsApp", pt: "Compartilhar no WhatsApp", es: "Compartir en WhatsApp", it: "Condividi su WhatsApp"),
                     onPressed: () {
                       HapticFeedback.lightImpact();
                       _shareTournament(widget.tournament);
@@ -723,11 +724,11 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
       ),
       child: Row(
         children: [
-          _buildMetricItem(isBr ? "Início" : "Coup d'envoi", countdownText, Icons.timer_outlined, countdownColor),
+          _buildMetricItem(AppL10n.tr(context, fr: "Coup d'envoi", en: "Kickoff", pt: "Início", es: "Comienzo", it: "Inizio"), countdownText, Icons.timer_outlined, countdownColor),
           _buildMetricDivider(),
           _buildFormatsMetricItem(isBr),
           _buildMetricDivider(),
-          _buildMetricItem(isBr ? "Inscrição" : "Tarif", price, Icons.payments_outlined, AppColors.coral),
+          _buildMetricItem(AppL10n.tr(context, fr: "Tarif", en: "Entry fee", pt: "Inscrição", es: "Tarifa", it: "Quota"), price, Icons.payments_outlined, AppColors.coral),
         ],
       ),
     );
@@ -736,7 +737,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
   Widget _buildFormatsMetricItem(bool isBr) {
     final formats = widget.tournament.formats;
     if (formats.isEmpty) {
-      return _buildMetricItem(isBr ? "Chaves" : "Tableau", isBr ? "Duplas" : "Double", Icons.groups_rounded, const Color(0xFF34D399));
+      return _buildMetricItem(AppL10n.tr(context, fr: "Tableau", en: "Draw", pt: "Chaves", es: "Cuadro", it: "Tabellone"), AppL10n.tr(context, fr: "Double", en: "Doubles", pt: "Duplas", es: "Dobles", it: "Doppio"), Icons.groups_rounded, const Color(0xFF34D399));
     }
 
     return Expanded(
@@ -748,7 +749,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
               const Icon(Icons.groups_rounded, size: 11, color: Color(0xFF34D399)),
               const SizedBox(width: 3),
               Text(
-                formats.length > 1 ? (isBr ? "Chaves (${formats.length})" : "Tableaux (${formats.length})") : (isBr ? "Chave" : "Tableau"),
+                formats.length > 1 ? AppL10n.tr(context, fr: "Tableaux (${formats.length})", en: "Draws (${formats.length})", pt: "Chaves (${formats.length})", es: "Cuadros (${formats.length})", it: "Tabelloni (${formats.length})") : AppL10n.tr(context, fr: "Tableau", en: "Draw", pt: "Chave", es: "Cuadro", it: "Tabellone"),
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.5),
                   fontSize: 9.5,
@@ -938,9 +939,9 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
       ),
       child: Row(
         children: [
-          _buildTabItem(0, Icons.info_outline_rounded, isBr ? "Infos" : "Infos"),
-          _buildTabItem(1, Icons.account_tree_rounded, isBr ? "Chaves" : "Tableaux"),
-          _buildTabItem(2, Icons.chat_bubble_outline_rounded, isBr ? "Resenha" : "Salon"),
+          _buildTabItem(0, Icons.info_outline_rounded, AppL10n.tr(context, fr: "Infos", en: "Info", pt: "Infos", es: "Info", it: "Info")),
+          _buildTabItem(1, Icons.account_tree_rounded, AppL10n.tr(context, fr: "Tableaux", en: "Draws", pt: "Chaves", es: "Cuadros", it: "Tabelloni")),
+          _buildTabItem(2, Icons.chat_bubble_outline_rounded, AppL10n.tr(context, fr: "Salon", en: "Lounge", pt: "Resenha", es: "Charla", it: "Lounge")),
         ],
       ),
     );
@@ -1033,7 +1034,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isPt ? "INSCRIÇÕES ABERTAS" : "INSCRIPTIONS OUVERTES",
+                      AppL10n.tr(context, fr: "INSCRIPTIONS OUVERTES", en: "REGISTRATIONS OPEN", pt: "INSCRIÇÕES ABERTAS", es: "INSCRIPCIONES ABIERTAS", it: "ISCRIZIONI APERTE"),
                       style: const TextStyle(color: AppColors.gold, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 0.5),
                     ),
                     const SizedBox(height: 2),
@@ -1080,7 +1081,17 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                     backgroundColor: Colors.blueAccent.withValues(alpha: 0.08),
                   ),
                   icon: const Icon(CupertinoIcons.map_pin_ellipse, size: 16, color: Colors.blueAccent),
-                  label: const Text("Itinéraire GPS (Google Maps / Waze)", style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
+                  label: Text(
+                    AppL10n.tr(
+                      context,
+                      fr: "Itinéraire GPS (Google Maps / Waze)",
+                      en: "GPS Directions (Google Maps / Waze)",
+                      pt: "Como Chegar (Google Maps / Waze)",
+                      es: "Ruta GPS (Google Maps / Waze)",
+                      it: "Indicazioni GPS (Google Maps / Waze)",
+                    ),
+                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+                  ),
                   onPressed: () {
                     final query = Uri.encodeComponent(
                       widget.tournament.address != null && widget.tournament.address!.isNotEmpty
@@ -1134,6 +1145,14 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                     ? widget.tournament.price!
                     : "NC",
               ),
+              if (widget.tournament.dotation != null && widget.tournament.dotation!.isNotEmpty) ...[
+                const Divider(color: Colors.white12, height: 24),
+                _buildInfoRow(
+                  CupertinoIcons.gift,
+                  AppL10n.tr(context, fr: "Valeur en lot", en: "Prize value", pt: "Premiação em produtos", es: "Valor en premios", it: "Valore premi"),
+                  widget.tournament.dotation!,
+                ),
+              ],
             ],
           ),
         ),
@@ -1152,7 +1171,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
             ),
             icon: const Icon(Icons.share_rounded, color: Color(0xFF25D366), size: 20),
             label: Text(
-              isPt ? "Compartilhar torneio (WhatsApp / Amigos)" : "Partager ce tournoi (WhatsApp / Amis)",
+              AppL10n.tr(context, fr: "Partager ce tournoi (WhatsApp / Amis)", en: "Share this tournament (WhatsApp / Friends)", pt: "Compartilhar torneio (WhatsApp / Amigos)", es: "Compartir este torneo (WhatsApp / Amigos)", it: "Condividi questo torneo (WhatsApp / Amici)"),
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
             ),
             onPressed: () => _shareTournament(widget.tournament),
@@ -1163,11 +1182,10 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
   }
 
   Widget _buildJatClaimCard(BuildContext context) {
-    final isPt = Localizations.localeOf(context).languageCode == 'pt';
     final referee = widget.tournament.referee;
     final displayName = referee != null && referee.trim().isNotEmpty
         ? referee
-        : (isPt ? "Árbitro Geral" : "Juge-Arbitre (JAT)");
+        : AppL10n.tr(context, fr: "Juge-Arbitre (JAT)", en: "Head Referee (JAT)", pt: "Árbitro Geral (JAT)", es: "Juez Árbitro (JAT)", it: "Giudice Arbitro (JAT)");
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
@@ -1195,7 +1213,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                 Row(
                   children: [
                     Text(
-                      isPt ? "Árbitro Geral (JAT)" : "Juge-Arbitre Référent (JAT)",
+                      AppL10n.tr(context, fr: "Juge-Arbitre Référent (JAT)", en: "Head Referee (JAT)", pt: "Árbitro Geral (JAT)", es: "Juez Árbitro (JAT)", it: "Giudice Arbitro (JAT)"),
                       style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.w900, fontSize: 12),
                     ),
                     const SizedBox(width: 4),
@@ -1214,7 +1232,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
           const SizedBox(width: 8),
           OutlinedButton(
             onPressed: () {
-              final authEmail = FirebaseAuth.instance.currentUser?.email ?? (isPt ? 'Não conectado' : 'Non connecté');
+              final authEmail = FirebaseAuth.instance.currentUser?.email ?? AppL10n.tr(context, fr: "Non connecté", en: "Not signed in", pt: "Não conectado", es: "No conectado", it: "Non connesso");
               showDialog(
                 context: context,
                 builder: (ctx) => AlertDialog(
@@ -1225,22 +1243,27 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                       const Icon(Icons.shield_outlined, color: AppColors.gold, size: 22),
                       const SizedBox(width: 8),
                       Text(
-                        isPt ? "Acesso de Árbitro Protegido" : "Accès JAT Protégé",
+                        AppL10n.tr(context, fr: "Accès JAT Protégé", en: "Protected Referee Access", pt: "Acesso de Árbitro Protegido", es: "Acceso de Árbitro Protegido", it: "Accesso Arbitro Protetto"),
                         style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
                   content: Text(
-                    isPt
-                        ? "Este torneio está oficialmente sob a responsabilidade de $displayName.\n\nPara garantir a integridade da competição e respeitar o regulamento, apenas árbitros credenciados em nossa base podem gerenciar este torneio.\n\nConta atual: $authEmail\nSe você é o árbitro oficial, faça login com seu e-mail cadastrado para ativar seu acesso automaticamente."
-                        : "Ce tournoi est officiellement sous la responsabilité de $displayName.\n\nPour garantir l'intégrité de la compétition et respecter le règlement fédéral, seuls les Juges-Arbitres répertoriés dans notre base de données ont le droit de modifier, alimenter et arbitrer ce tournoi.\n\nCompte actuel : $authEmail\nSi vous êtes l'arbitre officiel, connectez-vous avec votre adresse email accréditée pour activer vos droits automatiquement.",
+                    AppL10n.tr(
+                      context,
+                      fr: "Ce tournoi est officiellement sous la responsabilité de $displayName.\n\nPour garantir l'intégrité de la compétition et respecter le règlement fédéral, seuls les Juges-Arbitres répertoriés dans notre base de données ont le droit de modifier, alimenter et arbitrer ce tournoi.\n\nCompte actuel : $authEmail\nSi vous êtes l'arbitre officiel, connectez-vous avec votre adresse email accréditée pour activer vos droits automatiquement.",
+                      en: "This tournament is officially managed by $displayName.\n\nTo ensure competition integrity and follow federation rules, only accredited referees listed in our database can edit, manage, or officiate this tournament.\n\nCurrent account: $authEmail\nIf you are the official referee, sign in with your accredited email to activate your access automatically.",
+                      pt: "Este torneio está oficialmente sob a responsabilidade de $displayName.\n\nPara garantir a integridade da competição e respeitar o regulamento, apenas árbitros credenciados em nossa base podem gerenciar este torneio.\n\nConta atual: $authEmail\nSe você é o árbitro oficial, faça login com seu e-mail cadastrado para ativar seu acesso automaticamente.",
+                      es: "Este torneo está oficialmente bajo la responsabilidad de $displayName.\n\nPara garantizar la integridad de la competición y respetar el reglamento, solo los jueces-árbitros acreditados en nuestra base pueden gestionar este torneo.\n\nCuenta actual: $authEmail\nSi eres el árbitro oficial, inicia sesión con tu correo acreditado para activar tu acceso automáticamente.",
+                      it: "Questo torneo è ufficialmente sotto la responsabilità di $displayName.\n\nPer garantire l'integrità della competizione e rispettare il regolamento, solo i giudici arbitri accreditati nel nostro database possono gestire questo torneo.\n\nAccount attuale: $authEmail\nSe sei l'arbitro ufficiale, accedi con la tua email accreditata per attivare automaticamente il tuo accesso.",
+                    ),
                     style: const TextStyle(color: Colors.white70, fontSize: 13),
                   ),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(ctx),
                       child: Text(
-                        isPt ? "Entendido" : "Compris",
+                        AppL10n.tr(context, fr: "Compris", en: "Got it", pt: "Entendido", es: "Entendido", it: "Capito"),
                         style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -1254,7 +1277,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             child: Text(
-              isPt ? "Info Árbitro" : "Infos JAT",
+              AppL10n.tr(context, fr: "Infos JAT", en: "Referee Info", pt: "Info Árbitro", es: "Info Árbitro", it: "Info Arbitro"),
               style: const TextStyle(color: Colors.white70, fontSize: 11),
             ),
           ),
@@ -1389,7 +1412,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                   const Icon(Icons.photo_library_rounded, color: AppColors.gold, size: 20),
                   const SizedBox(width: 8),
                   Text(
-                    isPt ? "Fotos e Momentos do Torneio" : "Photos & Ambiance du Tournoi",
+                    AppL10n.tr(context, fr: "Photos & Ambiance du Tournoi", en: "Tournament Photos & Atmosphere", pt: "Fotos e Momentos do Torneio", es: "Fotos y Ambiente del Torneo", it: "Foto & Atmosfera del Torneo"),
                     style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ],
@@ -1413,7 +1436,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                   ),
                   icon: const Icon(Icons.chat_bubble_rounded, size: 18),
                   label: Text(
-                    isPt ? "Abrir o Chat do Torneio" : "Ouvrir le Salon de Discussion",
+                    AppL10n.tr(context, fr: "Ouvrir le Salon de Discussion", en: "Open Tournament Lounge", pt: "Abrir o Chat do Torneio", es: "Abrir la Sala de Charla", it: "Apri la Stanza di Discussione"),
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
                   ),
                   onPressed: () {
@@ -1452,16 +1475,21 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
               const Icon(Icons.admin_panel_settings_rounded, color: AppColors.gold, size: 20),
               const SizedBox(width: 8),
               Text(
-                isPt ? "Gestão Oficial do Torneio" : "Gestion Officielle du Tournoi",
+                AppL10n.tr(context, fr: "Gestion Officielle du Tournoi", en: "Official Tournament Management", pt: "Gestão Oficial do Torneio", es: "Gestión Oficial del Torneo", it: "Gestione Ufficiale del Torneo"),
                 style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.w900, fontSize: 15),
               ),
             ],
           ),
           const SizedBox(height: 6),
           Text(
-            isPt
-                ? "Como Árbitro ou Administrador, você pode gerenciar as partidas e atualizar o evento."
-                : "En tant que JAT, Président ou Administrateur, vous pouvez piloter les matches et modifier l'événement.",
+            AppL10n.tr(
+              context,
+              fr: "En tant que JAT, Président ou Administrateur, vous pouvez piloter les matches et modifier l'événement.",
+              en: "As a Referee, President or Admin, you can manage matches and edit the event.",
+              pt: "Como Árbitro ou Administrador, você pode gerenciar as partidas e atualizar o evento.",
+              es: "Como Juez Árbitro, Presidente o Administrador, puedes gestionar los partidos y modificar el evento.",
+              it: "Come Giudice Arbitro, Presidente o Amministratore, puoi gestire le partite e modificare l'evento.",
+            ),
             style: const TextStyle(color: Colors.white70, fontSize: 12),
           ),
           const SizedBox(height: 14),
@@ -1506,7 +1534,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
               ),
               icon: const Icon(Icons.stadium_rounded, size: 20),
               label: Text(
-                isPt ? "📅 Escala de Quadras e Rotações" : "📅 Répartition des Terrains & Rotations",
+                AppL10n.tr(context, fr: "📅 Répartition des Terrains & Rotations", en: "📅 Court Schedule & Rotations", pt: "📅 Escala de Quadras e Rotações", es: "📅 Distribución de Pistas y Rotaciones", it: "📅 Assegnazione Campi & Rotazioni"),
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
               ),
               onPressed: _showCourtScheduleConfigDialog,
@@ -1524,7 +1552,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                   icon: const Icon(Icons.edit_rounded, size: 18),
-                  label: Text(isPt ? "Editar" : "Modifier", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                  label: Text(AppL10n.tr(context, fr: "Modifier", en: "Edit", pt: "Editar", es: "Editar", it: "Modifica"), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                   onPressed: _openEditScreen,
                 ),
               ),
@@ -1538,7 +1566,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                   icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                  label: Text(isPt ? "Excluir" : "Supprimer", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                  label: Text(AppL10n.tr(context, fr: "Supprimer", en: "Delete", pt: "Excluir", es: "Eliminar", it: "Elimina"), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                   onPressed: _confirmDelete,
                 ),
               ),
@@ -1576,7 +1604,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                   Text(
                     widget.tournament.price != null && widget.tournament.price!.isNotEmpty
                         ? widget.tournament.price!
-                        : (isBr ? "Inscrição oficial" : "Inscription officielle"),
+                        : AppL10n.tr(context, fr: "Inscription officielle", en: "Official registration", pt: "Inscrição oficial", es: "Inscripción oficial", it: "Iscrizione ufficiale"),
                     style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.w900, fontSize: 15.5),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1604,7 +1632,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
               ),
               icon: const Icon(Icons.how_to_reg_rounded, size: 18),
               label: Text(
-                isBr ? "Inscrições" : "S'inscrire",
+                AppL10n.tr(context, fr: "S'inscrire", en: "Register", pt: "Inscrições", es: "Inscribirse", it: "Iscriviti"),
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
               ),
               onPressed: () => _showContactJATModal(context),
@@ -1623,7 +1651,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
         context.read<AppState>().currentUser?.isBrazilian == true;
     final referee = (tournament.referee != null && tournament.referee!.trim().isNotEmpty)
         ? tournament.referee!.trim()
-        : (isBr ? "Árbitro Geral / CBT" : "Direction du Tournoi (JAT)");
+        : AppL10n.tr(context, fr: "Direction du Tournoi (JAT)", en: "Tournament Director (Referee)", pt: "Árbitro Geral / CBT", es: "Dirección del Torneo (Juez)", it: "Direzione del Torneo (Giudice)");
     final rawPhone = tournament.contactPhone?.trim();
     final hasPhone = rawPhone != null && rawPhone.isNotEmpty;
     final rawEmail = tournament.contactEmail?.trim();
@@ -1632,7 +1660,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
     final regUrl = (rawUrl != null && rawUrl.isNotEmpty) ? rawUrl : (isBr ? "https://www.cbtenis.com.br/beach-tennis" : "https://tenup.fft.fr");
     final regType = (tournament.registrationType != null && tournament.registrationType!.trim().isNotEmpty)
         ? tournament.registrationType!.trim()
-        : (isBr ? "Inscrições via WhatsApp, Telefone ou Portal CBT" : "Inscription par Téléphone, WhatsApp ou Ten'Up");
+        : AppL10n.tr(context, fr: "Inscription par Téléphone, WhatsApp ou Ten'Up", en: "Registration via Phone, WhatsApp or Ten'Up", pt: "Inscrições via WhatsApp, Telefone ou Portal CBT", es: "Inscripción por Teléfono, WhatsApp o Ten'Up", it: "Iscrizione via Telefono, WhatsApp o Ten'Up");
 
     showModalBottomSheet(
       context: context,
@@ -1679,7 +1707,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          isBr ? "Inscrições & Contato do Árbitro" : "Inscriptions & Contact JAT",
+                          AppL10n.tr(context, fr: "Inscriptions & Contact JAT", en: "Registrations & Referee Contact", pt: "Inscrições & Contato do Árbitro", es: "Inscripciones y Contacto del Juez", it: "Iscrizioni & Contatto Arbitro"),
                           style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                         ),
                         Text(
@@ -1717,7 +1745,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                   ),
                   icon: const Icon(Icons.chat_rounded, size: 20),
                   label: Text(
-                    isBr ? "Falar no WhatsApp com o Árbitro" : "Écrire sur WhatsApp au JAT",
+                    AppL10n.tr(context, fr: "Écrire sur WhatsApp au JAT", en: "WhatsApp the Referee", pt: "Falar no WhatsApp com o Árbitro", es: "Escribir por WhatsApp al Juez", it: "Scrivi su WhatsApp all'Arbitro"),
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                   onPressed: () {
@@ -1735,7 +1763,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                   ),
                   icon: const Icon(Icons.phone_in_talk_rounded, size: 20),
                   label: Text(
-                    isBr ? "Ligar ($rawPhone)" : "Appeler ($rawPhone)",
+                    AppL10n.tr(context, fr: "Appeler ($rawPhone)", en: "Call ($rawPhone)", pt: "Ligar ($rawPhone)", es: "Llamar ($rawPhone)", it: "Chiama ($rawPhone)"),
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                   onPressed: () {
@@ -1756,7 +1784,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                   ),
                   icon: const Icon(Icons.mail_rounded, size: 20, color: Colors.lightBlueAccent),
                   label: Text(
-                    isBr ? "Enviar Email ($rawEmail)" : "Envoyer un Email ($rawEmail)",
+                    AppL10n.tr(context, fr: "Envoyer un Email ($rawEmail)", en: "Send Email ($rawEmail)", pt: "Enviar Email ($rawEmail)", es: "Enviar Email ($rawEmail)", it: "Invia Email ($rawEmail)"),
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1776,7 +1804,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                 ),
                 icon: const Icon(Icons.open_in_browser_rounded, size: 20, color: AppColors.gold),
                 label: Text(
-                  isBr ? "Portal de Inscrições Online (CBT / Oficial)" : "Portail d'Inscription en Ligne (Ten'Up)",
+                  AppL10n.tr(context, fr: "Portail d'Inscription en Ligne (Ten'Up)", en: "Online Registration Portal", pt: "Portal de Inscrições Online (CBT / Oficial)", es: "Portal de Inscripciones Online", it: "Portale Iscrizioni Online"),
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                 ),
                 onPressed: () {
@@ -1998,7 +2026,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
         context.read<AppState>().currentUser?.isBrazilian == true;
     final referee = (tournament.referee != null && tournament.referee!.trim().isNotEmpty)
         ? tournament.referee!.trim()
-        : (isBr ? "Árbitro Geral / CBT" : "Direction du Tournoi (JAT)");
+        : AppL10n.tr(context, fr: "Direction du Tournoi (JAT)", en: "Tournament Director (Referee)", pt: "Árbitro Geral / CBT", es: "Dirección del Torneo (Juez)", it: "Direzione del Torneo (Giudice)");
     final rawPhone = tournament.contactPhone?.trim();
     final hasPhone = rawPhone != null && rawPhone.isNotEmpty;
     final rawEmail = tournament.contactEmail?.trim();
@@ -2007,7 +2035,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
     final regUrl = (rawUrl != null && rawUrl.isNotEmpty) ? rawUrl : (isBr ? "https://www.cbtenis.com.br/beach-tennis" : "https://tenup.fft.fr");
     final regType = (tournament.registrationType != null && tournament.registrationType!.trim().isNotEmpty)
         ? tournament.registrationType!.trim()
-        : (isBr ? "Inscrição por Telefone, WhatsApp ou Portal CBT" : "Inscription par Téléphone, Email ou Ten'Up");
+        : AppL10n.tr(context, fr: "Inscription par Téléphone, Email ou Ten'Up", en: "Registration via Phone, Email or Ten'Up", pt: "Inscrição por Telefone, WhatsApp ou Portal CBT", es: "Inscripción por Teléfono, Email o Ten'Up", it: "Iscrizione via Telefono, Email o Ten'Up");
 
     return Container(
       decoration: BoxDecoration(
@@ -2044,7 +2072,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                         const Icon(Icons.how_to_reg_rounded, color: AppColors.gold, size: 24),
                         const SizedBox(width: 8),
                         Text(
-                          isBr ? "Inscrições & Contato" : "Inscriptions & Contact",
+                          AppL10n.tr(context, fr: "Inscriptions & Contact", en: "Registrations & Contact", pt: "Inscrições & Contato", es: "Inscripciones & Contacto", it: "Iscrizioni & Contatto"),
                           style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900),
                         ),
                       ],
@@ -2062,7 +2090,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                           const Icon(Icons.verified_rounded, color: AppColors.gold, size: 14),
                           const SizedBox(width: 4),
                           Text(
-                            isBr ? "Oficial" : "Officiel",
+                            AppL10n.tr(context, fr: "Officiel", en: "Official", pt: "Oficial", es: "Oficial", it: "Ufficiale"),
                             style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.w900, fontSize: 11),
                           ),
                         ],
@@ -2096,7 +2124,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              isBr ? "ÁRBITRO GERAL DO TORNEIO (CBT)" : "JUGE-ARBITRE DU TOURNOI (JAT)",
+                              AppL10n.tr(context, fr: "JUGE-ARBITRE DU TOURNOI (JAT)", en: "TOURNAMENT REFEREE (JAT)", pt: "ÁRBITRO GERAL DO TORNEIO (CBT)", es: "JUEZ ÁRBITRO DEL TORNEO", it: "GIUDICE ARBITRO DEL TORNEO"),
                               style: const TextStyle(color: AppColors.gold, fontSize: 10.5, fontWeight: FontWeight.w900, letterSpacing: 0.5),
                             ),
                             const SizedBox(height: 2),
@@ -3469,26 +3497,45 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
         final isItf = widget.tournament.category.toUpperCase().contains('ITF') ||
             (widget.tournament.category.toUpperCase().contains('BT') && (widget.tournament.country ?? '').toUpperCase() != 'FR');
 
-        String statusLabel = isItf ? "TABLEAU OFFICIEL ITF" : (isBr ? "CHAVE OFICIAL CBT" : "TABLEAU OFFICIEL FFT");
+        String statusLabel = isItf
+            ? AppL10n.tr(context, fr: "TABLEAU OFFICIEL ITF", en: "OFFICIAL ITF DRAW", pt: "CHAVE OFICIAL ITF", es: "CUADRO OFICIAL ITF", it: "TABELLONE UFFICIALE ITF")
+            : AppL10n.tr(context, fr: "TABLEAU OFFICIEL FFT", en: "OFFICIAL FFT DRAW", pt: "CHAVE OFICIAL CBT", es: "CUADRO OFICIAL FFT", it: "TABELLONE UFFICIALE FFT");
         Color statusColor = AppColors.gold;
-        String desc = isBr 
-            ? "Consulte a chave, cabeças de chave e resultados"
-            : "Consultez l'arbre, les têtes de série et les résultats des matches";
+        String desc = AppL10n.tr(
+          context,
+          fr: "Consultez l'arbre, les têtes de série et les résultats des matches",
+          en: "Check the draw, seeds and match results",
+          pt: "Consulte a chave, cabeças de chave e resultados",
+          es: "Consulta el cuadro, cabezas de serie y resultados",
+          it: "Consulta il tabellone, le teste di serie e i risultati",
+        );
 
         if (status == 'finished') {
-          statusLabel = isBr ? "TORNEIO ENCERRADO" : "TOURNOI TERMINÉ";
+          statusLabel = AppL10n.tr(context, fr: "TOURNOI TERMINÉ", en: "TOURNAMENT FINISHED", pt: "TORNEIO ENCERRADO", es: "TORNEO FINALIZADO", it: "TORNEO CONCLUSO");
           statusColor = const Color(0xFF10B981);
-          desc = isBr ? "Resultados oficiais e premiação final" : "Résultats officiels et palmarès final du tournoi";
+          desc = AppL10n.tr(context, fr: "Résultats officiels et palmarès final du tournoi", en: "Official results and final tournament standings", pt: "Resultados oficiais e premiação final", es: "Resultados oficiales y clasificación final", it: "Risultati ufficiali e classifica finale");
         } else if (isGenerated || status == 'in_progress') {
-          statusLabel = isBr ? "CHAVE AO VIVO" : "TABLEAU EN DIRECT";
+          statusLabel = AppL10n.tr(context, fr: "TABLEAU EN DIRECT", en: "LIVE DRAW", pt: "CHAVE AO VIVO", es: "CUADRO EN DIRECTO", it: "TABELLONE DAL VIVO");
           statusColor = AppColors.coral;
-          desc = isBr 
-              ? "$pairsCount duplas inscritas • Resultados em tempo real" 
-              : "$pairsCount paires en lice • Scores des matches en temps réel";
+          desc = AppL10n.tr(
+            context,
+            fr: "$pairsCount paires en lice • Scores des matches en temps réel",
+            en: "$pairsCount pairs competing • Live match scores",
+            pt: "$pairsCount duplas inscritas • Resultados em tempo real",
+            es: "$pairsCount parejas en liza • Marcadores en directo",
+            it: "$pairsCount coppie in gara • Risultati in tempo reale",
+          );
         } else if (pairsCount > 0) {
-          statusLabel = isBr ? "INSCRIÇÕES ABERTAS" : "INSCRIPTIONS EN COURS";
+          statusLabel = AppL10n.tr(context, fr: "INSCRIPTIONS EN COURS", en: "REGISTRATIONS OPEN", pt: "INSCRIÇÕES ABERTAS", es: "INSCRIPCIONES EN CURSO", it: "ISCRIZIONI IN CORSO");
           statusColor = AppColors.gold;
-          desc = isBr ? "$pairsCount duplas inscritas • Chave oficial em breve" : "$pairsCount paires inscrites • Tirage officiel à venir";
+          desc = AppL10n.tr(
+            context,
+            fr: "$pairsCount paires inscrites • Tirage officiel à venir",
+            en: "$pairsCount pairs registered • Official draw coming soon",
+            pt: "$pairsCount duplas inscritas • Chave oficial em breve",
+            es: "$pairsCount parejas inscritas • Cuadro oficial pronto",
+            it: "$pairsCount coppie iscritte • Tabellone ufficiale a breve",
+          );
         }
 
         return GestureDetector(
@@ -3747,7 +3794,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                             children: [
                               Flexible(
                                 child: Text(
-                                  isBr ? "TERRENOS & JOGOS" : "TERRAINS & MATCHS",
+                                  AppL10n.tr(context, fr: "TERRAINS & MATCHS", en: "COURTS & MATCHES", pt: "TERRENOS & JOGOS", es: "PISTAS Y PARTIDOS", it: "CAMPI & PARTITE"),
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w900,
@@ -3767,7 +3814,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                                     border: Border.all(color: const Color(0xFF16A34A).withValues(alpha: 0.5)),
                                   ),
                                   child: Text(
-                                    isBr ? "OFICIAL" : "OFFICIEL",
+                                    AppL10n.tr(context, fr: "OFFICIEL", en: "OFFICIAL", pt: "OFICIAL", es: "OFICIAL", it: "UFFICIALE"),
                                     style: const TextStyle(
                                       color: Color(0xFF4ADE80),
                                       fontSize: 8.5,
@@ -3781,8 +3828,8 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                           const SizedBox(height: 3),
                           Text(
                             hasSchedule
-                                ? "$numCourts ${isBr ? 'quadras' : 'terrains'} · $cats · Horaires"
-                                : (isBr ? "Consultar distribuição e horários" : "Consulter les rotations prévisionnelles"),
+                                ? "$numCourts ${AppL10n.tr(context, fr: 'terrains', en: 'courts', pt: 'quadras', es: 'pistas', it: 'campi')} · $cats · ${AppL10n.tr(context, fr: 'Horaires', en: 'Schedule', pt: 'Horários', es: 'Horarios', it: 'Orari')}"
+                                : AppL10n.tr(context, fr: "Consulter les rotations prévisionnelles", en: "Check scheduled court rotations", pt: "Consultar distribuição e horários", es: "Consultar las rotaciones previstas", it: "Controlla le rotazioni previste"),
                             style: const TextStyle(
                               color: Colors.white70,
                               fontSize: 11,
@@ -3804,7 +3851,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            isBr ? "Ver" : "Consulter",
+                            AppL10n.tr(context, fr: "Consulter", en: "View", pt: "Ver", es: "Ver", it: "Vedi"),
                             style: TextStyle(
                               color: hasSchedule ? Colors.black : Colors.white,
                               fontSize: 10.5,

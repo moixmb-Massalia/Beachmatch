@@ -11,6 +11,7 @@ import '../../providers/app_state.dart';
 import '../../models/tournament.dart';
 import '../../theme/colors.dart';
 import '../../services/sound_service.dart';
+import '../../utils/l10n_helper.dart';
 import 'tournament_detail_screen.dart';
 
 class TournamentRadarScreen extends StatefulWidget {
@@ -21,6 +22,20 @@ class TournamentRadarScreen extends StatefulWidget {
 }
 
 class _TournamentRadarScreenState extends State<TournamentRadarScreen> with TickerProviderStateMixin {
+  String _t({required String fr, required String en, String? pt, String? es, String? it}) {
+    return AppL10n.tr(context, fr: fr, en: en, pt: pt, es: es, it: it);
+  }
+
+  bool _isBr(BuildContext context) {
+    final appState = Provider.of<AppState>(context, listen: false);
+    final deviceLocale = WidgetsBinding.instance.platformDispatcher.locale;
+    final isDeviceBr = (deviceLocale.countryCode?.toUpperCase() == 'BR') || (deviceLocale.languageCode.toLowerCase() == 'pt');
+    return (appState.currentUser?.isBrazilian == true) || 
+           (appState.currentLocale?.languageCode == 'pt') || 
+           (AppL10n.code(context) == 'pt') ||
+           isDeviceBr;
+  }
+
   late AnimationController _sweepController;
   late AnimationController _pulseController;
   late AnimationController _lockController;
@@ -483,9 +498,13 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
                 ),
                 icon: const Icon(Icons.refresh_rounded, size: 16),
                 label: Text(
-                  context.watch<AppState>().currentUser?.isBrazilian == true
-                      ? "Ver todos os torneios detectados"
-                      : "Voir tous les tournois détectés",
+                  _t(
+                    fr: "Voir tous les tournois détectés",
+                    en: "View all detected tournaments",
+                    pt: "Ver todos os torneios detectados",
+                    es: "Ver todos los torneos detectados",
+                    it: "Vedi tutti i tornei rilevati",
+                  ),
                 ),
                 onPressed: () => setState(() => _selectedTournament = null),
               ),
@@ -495,7 +514,7 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
       );
     }
 
-    final isBr = context.watch<AppState>().currentUser?.isBrazilian == true;
+    final isBr = _isBr(context);
     if (tournaments.isEmpty) {
       return Center(
         child: Container(
@@ -511,14 +530,18 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
               const Icon(Icons.radar, size: 48, color: Colors.amberAccent),
               const SizedBox(height: 12),
               Text(
-                isBr ? "0 torneio detectado neste raio" : "0 tournoi détecté à cette portée",
+                _t(fr: "0 tournoi détecté à cette portée", en: "0 tournaments found in range", pt: "0 torneio detectado neste raio", es: "0 torneos detectados en este radio", it: "0 tornei rilevati in questo raggio"),
                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
               ),
               const SizedBox(height: 6),
               Text(
-                isBr
-                    ? "Aumente o raio (ex: 500 km ou Brasil 🇧🇷) ou ajuste os filtros."
-                    : "Augmentez le rayon (ex: 500 km ou France 🇫🇷) ou ajustez vos filtres.",
+                _t(
+                  fr: "Augmentez le rayon (ex: 500 km ou France 🇫🇷) ou ajustez vos filtres.",
+                  en: "Increase range (e.g. 500 km or World 🌍) or adjust your filters.",
+                  pt: "Aumente o raio (ex: 500 km ou Brasil 🇧🇷) ou ajuste os filtros.",
+                  es: "Aumenta el radio (ej: 500 km o Mundo 🌍) o ajusta los filtros.",
+                  it: "Aumenta il raggio (es: 500 km o Mondo 🌍) o regola i filtri.",
+                ),
                 style: const TextStyle(color: Colors.white70, fontSize: 12),
                 textAlign: TextAlign.center,
               ),
@@ -553,7 +576,7 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    isBr ? "SINAIS DETECTADOS (${tournaments.length})" : "ÉCHOS DÉTECTÉS (${tournaments.length})",
+                    _t(fr: "ÉCHOS DÉTECTÉS (${tournaments.length})", en: "SIGNALS DETECTED (${tournaments.length})", pt: "SINAIS DETECTADOS (${tournaments.length})", es: "SEÑALES DETECTADAS (${tournaments.length})", it: "SEGNALI RILEVATI (${tournaments.length})"),
                     style: TextStyle(
                       color: Colors.cyanAccent.withValues(alpha: 0.9),
                       fontSize: 12,
@@ -564,7 +587,7 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
                 ],
               ),
               Text(
-                isBr ? "Clique para focar" : "Cliquez pour verrouiller",
+                _t(fr: "Cliquez pour verrouiller", en: "Tap to lock", pt: "Clique para focar", es: "Toca para enfocar", it: "Tocca per bloccare"),
                 style: const TextStyle(color: Colors.white38, fontSize: 11),
               ),
             ],
@@ -714,7 +737,7 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          "$count à portée · ",
+                          _t(fr: "$count à portée · ", en: "$count in range · ", pt: "$count ao alcance · ", es: "$count al alcance · ", it: "$count nel raggio · "),
                           style: const TextStyle(color: Colors.white60, fontSize: 11),
                         ),
                         Container(
@@ -760,8 +783,8 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
                   size: 20,
                 ),
                 tooltip: _soundEnabled 
-                    ? (context.read<AppState>().currentUser?.isBrazilian == true ? "Silenciar sonar" : "Couper le sonar")
-                    : (context.read<AppState>().currentUser?.isBrazilian == true ? "Ativar sonar" : "Activer le sonar"),
+                    ? (_t(fr: "Couper le sonar", en: "Mute sonar", pt: "Silenciar sonar", es: "Silenciar sonar", it: "Disattiva sonar"))
+                    : (_t(fr: "Activer le sonar", en: "Enable sonar", pt: "Ativar sonar", es: "Activar sonar", it: "Attiva sonar")),
               ),
               IconButton(
                 onPressed: () {
@@ -775,11 +798,11 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
                   context.read<AppState>().refreshLocation();
                   context.read<AppState>().loadTournaments();
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(isBr ? "Radar recalculado e torneios sincronizados." : "Radar recentré et tournois synchronisés.")),
+                    SnackBar(content: Text(_t(fr: "Radar recentré et tournois synchronisés.", en: "Radar recentered and tourneys synced.", pt: "Radar recalculado e torneios sincronizados.", es: "Radar recentrado y torneos sincronizados.", it: "Radar ricentrato e tornei sincronizzati."))),
                   );
                 },
                 icon: const Icon(Icons.my_location_rounded, color: Colors.cyanAccent, size: 20),
-                tooltip: context.read<AppState>().currentUser?.isBrazilian == true ? "Recentralizar GPS" : "Recentrer GPS",
+                tooltip: _t(fr: "Recentrer GPS", en: "Recenter GPS", pt: "Recentralizar GPS", es: "Recentrar GPS", it: "Ricentra GPS"),
               ),
             ],
           ),
@@ -808,7 +831,7 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      isBr ? "Centralizar o Radar em :" : "Centrer le Radar sur :",
+                      _t(fr: "Centrer le Radar sur :", en: "Center Radar on:", pt: "Centralizar o Radar em :", es: "Centrar el Radar en:", it: "Centra il Radar su:"),
                       style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                     IconButton(
@@ -828,7 +851,7 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
                       final isSelected = (_customCenterName == item['name']) ||
                           (_customCenterName == null && item['lat'] == null);
                       final displayName = item['lat'] == null
-                          ? (isBr ? 'Posição GPS Atual 📡' : 'Position GPS Actuelle 📡')
+                          ? (_t(fr: "Position GPS Actuelle 📡", en: "Current GPS Position 📡", pt: "Posição GPS Atual 📡", es: "Posición GPS Actual 📡", it: "Posizione GPS Attuale 📡"))
                           : (item['name'] as String);
                       return ListTile(
                         dense: true,
@@ -872,7 +895,6 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
   }
 
   Widget _buildSearchBar({bool isCompact = false}) {
-    final isBr = context.watch<AppState>().currentUser?.isBrazilian == true;
     return Container(
       margin: isCompact ? EdgeInsets.zero : const EdgeInsets.fromLTRB(16, 2, 16, 6),
       height: 38,
@@ -888,9 +910,13 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
         controller: _searchController,
         style: const TextStyle(color: Colors.white, fontSize: 12.5),
         decoration: InputDecoration(
-          hintText: isBr 
-              ? "Buscar (Copacabana, Arena, CBT, Fortaleza...)" 
-              : "Rechercher (Duglos, Tennis Park, BT 500, Marseille...)",
+          hintText: _t(
+            fr: "Rechercher (Duglos, Tennis Park, BT 500, Marseille...)",
+            en: "Search (Copacabana, Club, BT 500, Arena...)",
+            pt: "Buscar (Copacabana, Arena, CBT, Fortaleza...)",
+            es: "Buscar (Copacabana, Club, BT 500, Arena...)",
+            it: "Cerca (Circolo, Città, BT 500, Arena...)",
+          ),
           hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 11.5),
           prefixIcon: const Icon(Icons.search_rounded, color: AppColors.gold, size: 18),
           suffixIcon: _searchQuery.isNotEmpty
@@ -917,13 +943,13 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
   }
 
   Widget _buildRangeSelector({bool isCompact = false}) {
-    final isBr = context.watch<AppState>().currentUser?.isBrazilian == true;
+    final isBr = _isBr(context);
     final ranges = [
       {'label': '10 km', 'val': 10.0},
       {'label': '200 km', 'val': 200.0},
       {'label': '500 km', 'val': 500.0},
       {'label': isBr ? 'Brasil 🇧🇷' : 'France 🇫🇷', 'val': isBr ? 4500.0 : 1200.0},
-      {'label': isBr ? 'Mundo 🌍' : 'Monde 🌍', 'val': 30000.0},
+      {'label': _t(fr: 'Monde 🌍', en: 'World 🌍', pt: 'Mundo 🌍', es: 'Mundo 🌍', it: 'Mondo 🌍'), 'val': 30000.0},
     ];
 
     return SizedBox(
@@ -970,11 +996,11 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
   }
 
   Widget _buildCategorySelector({bool isCompact = false}) {
-    final isBr = context.watch<AppState>().currentUser?.isBrazilian == true;
+    final isBr = _isBr(context);
     final categories = [
-      {'label': isBr ? 'Todos 🏆' : 'Tous 🏆', 'id': 'ALL'},
-      {'label': isBr ? 'Circuitos Principais 🌟' : 'Circuits Majeurs 🌟', 'id': 'MAJOR'},
-      {'label': isBr ? 'Clubes & Arenas 🏖️' : 'Conviviaux 🏖️', 'id': 'CLUB'},
+      {'label': _t(fr: 'Tous 🏆', en: 'All 🏆', pt: 'Todos 🏆', es: 'Todos 🏆', it: 'Tutti 🏆'), 'id': 'ALL'},
+      {'label': _t(fr: 'Circuits Majeurs 🌟', en: 'Major Circuits 🌟', pt: 'Circuitos Principais 🌟', es: 'Circuitos Principales 🌟', it: 'Circuiti Principali 🌟'), 'id': 'MAJOR'},
+      {'label': _t(fr: 'Conviviaux 🏖️', en: 'Club Events 🏖️', pt: 'Clubes & Arenas 🏖️', es: 'Clubes & Arenas 🏖️', it: 'Tornei di Club 🏖️'), 'id': 'CLUB'},
     ];
 
     return SizedBox(
@@ -1117,9 +1143,13 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
                     const Icon(Icons.adjust_rounded, color: Colors.cyanAccent, size: 12),
                     const SizedBox(width: 4),
                     Text(
-                      context.watch<AppState>().currentUser?.isBrazilian == true
-                          ? "ALVO LOCALIZADO · RUMO $cardinal ${bearing.round()}°"
-                          : "CIBLE VERROUILLÉE · CAP $cardinal ${bearing.round()}°",
+                      _t(
+                        fr: "CIBLE VERROUILLÉE · CAP $cardinal ${bearing.round()}°",
+                        en: "TARGET LOCKED · HEADING $cardinal ${bearing.round()}°",
+                        pt: "ALVO LOCALIZADO · RUMO $cardinal ${bearing.round()}°",
+                        es: "BLANCO FIJADO · RUMBO $cardinal ${bearing.round()}°",
+                        it: "BERSAGLIO AGGANCIATO · ROTTA $cardinal ${bearing.round()}°",
+                      ),
                       style: const TextStyle(
                         color: Colors.cyanAccent,
                         fontSize: 10,
@@ -1220,9 +1250,13 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
                   ),
                   icon: const Icon(Icons.arrow_forward_rounded, size: 16),
                   label: Text(
-                    context.watch<AppState>().currentUser?.isBrazilian == true 
-                        ? "Ver detalhes do torneio" 
-                        : "Voir la fiche tournoi",
+                    _t(
+                      fr: "Voir la fiche tournoi",
+                      en: "View tournament details",
+                      pt: "Ver detalhes do torneio",
+                      es: "Ver detalles del torneo",
+                      it: "Vedi dettagli torneo",
+                    ),
                     style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
                   ),
                   onPressed: () {
@@ -1253,7 +1287,7 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
   }
 
   Widget _buildDetectedTournamentsCarousel(List<TournamentModel> tournaments, double centerLat, double centerLng, {bool isCompact = false}) {
-    final isBr = context.watch<AppState>().currentUser?.isBrazilian == true;
+    final isBr = _isBr(context);
     if (tournaments.isEmpty) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -1271,9 +1305,13 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                isBr
-                    ? "0 torneio detectado neste raio · Aumente o raio (ex: 200 km, 500 km ou Brasil 🇧🇷)"
-                    : "0 tournoi détecté à cette portée · Augmentez le rayon (ex: 200 km, 500 km ou France 🇫🇷)",
+                _t(
+                  fr: "0 tournoi détecté à cette portée · Augmentez le rayon (ex: 200 km, 500 km ou France 🇫🇷)",
+                  en: "0 tournaments found in range · Increase range (e.g. 200 km, 500 km or World 🌍)",
+                  pt: "0 torneio detectado neste raio · Aumente o raio (ex: 200 km, 500 km ou Brasil 🇧🇷)",
+                  es: "0 torneos detectados en este radio · Aumenta el radio (ej: 200 km, 500 km o Mundo 🌍)",
+                  it: "0 tornei rilevati in questo raggio · Aumenta il raggio (es: 200 km, 500 km o Mondo 🌍)",
+                ),
                 style: const TextStyle(color: Colors.white70, fontSize: 11.5, fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),
@@ -1304,9 +1342,13 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    isBr
-                        ? "SINAIS DETECTADOS (${tournaments.length}) · Toque para focar"
-                        : "ÉCHOS DÉTECTÉS (${tournaments.length}) · Touchez pour verrouiller",
+                    _t(
+                      fr: "ÉCHOS DÉTECTÉS (${tournaments.length}) · Touchez pour verrouiller",
+                      en: "TARGETS DETECTED (${tournaments.length}) · Tap to lock",
+                      pt: "SINAIS DETECTADOS (${tournaments.length}) · Toque para focar",
+                      es: "SEÑALES DETECTADAS (${tournaments.length}) · Toca para enfocar",
+                      it: "SEGNALI RILEVATI (${tournaments.length}) · Tocca per agganciare",
+                    ),
                     style: TextStyle(
                       color: Colors.cyanAccent.withValues(alpha: 0.9),
                       fontSize: 10.5,
@@ -1317,7 +1359,7 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
                 ],
               ),
               Text(
-                isBr ? "Ordenados por distância" : "Classés par distance",
+                _t(fr: "Classés par distance", en: "Sorted by distance", pt: "Ordenados por distância", es: "Ordenados por distancia", it: "Ordinati per distanza"),
                 style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 10),
               ),
             ],

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
 import '../../theme/colors.dart';
+import '../../utils/l10n_helper.dart';
 import '../../models/tournament.dart';
 import 'tournament_detail_screen.dart';
 import 'tournament_radar_screen.dart';
@@ -539,7 +540,14 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
                             controller: _searchController,
                             style: const TextStyle(color: Colors.white, fontSize: 14),
                             decoration: InputDecoration(
-                              hintText: isBr ? "Buscar cidade, arena, torneio..." : "Rechercher une ville, club, tournoi...",
+                              hintText: AppL10n.tr(
+                        context,
+                        fr: "Rechercher une ville, club, tournoi...",
+                        en: "Search city, club, tournament...",
+                        pt: "Buscar cidade, arena, torneio...",
+                        es: "Buscar ciudad, club, torneo...",
+                        it: "Cerca città, circolo, torneo...",
+                      ),
                               hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 13),
                               prefixIcon: const Icon(Icons.search_rounded, color: AppColors.gold, size: 20),
                               suffixIcon: _searchQuery.isNotEmpty
@@ -646,7 +654,14 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
                                     const CircularProgressIndicator(color: AppColors.gold),
                                     const SizedBox(height: 16),
                                     Text(
-                                      isBr ? "Carregando torneios oficiais..." : "Chargement des tournois officiels...",
+                                      AppL10n.tr(
+                            context,
+                            fr: "Chargement des tournois officiels...",
+                            en: "Loading official tournaments...",
+                            pt: "Carregando torneios oficiais...",
+                            es: "Cargando torneos oficiales...",
+                            it: "Caricamento tornei ufficiali...",
+                          ),
                                       style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 14),
                                     ),
                                   ],
@@ -677,7 +692,7 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
                                           context.read<AppState>().loadTournaments();
                                         },
                                         icon: const Icon(Icons.refresh, size: 18, color: Colors.black),
-                                        label: Text(isBr ? "Redefinir / Atualizar" : "Réinitialiser / Actualiser", style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                                        label: Text(AppL10n.tr(context, fr: "Réinitialiser / Actualiser", en: "Reset / Refresh", pt: "Redefinir / Atualizar", es: "Restablecer / Actualizar", it: "Ripristina / Aggiorna"), style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: AppColors.gold,
                                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -700,7 +715,7 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  _buildMonthHeader(_getMonthHeaderLabel(tournament.startDate!, isBr: isBr)),
+                                  _buildMonthHeader(_getMonthHeaderLabel(tournament.startDate!, isBr: isBr, context: context)),
                                   _buildTournamentCard(context, tournament),
                                 ],
                               );
@@ -730,7 +745,7 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
     return current.month != previous.month || current.year != previous.year;
   }
 
-  String _getMonthHeaderLabel(DateTime dt, {bool isBr = false}) {
+  String _getMonthHeaderLabel(DateTime dt, {bool isBr = false, BuildContext? context}) {
     const monthsFr = [
       'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
       'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
@@ -739,8 +754,32 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
       'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
       'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
     ];
-    final months = isBr ? monthsPt : monthsFr;
-    return '${months[dt.month - 1]} ${dt.year}';
+    const monthsEn = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    const monthsEs = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+    const monthsIt = [
+      'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno',
+      'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'
+    ];
+
+    List<String> months = monthsFr;
+    if (context != null) {
+      final code = AppL10n.code(context);
+      if (code == 'pt' || isBr) months = monthsPt;
+      else if (code == 'en') months = monthsEn;
+      else if (code == 'es') months = monthsEs;
+      else if (code == 'it') months = monthsIt;
+    } else if (isBr) {
+      months = monthsPt;
+    }
+
+    final mName = (dt.month >= 1 && dt.month <= 12) ? months[dt.month - 1] : '';
+    return '$mName ${dt.year}'.trim();
   }
 
   Widget _buildMonthHeader(String label) {
@@ -1242,7 +1281,7 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            isBr ? "Filtros avançados" : "Filtres avancés",
+                            AppL10n.tr(context, fr: "Filtres avancés", en: "Advanced filters", pt: "Filtros avançados", es: "Filtros avanzados", it: "Filtri avanzati"),
                             style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900),
                           ),
                           TextButton(
@@ -1256,12 +1295,12 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
                               });
                               Navigator.pop(ctx);
                             },
-                            child: Text(isBr ? "Redefinir" : "Réinitialiser", style: const TextStyle(color: AppColors.coral, fontWeight: FontWeight.bold)),
+                            child: Text(AppL10n.tr(context, fr: "Réinitialiser", en: "Reset", pt: "Redefinir", es: "Restablecer", it: "Ripristina"), style: const TextStyle(color: AppColors.coral, fontWeight: FontWeight.bold)),
                           ),
                         ],
                       ),
                       const SizedBox(height: 12),
-                      Text(isBr ? "Formato de jogo" : "Format de jeu", style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 13)),
+                      Text(AppL10n.tr(context, fr: "Format de jeu", en: "Game format", pt: "Formato de jogo", es: "Formato de juego", it: "Formato di gioco"), style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 13)),
                       const SizedBox(height: 6),
                       Wrap(
                         spacing: 7.6,
@@ -1298,7 +1337,7 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
                         }).toList(),
                       ),
                       const SizedBox(height: 14),
-                      Text(isBr ? "Distância máxima" : "Distance maximale", style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 13)),
+                      Text(AppL10n.tr(context, fr: "Distance maximale", en: "Maximum distance", pt: "Distância máxima", es: "Distancia máxima", it: "Distanza massima"), style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 13)),
                       const SizedBox(height: 6),
                       Wrap(
                         spacing: 8,
@@ -1333,7 +1372,7 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
                         }).toList(),
                       ),
                       const SizedBox(height: 14),
-                      Text(isBr ? "Países & Regiões" : "Pays & Régions", style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 13)),
+                      Text(AppL10n.tr(context, fr: "Pays & Régions", en: "Countries & Regions", pt: "Países & Regiões", es: "Países y Regiones", it: "Paesi & Regioni"), style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 13)),
                       const SizedBox(height: 6),
                       Wrap(
                         spacing: 8,
@@ -1368,7 +1407,7 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
                         }).toList(),
                       ),
                       const SizedBox(height: 14),
-                      Text(isBr ? "Categoria do Torneio" : "Catégorie de Tournoi", style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 13)),
+                      Text(AppL10n.tr(context, fr: "Catégorie de Tournoi", en: "Tournament Category", pt: "Categoria do Torneio", es: "Categoría del Torneo", it: "Categoria del Torneo"), style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold, fontSize: 13)),
                       const SizedBox(height: 6),
                       Wrap(
                         spacing: 8,
@@ -1415,7 +1454,7 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
                             backgroundColor: AppColors.coral,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                           ),
-                          child: Text(isBr ? "Aplicar filtros" : "Appliquer les filtres", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                          child: Text(AppL10n.tr(context, fr: "Appliquer les filtres", en: "Apply filters", pt: "Aplicar filtros", es: "Aplicar filtros", it: "Applica filtri"), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
                         ),
                       ),
                     ],

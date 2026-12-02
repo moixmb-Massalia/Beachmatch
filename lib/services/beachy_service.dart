@@ -43,8 +43,12 @@ class BeachyService {
   ];
 
   /// Analyse et répond instantanément à n'importe quelle requête
-  BeachyResponse answerQuery(String query) {
+  BeachyResponse answerQuery(String query, {String lang = 'fr'}) {
     final q = _normalize(query);
+
+    if (lang != 'fr') {
+      return _answerMultilingualQuery(q, lang);
+    }
 
     // 0. GUIDAGE DANS L'APPLI / CONFUSION / PERDU / OÙ ALLER
     if (q.contains('guide') || q.contains('perdu') || q.contains('confusion') || q.contains('aide') ||
@@ -288,4 +292,202 @@ class BeachyService {
         .replaceAll(RegExp(r'[ç]'), 'c')
         .trim();
   }
+
+  BeachyResponse _answerMultilingualQuery(String q, String lang) {
+    // English
+    if (lang == 'en') {
+      if (q.contains('guide') || q.contains('lost') || q.contains('help') || q.contains('how') || q.contains('where') || q.contains('menu')) {
+        return const BeachyResponse(
+          text: "🧭 **No worries, I'm here to guide you across BeachMatch!** 🏖️\n\n"
+              "Here are the main sections:\n\n"
+              "• 🏠 **Home:** Today's matches, beach weather, and profile access.\n"
+              "• 🗺️ **Map:** Locate nearby courts, open beach spots and clubs.\n"
+              "• 🏆 **Tournaments:** Official tournament calendar and rankings.\n"
+              "• 👥 **Community:** Connect with players, clubs and discussion lounges.\n"
+              "• 💬 **Messages:** Private chats and match conversations.\n"
+              "• 👤 **Profile:** Edit your photo, ranking, city and preferences.\n\n"
+              "Where would you like to go now?",
+          action: BeachyAction(label: "Open Profile 👤", type: BeachyActionType.openProfile),
+        );
+      }
+      if (q.contains('profil') || q.contains('account') || q.contains('photo') || q.contains('edit')) {
+        return const BeachyResponse(
+          text: "👤 **Your Beach Tennis Profile:**\n\n"
+              "You can customize your profile anytime:\n"
+              "• 📸 Profile picture\n"
+              "• 📝 Username & city\n"
+              "• 🎾 Official licence number & ranking\n"
+              "• 🤝 Partner search preferences & preferred side\n\n"
+              "Tap below to open your profile directly!",
+          action: BeachyAction(label: "Open Profile 👤", type: BeachyActionType.openProfile),
+        );
+      }
+      if (q.contains('match') || q.contains('play') || q.contains('game') || q.contains('create')) {
+        return const BeachyResponse(
+          text: "🎾 **Find or Schedule a Match:**\n\n"
+              "• Check nearby courts on the **Map** 🗺️\n"
+              "• Tap **Create Match** to schedule a match and invite players\n"
+              "• Or browse the **Community** tab to find active beachers!",
+          action: BeachyAction(label: "Create Match 🎾", type: BeachyActionType.createMatch),
+        );
+      }
+      if (q.contains('tourn') || q.contains('rank') || q.contains('draw') || q.contains('score')) {
+        return const BeachyResponse(
+          text: "🏆 **Tournaments & Official Rankings:**\n\n"
+              "• View official tournaments and register\n"
+              "• Follow live tournament draws and match scores\n"
+              "• Check national and ITF rankings",
+          action: BeachyAction(label: "View Tournaments 🏆", type: BeachyActionType.openTournaments),
+        );
+      }
+      if (q.contains('court') || q.contains('map') || q.contains('spot') || q.contains('beach') || q.contains('arena')) {
+        return const BeachyResponse(
+          text: "🏖️ **Courts & Arenas Map:**\n\n"
+              "Locate free beach tennis courts and clubs around you with GPS navigation.",
+          action: BeachyAction(label: "Open Map 🗺️", type: BeachyActionType.openMap),
+        );
+      }
+      if (q.contains('club') || q.contains('communit') || q.contains('group')) {
+        return const BeachyResponse(
+          text: "👥 **Clubs & Community:**\n\n"
+              "Join verified clubs, enter group discussion lounges, and chat with local beach tennis enthusiasts.",
+          action: BeachyAction(label: "Open Community 👥", type: BeachyActionType.openCommunity),
+        );
+      }
+      return const BeachyResponse(
+        text: "🏖️ **I'm Beachy, your official BeachMatch assistant!**\n\n"
+            "Ask me anything about app navigation, rules, matches, tournaments, or courts!",
+        action: BeachyAction(label: "Explore Map 🗺️", type: BeachyActionType.openMap),
+      );
+    }
+
+    // Spanish
+    if (lang == 'es') {
+      if (q.contains('guia') || q.contains('ayuda') || q.contains('como') || q.contains('donde')) {
+        return const BeachyResponse(
+          text: "🧭 **¡No te preocupes, te guío por BeachMatch!** 🏖️\n\n"
+              "• 🏠 **Inicio:** Tus partidos, clima y perfil.\n"
+              "• 🗺️ **Mapa:** Pistas cercanas y playas libres.\n"
+              "• 🏆 **Torneos:** Calendario oficial y clasificaciones.\n"
+              "• 👥 **Comunidad:** Jugadores, clubes y salas de charla.\n"
+              "• 💬 **Mensajes:** Chats privados y de partidos.\n"
+              "• 👤 **Perfil:** Foto, ranking, ciudad y preferencias.",
+          action: BeachyAction(label: "Ver mi Perfil 👤", type: BeachyActionType.openProfile),
+        );
+      }
+      return const BeachyResponse(
+        text: "🏖️ **¡Soy Beachy, tu asistente oficial en BeachMatch!**\n\n"
+            "¡Pregúntame sobre navegación, torneos, pistas o reglas del juego!",
+        action: BeachyAction(label: "Explorar Mapa 🗺️", type: BeachyActionType.openMap),
+      );
+    }
+
+    // Italian
+    if (lang == 'it') {
+      if (q.contains('guida') || q.contains('aiuto') || q.contains('come') || q.contains('dove')) {
+        return const BeachyResponse(
+          text: "🧭 **Niente paura, ti guido io in BeachMatch!** 🏖️\n\n"
+              "• 🏠 **Home:** Le tue partite, meteo e profilo.\n"
+              "• 🗺️ **Mappa:** Campi nelle vicinanze e spiagge libere.\n"
+              "• 🏆 **Tornei:** Calendario ufficiale e classifiche.\n"
+              "• 👥 **Community:** Giocatori, circoli e stanze di discussione.\n"
+              "• 💬 **Messaggi:** Chat private e di gioco.\n"
+              "• 👤 **Profilo:** Foto, classifica, città e preferenze.",
+          action: BeachyAction(label: "Vedi Profilo 👤", type: BeachyActionType.openProfile),
+        );
+      }
+      return const BeachyResponse(
+        text: "🏖️ **Sono Beachy, la tua guida ufficiale in BeachMatch!**\n\n"
+            "Chiedimi qualsiasi cosa su navigazione, tornei, campi o regole!",
+        action: BeachyAction(label: "Esplora Mappa 🗺️", type: BeachyActionType.openMap),
+      );
+    }
+
+    // Portuguese
+    if (lang == 'pt') {
+      if (q.contains('perfil') || q.contains('conta') || q.contains('foto') || q.contains('cbt') || (q.contains('editar') && q.contains('meu'))) {
+        return const BeachyResponse(
+          text: "👤 **Seu Perfil no Beach Tennis:**\n\n"
+              "Você pode visualizar e editar tudo em um toque:\n"
+              "• 📸 Foto de perfil\n"
+              "• 📝 Apelido e cidade\n"
+              "• 🎾 Categoria CBT (Open, A, B, C, D)\n"
+              "• 🤝 Preferência de lado (esquerda/direita) e busca de dupla\n\n"
+              "Toque abaixo para abrir e personalizar seu perfil!",
+          action: BeachyAction(label: "Ver Perfil 👤", type: BeachyActionType.openProfile),
+        );
+      }
+      if (q.contains('partida') || q.contains('jogo') || q.contains('jogar') || q.contains('criar')) {
+        return const BeachyResponse(
+          text: "🎾 **Encontrar ou Criar Partidas:**\n\n"
+              "• Veja quadras disponíveis no **Mapa** 🗺️\n"
+              "• Toque em **Criar Partida** para agendar um jogo e convidar atletas\n"
+              "• Ou explore a aba **Comunidade** para achar duplas do seu nível!",
+          action: BeachyAction(label: "Criar Partida 🎾", type: BeachyActionType.createMatch),
+        );
+      }
+      if (q.contains('torneio') || q.contains('chave') || q.contains('ranking') || q.contains('campeonato') || q.contains('tabela')) {
+        return const BeachyResponse(
+          text: "🏆 **Torneios & Rankings Oficiais:**\n\n"
+              "• Acompanhe o calendário de torneios CBT e mundiais ITF\n"
+              "• Siga as chaves eliminatórias ao vivo ponto a ponto\n"
+              "• Consulte o ranking oficial atualizado",
+          action: BeachyAction(label: "Ver Torneios 🏆", type: BeachyActionType.openTournaments),
+        );
+      }
+      if (q.contains('quadra') || q.contains('arena') || q.contains('mapa') || q.contains('praia') || q.contains('spot')) {
+        return const BeachyResponse(
+          text: "🏖️ **Mapa de Quadras & Arenas:**\n\n"
+              "Localize praias livres gratuitas e arenas com iluminação perto de você com navegação GPS direta (Google Maps / Waze).",
+          action: BeachyAction(label: "Abrir Mapa 🗺️", type: BeachyActionType.openMap),
+        );
+      }
+      if (q.contains('clube') || q.contains('comunidade') || q.contains('resenha') || q.contains('grupo')) {
+        return const BeachyResponse(
+          text: "👥 **Arenas & Comunidade:**\n\n"
+              "Descubra as arenas parceiras, participe das resenhas em grupo e marque jogos com beachers da sua região.",
+          action: BeachyAction(label: "Ver Comunidade 👥", type: BeachyActionType.openCommunity),
+        );
+      }
+      if (q.contains('rede') && (q.contains('tocar') || q.contains('falta') || q.contains('contato'))) {
+        return const BeachyResponse(
+          text: "⚖️ **Regra Oficial : Tocar na rede**\n\n"
+              "No Beach Tennis oficial, **é proibido tocar na rede** com o corpo, raquete ou vestuário enquanto o ponto estiver em disputa. Qualquer toque constitui falta e ponto imediato para a dupla adversária !",
+          action: BeachyAction(label: "Entendido 👍", type: BeachyActionType.none),
+        );
+      }
+      if (q.contains('no-ad') || q.contains('40-40') || q.contains('ouro') || q.contains('decisivo')) {
+        return const BeachyResponse(
+          text: "⚡ **Regra : Ponto de Ouro (No-Ad)**\n\n"
+              "No Beach Tennis, não existe vantagem ! Em 40-40, o próximo ponto define o game (Ponto Decisivo). A dupla recebedora escolhe quem vai recepcionar o saque.",
+          action: BeachyAction(label: "Entendido 👍", type: BeachyActionType.none),
+        );
+      }
+      if (q.contains('guia') || q.contains('ajuda') || q.contains('como') || q.contains('onde')) {
+        return const BeachyResponse(
+          text: "🧭 **Relaxa, eu te guio em todo o BeachMatch!** 🏖️\n\n"
+              "• 🏠 **Início:** Suas partidas, clima e perfil.\n"
+              "• 🗺️ **Mapa:** Arenas e quadras por perto.\n"
+              "• 🏆 **Torneios:** Calendário CBT/ITF e chaves ao vivo.\n"
+              "• 👥 **Comunidade:** Atletas, arenas e resenhas.\n"
+              "• 💬 **Mensagens:** Suas conversas privadas.\n"
+              "• 👤 **Perfil:** Foto, categoria CBT, cidade e preferências.",
+          action: BeachyAction(label: "Ver Perfil 👤", type: BeachyActionType.openProfile),
+        );
+      }
+      return const BeachyResponse(
+        text: "🏖️ **Sou o Beachy, seu guia oficial no BeachMatch!**\n\n"
+            "Me pergunte sobre quadras, torneios, partidas ou regras oficiais!",
+        action: BeachyAction(label: "Abrir Mapa 🗺️", type: BeachyActionType.openMap),
+      );
+    }
+
+    // Fallback English
+    return const BeachyResponse(
+      text: "🏖️ **I'm Beachy, your official BeachMatch assistant!**\n\n"
+          "How can I help you today?",
+      action: BeachyAction(label: "Open Map 🗺️", type: BeachyActionType.openMap),
+    );
+  }
+
 }

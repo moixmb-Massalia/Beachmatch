@@ -11,6 +11,7 @@ import '../models/user.dart';
 import '../models/court.dart';
 import '../models/club.dart';
 import '../screens/create_match_screen.dart';
+import '../utils/l10n_helper.dart';
 import '../screens/clubs/club_detail_screen.dart';
 import '../screens/map_screen.dart';
 import 'pulsing_radar_dot.dart';
@@ -77,7 +78,8 @@ class HomeRadarCard extends StatelessWidget {
     final bool isBr = (user?.isBrazilian == true) ||
         (user?.country.toUpperCase() == 'BR') ||
         (locale.countryCode?.toUpperCase() == 'BR') ||
-        (locale.languageCode.toLowerCase() == 'pt');
+        (locale.languageCode.toLowerCase() == 'pt') ||
+        (AppL10n.code(context) == 'pt');
     final userCoords = hasGps ? (pos.latitude, pos.longitude) : getUserCoordinates(user?.location, isBrazilian: isBr);
 
     // Trier les terrains par distance réelle
@@ -114,13 +116,31 @@ class HomeRadarCard extends StatelessWidget {
     bool showGpsAction = false;
     final userLocation = user?.location;
     if (hasGps) {
-      locationLabel = nearestCourt.city.isNotEmpty 
-          ? (isBr ? "Perto de mim (${nearestCourt.city})" : "Autour de moi (${nearestCourt.city})") 
-          : (isBr ? "Perto de mim (GPS)" : "Autour de moi (GPS)");
+      locationLabel = nearestCourt.city.isNotEmpty
+          ? AppL10n.tr(context,
+              fr: "Autour de moi (${nearestCourt.city})",
+              en: "Near me (${nearestCourt.city})",
+              pt: "Perto de mim (${nearestCourt.city})",
+              es: "Cerca de mí (${nearestCourt.city})",
+              it: "Vicino a me (${nearestCourt.city})",
+            )
+          : AppL10n.tr(context,
+              fr: "Autour de moi (GPS)",
+              en: "Near me (GPS)",
+              pt: "Perto de mim (GPS)",
+              es: "Cerca de mí (GPS)",
+              it: "Vicino a me (GPS)",
+            );
     } else if (userLocation != null && userLocation.isNotEmpty && !isClubOrGeneric) {
       locationLabel = userLocation.split(',').first.trim();
     } else {
-      locationLabel = isBr ? "Ativar GPS 📍" : "Activer le GPS 📍";
+      locationLabel = AppL10n.tr(context,
+        fr: "Activer le GPS 📍",
+        en: "Enable GPS 📍",
+        pt: "Ativar GPS 📍",
+        es: "Activar GPS 📍",
+        it: "Attiva GPS 📍",
+      );
       showGpsAction = true;
     }
 
@@ -158,16 +178,23 @@ class HomeRadarCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Row(
+                    Row(
                       children: [
-                        PulsingRadarDot(
+                        const PulsingRadarDot(
                           color: Color(0xFF00D2FF), // Bleu vibrant vivant
                           size: 10,
                         ),
-                        SizedBox(width: 8),
+                        const SizedBox(width: 8),
                         Text(
-                          "RADAR BEACHMATCH",
-                          style: TextStyle(
+                          AppL10n.tr(
+                            context,
+                            fr: "RADAR DES TERRAINS",
+                            en: "COURTS RADAR",
+                            pt: "RADAR DE QUADRAS & ARENAS",
+                            es: "RADAR DE PISTAS",
+                            it: "RADAR CAMPI",
+                          ),
+                          style: const TextStyle(
                             color: AppColors.gold,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 1.2,
@@ -238,8 +265,20 @@ class HomeRadarCard extends StatelessWidget {
                           children: [
                             Text(
                               nearestCourt.accessType == 'CLUB_ONLY' 
-                                  ? (isBr ? "Arena" : "Club") 
-                                  : (isBr ? "Quadra" : "Terrain"),
+                                  ? AppL10n.tr(context,
+                                      fr: "Club",
+                                      en: "Club",
+                                      pt: "Arena",
+                                      es: "Club",
+                                      it: "Circolo",
+                                    )
+                                  : AppL10n.tr(context,
+                                      fr: "Terrain",
+                                      en: "Court",
+                                      pt: "Quadra",
+                                      es: "Pista",
+                                      it: "Campo",
+                                    ),
                               style: const TextStyle(color: AppColors.gold, fontSize: 10, fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(width: 3),
@@ -264,18 +303,23 @@ class HomeRadarCard extends StatelessWidget {
                     ),
                     _buildRadarMetricChip(
                       icon: Icons.sports_tennis,
-                      label: isBr
-                          ? "$closeCourtsCount ${closeCourtsCount > 1 ? 'quadras próximas' : 'quadra próxima'}"
-                          : "$closeCourtsCount spot${closeCourtsCount > 1 ? 's' : ''} proche${closeCourtsCount > 1 ? 's' : ''}",
+                      label: AppL10n.tr(
+                        context,
+                        fr: "$closeCourtsCount spot${closeCourtsCount > 1 ? 's' : ''} proche${closeCourtsCount > 1 ? 's' : ''}",
+                        en: "$closeCourtsCount court${closeCourtsCount > 1 ? 's' : ''} nearby",
+                        pt: "$closeCourtsCount ${closeCourtsCount > 1 ? 'quadras próximas' : 'quadra próxima'}",
+                        es: "$closeCourtsCount pista${closeCourtsCount > 1 ? 's' : ''} cercana${closeCourtsCount > 1 ? 's' : ''}",
+                        it: "$closeCourtsCount camp${closeCourtsCount > 1 ? 'i' : 'o'} vicin${closeCourtsCount > 1 ? 'i' : 'o'}",
+                      ),
                       color: AppColors.gold,
                     ),
                     _buildRadarMetricChip(
                       icon: Icons.check_circle_outline,
                       label: nearestCourt.accessType == 'BEACH_FREE'
-                          ? (isBr ? "Praia livre" : "Plage libre")
+                          ? AppL10n.tr(context, fr: "Plage libre", en: "Free beach", pt: "Praia livre", es: "Playa libre", it: "Spiaggia libera")
                           : (nearestCourt.accessType == 'CLUB_ONLY' 
-                              ? (isBr ? "Arena / Clube" : "Club affilié") 
-                              : (isBr ? "Complexo esportivo" : "Complexe sportif")),
+                              ? AppL10n.tr(context, fr: "Club affilié", en: "Affiliated club", pt: "Arena / Clube", es: "Club afiliado", it: "Circolo affiliato")
+                              : AppL10n.tr(context, fr: "Complexe sportif", en: "Sports center", pt: "Complexo esportivo", es: "Centro deportivo", it: "Centro sportivo")),
                       color: const Color(0xFF00D2FF),
                     ),
                   ],
@@ -289,7 +333,14 @@ class HomeRadarCard extends StatelessWidget {
                     onPressed: () => _showRadarScannerModal(context, courtsWithDist, isBr: isBr),
                     icon: const Icon(Icons.radar, size: 18, color: Colors.white),
                     label: Text(
-                      isBr ? "Explorar quadras e arenas perto de mim" : "Explorer les terrains autour de moi",
+                      AppL10n.tr(
+                        context,
+                        fr: "Explorer les terrains autour de moi",
+                        en: "Explore courts & clubs near me",
+                        pt: "Explorar quadras e arenas perto de mim",
+                        es: "Explorar pistas y clubes cerca de mí",
+                        it: "Esplora campi e circoli vicino a me",
+                      ),
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: kIsWeb ? 14 : 13),
                     ),
                     style: ElevatedButton.styleFrom(
@@ -411,16 +462,28 @@ class HomeRadarCard extends StatelessWidget {
                     const PulsingRadarDot(color: Color(0xFF00D2FF), size: 12),
                     const SizedBox(width: 10),
                     Text(
-                      isBr ? "Radar de Quadras & Arenas" : "Radar des Terrains",
+                      AppL10n.tr(
+                    context,
+                    fr: "Radar des Terrains",
+                    en: "Courts & Arenas Radar",
+                    pt: "Radar de Quadras & Arenas",
+                    es: "Radar de Pistas & Arenas",
+                    it: "Radar Campi & Arene",
+                  ),
                       style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900),
                     ),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  isBr
-                      ? "Quadras e arenas de beach tennis por proximidade (toque para abrir)"
-                      : "Spots de beach tennis classés par proximité immédiate (cliquez pour ouvrir)",
+                  AppL10n.tr(
+                    context,
+                    fr: "Spots de beach tennis classés par proximité immédiate (cliquez pour ouvrir)",
+                    en: "Beach tennis spots ranked by proximity (tap to open)",
+                    pt: "Quadras e arenas de beach tennis por proximidade (toque para abrir)",
+                    es: "Pistas de beach tennis clasificadas por cercanía (toca para abrir)",
+                    it: "Campi di beach tennis classificati per vicinanza (tocca per aprire)",
+                  ),
                   style: const TextStyle(color: Colors.white70, fontSize: 13),
                 ),
                 const SizedBox(height: kIsWeb ? 20 : 16),
@@ -433,8 +496,10 @@ class HomeRadarCard extends StatelessWidget {
                       final double dist = item['distKm'];
 
                       final accessLabel = court.accessType == 'BEACH_FREE'
-                          ? (isBr ? 'Praia livre' : 'Plage libre')
-                          : (court.accessType == 'CLUB_ONLY' ? (isBr ? 'Arena' : 'Club') : (isBr ? 'Complexo' : 'Complexe'));
+                          ? AppL10n.tr(context, fr: 'Plage libre', en: 'Free beach', pt: 'Praia livre', es: 'Playa libre', it: 'Spiaggia libera')
+                          : (court.accessType == 'CLUB_ONLY'
+                              ? AppL10n.tr(context, fr: 'Club', en: 'Club', pt: 'Arena', es: 'Club', it: 'Circolo')
+                              : AppL10n.tr(context, fr: 'Complexe', en: 'Complex', pt: 'Complexo', es: 'Complejo', it: 'Complesso'));
                       final placeLabel = court.city.isNotEmpty ? court.city : (court.country.isNotEmpty ? court.country : (isBr ? 'Brasil' : 'França'));
 
                       return GestureDetector(
@@ -487,7 +552,7 @@ class HomeRadarCard extends StatelessWidget {
                                     children: [
                                       IconButton(
                                         icon: const Icon(Icons.directions, color: Colors.blueAccent, size: 20),
-                                        tooltip: isBr ? "Itinerário GPS" : "Itinéraire GPS",
+                                        tooltip: AppL10n.tr(context, fr: "Itinéraire GPS", en: "GPS Directions", pt: "Como Chegar (GPS)", es: "Ruta GPS", it: "Indicazioni GPS"),
                                         padding: EdgeInsets.zero,
                                         constraints: const BoxConstraints(),
                                         onPressed: () {
@@ -498,7 +563,7 @@ class HomeRadarCard extends StatelessWidget {
                                       const SizedBox(width: 10),
                                       IconButton(
                                         icon: const Icon(Icons.add_circle, color: AppColors.coral, size: 20),
-                                        tooltip: isBr ? "Criar partida" : "Créer un match",
+                                        tooltip: AppL10n.tr(context, fr: "Créer un match", en: "Create match", pt: "Criar partida", es: "Crear partido", it: "Crea partita"),
                                         padding: EdgeInsets.zero,
                                         constraints: const BoxConstraints(),
                                         onPressed: () {

@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
 import '../../theme/colors.dart';
+import '../../utils/l10n_helper.dart';
 import '../../services/sound_service.dart';
 import '../../services/whatsapp_share_service.dart';
 import 'quick_scoreboard_screen.dart';
@@ -77,9 +78,9 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
   /// ⏱️ Résolution dynamique et infaillible du statut du match basée sur l'horloge réelle
   static String resolveMatchStatus(Map<String, dynamic> m) {
     final explicitStatus = (m['status'] as String? ?? '').toUpperCase();
-    if (explicitStatus == 'LIVE') return 'LIVE';
 
     // 🏆 Tout match avec un score valide ou un vainqueur désigné est TOUJOURS TERMINÉ
+    // (sauf s'il est explicitement LIVE aujourd'hui)
     final rawScore = (m['score']?.toString() ?? '').trim();
     final hasValidScore = rawScore.isNotEmpty &&
         rawScore != 'None' &&
@@ -87,37 +88,47 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
         !rawScore.toUpperCase().contains('EXEMPT') &&
         !rawScore.toUpperCase().contains('BYE');
     final hasValidSets = (m['set1'] != null && m['set1'].toString().trim().isNotEmpty && m['set1'].toString() != 'None');
-    if (explicitStatus == 'FINISHED' || m['winner'] != null || hasValidScore || hasValidSets) {
-      return 'FINISHED';
-    }
-
-    if (explicitStatus == 'SCHEDULED') return 'SCHEDULED';
 
     DateTime? scheduledAt;
+    DateTime? matchDayOnly;
     if (m['scheduledAt'] is Timestamp) {
       scheduledAt = (m['scheduledAt'] as Timestamp).toDate();
+      matchDayOnly = DateTime(scheduledAt.year, scheduledAt.month, scheduledAt.day);
     } else if (m['date'] != null) {
-      final dateStr = m['date'].toString();
-      final timeStr = m['time']?.toString() ?? '12:00';
+      final dateStr = m['date'].toString().trim();
+      final timeStr = m['time']?.toString() ?? '';
       final cleanTime = timeStr.replaceAll('h', ':').replaceAll(RegExp(r'[^0-9:]'), '');
       try {
         final dateParts = dateStr.split('-');
-        final timeParts = cleanTime.contains(':') ? cleanTime.split(':') : ['12', '00'];
         if (dateParts.length == 3) {
-          scheduledAt = DateTime(
-            int.parse(dateParts[0]),
-            int.parse(dateParts[1]),
-            int.parse(dateParts[2]),
-            int.parse(timeParts[0]),
-            timeParts.length > 1 ? int.parse(timeParts[1]) : 0,
-          );
+          final y = int.parse(dateParts[0]);
+          final mo = int.parse(dateParts[1]);
+          final d = int.parse(dateParts[2]);
+          matchDayOnly = DateTime(y, mo, d);
+          final timeParts = cleanTime.contains(':') ? cleanTime.split(':') : ['23', '59'];
+          final hh = int.tryParse(timeParts[0]) ?? 23;
+          final mm = timeParts.length > 1 ? (int.tryParse(timeParts[1]) ?? 59) : 0;
+          scheduledAt = DateTime(y, mo, d, hh.clamp(0, 23), mm.clamp(0, 59));
         }
       } catch (_) {}
     }
 
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    // ⏳ Protection anti-matchs périmés : un match d'un jour passé ne peut JAMAIS rester en Programme ni en Live
+    if (matchDayOnly != null && matchDayOnly.isBefore(today)) {
+      return 'FINISHED';
+    }
+
+    if (explicitStatus == 'LIVE') return 'LIVE';
+
+    if (explicitStatus == 'FINISHED' || m['winner'] != null || hasValidScore || hasValidSets) {
+      return 'FINISHED';
+    }
+
     if (scheduledAt != null) {
-      final now = DateTime.now();
-      // Match dans le futur -> Toujours À VENIR
+      // Match dans le futur -> À VENIR (Programme)
       if (now.isBefore(scheduledAt)) {
         return 'SCHEDULED';
       }
@@ -129,41 +140,71 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
       return 'FINISHED';
     }
 
+    if (explicitStatus == 'SCHEDULED') return 'SCHEDULED';
     return 'SCHEDULED';
   }
 
-  static String formatRound(String? rawRound, {bool isBr = false}) {
-    if (rawRound == null || rawRound.trim().isEmpty) return isBr ? 'Partida Oficial' : 'Match Officiel';
+  static String formatRound(String? rawRound, {bool isBr = false, BuildContext? context}) {
+    if (rawRound == null || rawRound.trim().isEmpty) {
+      if (context != null) {
+        return AppL10n.tr(context, fr: 'Match Officiel', en: 'Official Match', pt: 'Partida Oficial', es: 'Partido Oficial', it: 'Partita Ufficiale');
+      }
+      return isBr ? 'Partida Oficial' : 'Match Officiel';
+    }
     final r = rawRound.trim().toLowerCase();
     if (r.contains('1/32') || r.contains('r64') || r.contains('32e') || r.contains('32ème')) {
+      if (context != null) {
+        return AppL10n.tr(context, fr: '1/32 de Finale', en: 'Round of 64', pt: '1/32 de Final', es: '1/32 de Final', it: '1/32 di Finale');
+      }
       return isBr ? '1/32 de Final' : '1/32 de Finale';
     }
     if (r.contains('1/16') || r.contains('r32') || r.contains('16e') || r.contains('16ème')) {
+      if (context != null) {
+        return AppL10n.tr(context, fr: '1/16 de Finale', en: 'Round of 32', pt: '1/16 de Final', es: '1/16 de Final', it: '1/16 di Finale');
+      }
       return isBr ? '1/16 de Final' : '1/16 de Finale';
     }
     if (r.contains('1/8') || r.contains('r16') || r.contains('huitième') || r.contains('oitava')) {
+      if (context != null) {
+        return AppL10n.tr(context, fr: '1/8 de Finale', en: 'Round of 16', pt: 'Oitavas de Final', es: 'Octavos de Final', it: 'Ottavi di Finale');
+      }
       return isBr ? 'Oitavas de Final' : '1/8 de Finale';
     }
     if (r.contains('1/4') || r.contains('qf') || r.contains('quart')) {
+      if (context != null) {
+        return AppL10n.tr(context, fr: 'Quart de Finale', en: 'Quarterfinals', pt: 'Quartas de Final', es: 'Cuartos de Final', it: 'Quarti di Finale');
+      }
       return isBr ? 'Quartas de Final' : 'Quart de Finale';
     }
     if (r.contains('1/2') || r.contains('sf') || r.contains('demi') || r.contains('semi')) {
+      if (context != null) {
+        return AppL10n.tr(context, fr: 'Demi-Finale', en: 'Semifinals', pt: 'Semifinal', es: 'Semifinales', it: 'Semifinali');
+      }
       return isBr ? 'Semifinal' : 'Demi-Finale';
     }
     if (r.contains('3e') || r.contains('petite') || r.contains('terceiro')) {
+      if (context != null) {
+        return AppL10n.tr(context, fr: '3e Place', en: '3rd Place', pt: '3º Lugar', es: '3.er Puesto', it: '3° Posto');
+      }
       return isBr ? '3º Lugar' : '3e Place';
     }
     if (r.contains('poule') || r.contains('grupo') || r.contains('pool')) {
+      if (context != null) {
+        return AppL10n.tr(context, fr: 'Poules', en: 'Group Stage', pt: 'Fase de Grupos', es: 'Fase de Grupos', it: 'Fase a Gironi');
+      }
       return isBr ? 'Fase de Grupos' : 'Poules';
     }
     // Ne qualifier de "Finale" que si le libellé ne contient pas de préfixe de tour intermédiaire
     if (r == 'final' || r == 'finale' || r == 'final 🏆' || r == 'finale 🏆' || r.startsWith('final') || r.startsWith('finale')) {
+      if (context != null) {
+        return AppL10n.tr(context, fr: 'Finale', en: 'Final', pt: 'Final', es: 'Final', it: 'Finale');
+      }
       return isBr ? 'Final' : 'Finale';
     }
     return rawRound.trim();
   }
 
-  String _formatMatchSchedule(Map<String, dynamic> m, {bool isBr = false}) {
+  String _formatMatchSchedule(Map<String, dynamic> m, {bool isBr = false, BuildContext? context}) {
     final dateStr = m['date'] as String? ?? '';
     final timeStr = m['time'] as String? ?? '';
     if (dateStr.isEmpty) return timeStr;
@@ -179,19 +220,42 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
 
         String prefix;
         if (diff == 0) {
-          prefix = isBr ? "Hoje" : "Aujourd'hui";
+          prefix = context != null
+              ? AppL10n.tr(context, fr: "Aujourd'hui", en: "Today", pt: "Hoje", es: "Hoy", it: "Oggi")
+              : (isBr ? "Hoje" : "Aujourd'hui");
         } else if (diff == 1) {
-          prefix = isBr ? "Amanhã" : "Demain";
+          prefix = context != null
+              ? AppL10n.tr(context, fr: "Demain", en: "Tomorrow", pt: "Amanhã", es: "Mañana", it: "Domani")
+              : (isBr ? "Amanhã" : "Demain");
         } else if (diff > 1 && diff <= 6) {
           final days = isBr
               ? ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo']
-              : ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+              : (context != null
+                  ? (AppL10n.code(context) == 'en'
+                      ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+                      : (AppL10n.code(context) == 'es'
+                          ? ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
+                          : (AppL10n.code(context) == 'it'
+                              ? ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica']
+                              : ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'])))
+                  : ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche']);
           prefix = days[d.weekday - 1];
         } else {
           prefix = "${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}";
         }
 
-        return timeStr.isNotEmpty ? (isBr ? "$prefix às $timeStr" : "$prefix à $timeStr") : prefix;
+        if (timeStr.isNotEmpty) {
+          if (context != null) {
+            return AppL10n.tr(context,
+                fr: "$prefix à $timeStr",
+                en: "$prefix at $timeStr",
+                pt: "$prefix às $timeStr",
+                es: "$prefix a las $timeStr",
+                it: "$prefix alle $timeStr");
+          }
+          return isBr ? "$prefix às $timeStr" : "$prefix à $timeStr";
+        }
+        return prefix;
       }
     } catch (_) {}
     return "$dateStr $timeStr".trim();
@@ -209,30 +273,53 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
 
   void _shareMatch(Map<String, dynamic> m, Map<String, dynamic> t) {
     HapticFeedback.lightImpact();
-    final isBr = context.read<AppState>().currentUser?.isBrazilian == true;
-    final tourneyName = (t['name'] as String?) ?? (isBr ? 'Torneio de Beach Tennis' : 'Tournoi Beach Tennis');
+    final defaultTourney = AppL10n.tr(context,
+        fr: 'Tournoi Beach Tennis',
+        en: 'Beach Tennis Tournament',
+        pt: 'Torneio de Beach Tennis',
+        es: 'Torneo de Beach Tennis',
+        it: 'Torneo Beach Tennis');
+    final tourneyName = (t['name'] as String?) ?? defaultTourney;
     final city = (t['city'] as String?) ?? '';
-    final round = formatRound(m['round'] as String?, isBr: isBr);
-    final team1 = (m['team1'] as String?) ?? (isBr ? 'Dupla 1' : 'Paire 1');
-    final team2 = (m['team2'] as String?) ?? (isBr ? 'Dupla 2' : 'Paire 2');
+    final round = formatRound(m['round'] as String?, context: context);
+    final team1 = (m['team1'] as String?) ?? AppL10n.tr(context, fr: 'Paire 1', en: 'Team 1', pt: 'Dupla 1', es: 'Pareja 1', it: 'Coppia 1');
+    final team2 = (m['team2'] as String?) ?? AppL10n.tr(context, fr: 'Paire 2', en: 'Team 2', pt: 'Dupla 2', es: 'Pareja 2', it: 'Coppia 2');
     final score = (m['score'] as String?) ?? '';
-    final date = _formatMatchSchedule(m, isBr: isBr);
+    final date = _formatMatchSchedule(m, context: context);
 
     final buffer = StringBuffer();
-    buffer.writeln(isBr ? "🎾 *BeachScore Oficial* 🏖️" : "🎾 *BeachScore Officiel* 🏖️");
+    buffer.writeln(AppL10n.tr(context,
+        fr: "🎾 *BeachScore Officiel* 🏖️",
+        en: "🎾 *Official BeachScore* 🏖️",
+        pt: "🎾 *BeachScore Oficial* 🏖️",
+        es: "🎾 *BeachScore Oficial* 🏖️",
+        it: "🎾 *BeachScore Ufficiale* 🏖️"));
     buffer.writeln("🏆 *$tourneyName* ${city.isNotEmpty ? '($city)' : ''}");
     buffer.writeln("📍 $round");
     buffer.writeln("");
     buffer.writeln("⚡ *$team1* vs *$team2*");
     if (score.isNotEmpty) {
-      buffer.writeln(isBr ? "📊 *Placar confirmado :* $score" : "📊 *Score certifié :* $score");
+      buffer.writeln(AppL10n.tr(context,
+          fr: "📊 *Score certifié :* $score",
+          en: "📊 *Certified score:* $score",
+          pt: "📊 *Placar confirmado :* $score",
+          es: "📊 *Marcador certificado:* $score",
+          it: "📊 *Punteggio certificato:* $score"));
     } else {
-      buffer.writeln(isBr ? "⏰ *Início :* $date" : "⏰ *Coup d'envoi :* $date");
+      buffer.writeln(AppL10n.tr(context,
+          fr: "⏰ *Coup d'envoi :* $date",
+          en: "⏰ *Start time:* $date",
+          pt: "⏰ *Início :* $date",
+          es: "⏰ *Comienzo:* $date",
+          it: "⏰ *Inizio:* $date"));
     }
     buffer.writeln("");
-    buffer.writeln(isBr
-        ? "📲 Acompanhe todos os placares ao vivo no BeachMatch !\n🌐 ${WhatsAppShareService.universalDownloadUrl}"
-        : "📲 Retrouve tous les scores en direct sur BeachMatch !\n🌐 ${WhatsAppShareService.universalDownloadUrl}");
+    buffer.writeln(AppL10n.tr(context,
+        fr: "📲 Retrouve tous les scores en direct sur BeachMatch !\n🌐 ${WhatsAppShareService.universalDownloadUrl}",
+        en: "📲 Follow all live scores on BeachMatch!\n🌐 ${WhatsAppShareService.universalDownloadUrl}",
+        pt: "📲 Acompanhe todos os placares ao vivo no BeachMatch !\n🌐 ${WhatsAppShareService.universalDownloadUrl}",
+        es: "📲 ¡Sigue todos los marcadores en directo en BeachMatch!\n🌐 ${WhatsAppShareService.universalDownloadUrl}",
+        it: "📲 Segui tutti i punteggi live su BeachMatch!\n🌐 ${WhatsAppShareService.universalDownloadUrl}"));
 
     WhatsAppShareService.shareToWhatsAppOrNative(
       text: buffer.toString(),
@@ -292,13 +379,23 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            isBr ? "Portais & Canais Oficiais" : "Portails & Chaînes Officielles",
+                            AppL10n.tr(context,
+                              fr: "Portails & Chaînes Officielles",
+                              en: "Official Portals & Channels",
+                              pt: "Portais & Canais Oficiais",
+                              es: "Portales y Canales Oficiales",
+                              it: "Portali & Canali Ufficiali",
+                            ),
                             style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900),
                           ),
                           Text(
-                            isBr 
-                                ? "Todos os canais oficiais do Beach Tennis mundial" 
-                                : "Tous les canaux officiels du Beach Tennis mondial",
+                            AppL10n.tr(context,
+                              fr: "Tous les canaux officiels du Beach Tennis mondial",
+                              en: "All official global Beach Tennis channels",
+                              pt: "Todos os canais oficiais do Beach Tennis mundial",
+                              es: "Todos los canales oficiales del Beach Tennis mundial",
+                              it: "Tutti i canali ufficiali del Beach Tennis mondiale",
+                            ),
                             style: const TextStyle(color: Colors.white60, fontSize: 12),
                           ),
                         ],
@@ -317,7 +414,13 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
                   padding: const EdgeInsets.all(20),
                   children: [
                     Text(
-                      isBr ? "🌐 SITES DAS FEDERAÇÕES OFICIAIS" : "🌐 SITES DES FÉDÉRATIONS OFFICIELLES",
+                      AppL10n.tr(context,
+                        fr: "🌐 SITES DES FÉDÉRATIONS OFFICIELLES",
+                        en: "🌐 OFFICIAL FEDERATION WEBSITES",
+                        pt: "🌐 SITES DAS FEDERAÇÕES OFICIAIS",
+                        es: "🌐 SITIOS DE FEDERACIONES OFICIALES",
+                        it: "🌐 SITI DELLE FEDERAZIONI UFFICIALI",
+                      ),
                       style: const TextStyle(color: AppColors.gold, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 0.8),
                     ),
                     const SizedBox(height: 12),
@@ -358,9 +461,13 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
                     ),
                     const SizedBox(height: 24),
                     Text(
-                      isBr 
-                          ? "📺 CANAIS OFICIAIS YOUTUBE (AO VIVO & REPLAYS HD)" 
-                          : "📺 CHAÎNES OFFICIELLES YOUTUBE (LIVES & REPLAYS HD)",
+                      AppL10n.tr(context,
+                        fr: "📺 CHAÎNES OFFICIELLES YOUTUBE (LIVES & REPLAYS HD)",
+                        en: "📺 OFFICIAL YOUTUBE CHANNELS (LIVES & HD REPLAYS)",
+                        pt: "📺 CANAIS OFICIAIS YOUTUBE (AO VIVO & REPLAYS HD)",
+                        es: "📺 CANALES OFICIALES YOUTUBE (DIRECTOS Y REPLAYS HD)",
+                        it: "📺 CANALI UFFICIALI YOUTUBE (LIVE & REPLAY HD)",
+                      ),
                       style: const TextStyle(color: AppColors.coral, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 0.8),
                     ),
                     const SizedBox(height: 12),
@@ -450,7 +557,6 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
   }
 
   void _triggerRefresh() {
-    final isBr = context.read<AppState>().currentUser?.isBrazilian == true;
     HapticFeedback.mediumImpact();
     SoundService.playRacketPop();
     setState(() {});
@@ -461,7 +567,13 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
             const Icon(Icons.check_circle_rounded, color: AppColors.gold, size: 18),
             const SizedBox(width: 8),
             Text(
-              isBr ? "Placares e programação sincronizados !" : "Scores et programmes synchronisés !",
+              AppL10n.tr(context,
+                fr: "Scores et programmes synchronisés !",
+                en: "Scores and schedules synchronized!",
+                pt: "Placares e programação sincronizados !",
+                es: "¡Marcadores y programación sincronizados!",
+                it: "Punteggi e programma sincronizzati!",
+              ),
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
             ),
           ],
@@ -521,7 +633,7 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
             },
             icon: const Icon(Icons.sports_tennis_rounded, size: 14, color: Colors.black),
             label: Text(
-              isBr ? "Marcar Jogo" : "Marqueur Score",
+              AppL10n.tr(context, fr: "Marqueur Score", en: "Score Referee", pt: "Marcar Jogo", es: "Anotador", it: "Referto Live"),
               style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 11),
             ),
             style: ElevatedButton.styleFrom(
@@ -536,14 +648,26 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
             icon: const Icon(Icons.language_rounded, color: Colors.white70, size: 20),
-            tooltip: isBr ? "Portais & Canais Oficiais" : "Portails & Chaînes Officielles",
+            tooltip: AppL10n.tr(context,
+              fr: "Portails & Chaînes Officielles",
+              en: "Official Portals & Channels",
+              pt: "Portais & Canais Oficiais",
+              es: "Portales y Canales Oficiales",
+              it: "Portali & Canali Ufficiali",
+            ),
             onPressed: () => _showFederationsAndChannelsSheet(context),
           ),
           IconButton(
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
             icon: const Icon(Icons.refresh_rounded, color: AppColors.gold, size: 20),
-            tooltip: isBr ? "Atualizar" : "Actualiser",
+            tooltip: AppL10n.tr(context,
+              fr: "Actualiser",
+              en: "Refresh",
+              pt: "Atualizar",
+              es: "Actualizar",
+              it: "Aggiorna",
+            ),
             onPressed: _triggerRefresh,
           ),
         ],
@@ -607,23 +731,38 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
         tabs: [
           Tab(
             icon: const Icon(Icons.emoji_events_rounded, size: 15),
-            text: isBr
-                ? (finishedCount != null ? "Resultados ($finishedCount)" : "Resultados")
-                : (finishedCount != null ? "Résultats ($finishedCount)" : "Résultats"),
+            text: AppL10n.tr(
+              context,
+              fr: finishedCount != null ? "Résultats ($finishedCount)" : "Résultats",
+              en: finishedCount != null ? "Results ($finishedCount)" : "Results",
+              pt: finishedCount != null ? "Resultados ($finishedCount)" : "Resultados",
+              es: finishedCount != null ? "Resultados ($finishedCount)" : "Resultados",
+              it: finishedCount != null ? "Risultati ($finishedCount)" : "Risultati",
+            ),
             iconMargin: const EdgeInsets.only(bottom: 2),
           ),
           Tab(
             icon: const Icon(Icons.live_tv_rounded, size: 15),
-            text: isBr
-                ? (liveCount != null ? "Ao Vivo ($liveCount)" : "Ao Vivo")
-                : (liveCount != null ? "En Direct ($liveCount)" : "En Direct"),
+            text: AppL10n.tr(
+              context,
+              fr: liveCount != null ? "En Direct ($liveCount)" : "En Direct",
+              en: liveCount != null ? "Live ($liveCount)" : "Live",
+              pt: liveCount != null ? "Ao Vivo ($liveCount)" : "Ao Vivo",
+              es: liveCount != null ? "En Directo ($liveCount)" : "En Directo",
+              it: liveCount != null ? "Dal Vivo ($liveCount)" : "Dal Vivo",
+            ),
             iconMargin: const EdgeInsets.only(bottom: 2),
           ),
           Tab(
             icon: const Icon(Icons.schedule_rounded, size: 15),
-            text: isBr
-                ? (scheduledCount != null ? "Programação ($scheduledCount)" : "Programação")
-                : (scheduledCount != null ? "Programme ($scheduledCount)" : "Programme"),
+            text: AppL10n.tr(
+              context,
+              fr: scheduledCount != null ? "Programme ($scheduledCount)" : "Programme",
+              en: scheduledCount != null ? "Schedule ($scheduledCount)" : "Schedule",
+              pt: scheduledCount != null ? "Programação ($scheduledCount)" : "Programação",
+              es: scheduledCount != null ? "Programa ($scheduledCount)" : "Programa",
+              it: scheduledCount != null ? "Programma ($scheduledCount)" : "Programma",
+            ),
             iconMargin: const EdgeInsets.only(bottom: 2),
           ),
         ],
@@ -882,12 +1021,22 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
                 matches: finishedMatches,
                 tourneyMap: tourneyMap,
                 emptyIcon: Icons.emoji_events_outlined,
-                emptyTitle: isBr
-                    ? "Nenhum resultado registrado para esta categoria"
-                    : "Aucun résultat pour cette sélection",
-                emptySubtitle: isBr
-                    ? "Selecione 'Todos' ou faça outra busca !"
-                    : "Sélectionnez 'Tous les Résultats' ou modifiez votre recherche !",
+                emptyTitle: AppL10n.tr(
+                  context,
+                  fr: "Aucun résultat pour cette sélection",
+                  en: "No results for this selection",
+                  pt: "Nenhum resultado registrado para esta categoria",
+                  es: "No hay resultados para esta selección",
+                  it: "Nessun risultato per questa selezione",
+                ),
+                emptySubtitle: AppL10n.tr(
+                  context,
+                  fr: "Sélectionnez 'Tous les Résultats' ou modifiez votre recherche !",
+                  en: "Select 'All Results' or adjust your search!",
+                  pt: "Selecione 'Todos' ou faça outra busca !",
+                  es: "¡Selecciona 'Todos los Resultados' o ajusta tu búsqueda!",
+                  it: "Seleziona 'Tutti i Risultati' o modifica la ricerca!",
+                ),
                 type: 'FINISHED',
               ),
               // TAB 1 : EN DIRECT (LIVE)
@@ -895,19 +1044,36 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
                 matches: liveMatches,
                 tourneyMap: tourneyMap,
                 emptyIcon: Icons.tv_off_rounded,
-                emptyTitle: isBr
-                    ? "Nenhum jogo ao vivo no momento"
-                    : "Aucun match en direct actuellement",
-                emptySubtitle: isBr
-                    ? "Consulte a aba Resultados para os placares homologados !"
-                    : "Consultez l'onglet Résultats pour les scores homologués !",
+                emptyTitle: AppL10n.tr(
+                  context,
+                  fr: "Aucun match en direct actuellement",
+                  en: "No live matches right now",
+                  pt: "Nenhum jogo ao vivo no momento",
+                  es: "No hay partidos en directo actualmente",
+                  it: "Nessuna partita in diretta attualmente",
+                ),
+                emptySubtitle: AppL10n.tr(
+                  context,
+                  fr: "Consultez l'onglet Résultats pour les scores homologués !",
+                  en: "Check the Results tab for official verified scores!",
+                  pt: "Consulte a aba Resultados para os placares homologados !",
+                  es: "¡Consulta la pestaña Resultados para los marcadores homologados!",
+                  it: "Consulta la scheda Risultati per i punteggi omologati!",
+                ),
                 type: 'LIVE',
                 actionButton: ElevatedButton.icon(
                   onPressed: () => _tabController.animateTo(0),
                   icon: const Icon(Icons.emoji_events_rounded, size: 16),
-                  label: Text(isBr
-                      ? "Ver Resultados Homologados"
-                      : "Voir les Résultats Homologués"),
+                  label: Text(
+                    AppL10n.tr(
+                      context,
+                      fr: "Voir les Résultats Homologués",
+                      en: "View Verified Results",
+                      pt: "Ver Resultados Homologados",
+                      es: "Ver Resultados Homologados",
+                      it: "Vedi Risultati Omologati",
+                    ),
+                  ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.gold,
                     foregroundColor: Colors.black,
@@ -920,12 +1086,22 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
                 matches: scheduledMatches,
                 tourneyMap: tourneyMap,
                 emptyIcon: Icons.calendar_today_rounded,
-                emptyTitle: isBr
-                    ? "Nenhum jogo programado para estes filtros"
-                    : "Aucun match à venir pour ces critères",
-                emptySubtitle: isBr
-                    ? "Altere a categoria ou busque por outro torneio !"
-                    : "Modifiez votre recherche ou sélectionnez une autre catégorie !",
+                emptyTitle: AppL10n.tr(
+                  context,
+                  fr: "Aucun match à venir pour ces critères",
+                  en: "No upcoming matches for these filters",
+                  pt: "Nenhum jogo programado para estes filtros",
+                  es: "No hay partidos programados para estos filtros",
+                  it: "Nessuna partita programmata per questi filtri",
+                ),
+                emptySubtitle: AppL10n.tr(
+                  context,
+                  fr: "Modifiez votre recherche ou sélectionnez une autre catégorie !",
+                  en: "Adjust your search or select another category!",
+                  pt: "Altere a categoria ou busque por outro torneio !",
+                  es: "¡Modifica tu búsqueda o selecciona otra categoría!",
+                  it: "Modifica la ricerca o seleziona un'altra categoria!",
+                ),
                 type: 'SCHEDULED',
               ),
             ],
@@ -937,12 +1113,23 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
 
 
   Widget _buildFilterBar() {
-    final isBr = context.watch<AppState>().currentUser?.isBrazilian == true;
     final categories = [
-      {'id': 'ALL', 'label': isBr ? '🌍 Todos' : '🌍 Tous les Résultats'},
-      {'id': 'HOMMES', 'label': isBr ? '🎾 Masculino (DM)' : '🎾 Hommes (DM)'},
-      {'id': 'FEMMES', 'label': isBr ? '🌸 Feminino (DF)' : '🌸 Femmes (DF)'},
-      {'id': 'MIXTES', 'label': isBr ? '⚡ Mistas (DX)' : '⚡ Mixtes (DX)'},
+      {
+        'id': 'ALL',
+        'label': AppL10n.tr(context, fr: '🌍 Tous les Résultats', en: '🌍 All Results', pt: '🌍 Todos', es: '🌍 Todos los Resultados', it: '🌍 Tutti i Risultati'),
+      },
+      {
+        'id': 'HOMMES',
+        'label': AppL10n.tr(context, fr: '🎾 Hommes (DM)', en: '🎾 Men (MD)', pt: '🎾 Masculino (DM)', es: '🎾 Masculino (DM)', it: '🎾 Maschile (DM)'),
+      },
+      {
+        'id': 'FEMMES',
+        'label': AppL10n.tr(context, fr: '🌸 Femmes (DF)', en: '🌸 Women (WD)', pt: '🌸 Feminino (DF)', es: '🌸 Femenino (DF)', it: '🌸 Femminile (DF)'),
+      },
+      {
+        'id': 'MIXTES',
+        'label': AppL10n.tr(context, fr: '⚡ Mixtes (DX)', en: '⚡ Mixed (XD)', pt: '⚡ Mistas (DX)', es: '⚡ Mixto (DX)', it: '⚡ Misto (DX)'),
+      },
     ];
 
     return Container(
@@ -972,9 +1159,14 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
                 controller: _searchController,
                 style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600),
                 decoration: InputDecoration(
-                  hintText: isBr
-                      ? "Buscar atleta (Baran, Diaz, Mola...), cidade ou torneio..."
-                      : "Rechercher joueur (Gianotti, Diaz, Mateos...), ville ou tournoi...",
+                  hintText: AppL10n.tr(
+                    context,
+                    fr: "Rechercher joueur (Gianotti, Diaz, Mateos...), ville ou tournoi...",
+                    en: "Search player (Baran, Gianotti, Diaz...), city or tournament...",
+                    pt: "Buscar atleta (Baran, Diaz, Mola...), cidade ou torneio...",
+                    es: "Buscar jugador (Gianotti, Diaz...), ciudad o torneo...",
+                    it: "Cerca giocatore (Gianotti, Cappelletti...), città o torneo...",
+                  ),
                   hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12.5),
                   prefixIcon: const Icon(Icons.search_rounded, color: AppColors.gold, size: 20),
                   suffixIcon: _searchQuery.isNotEmpty
@@ -1184,8 +1376,9 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
         (rawReplay.contains('watch?v=') || rawReplay.contains('youtu.be/') || rawReplay.contains('/video/') || rawReplay.endsWith('.mp4'));
     final isBr = Provider.of<AppState>(context, listen: false).currentUser?.isBrazilian == true;
     final specificReplayUrl = isSpecificVideo ? rawReplay : null;
-    final court = (m['court']?.toString()) ?? (isBr ? 'Quadra Central' : 'Court Central');
-    final round = formatRound(m['round']?.toString(), isBr: isBr);
+    final court = (m['court']?.toString()) ??
+        AppL10n.tr(context, fr: 'Court Central', en: 'Center Court', pt: 'Quadra Central', es: 'Pista Central', it: 'Campo Centrale');
+    final round = formatRound(m['round']?.toString(), context: context);
     final stats = m['stats'] is Map ? (m['stats'] as Map).cast<String, dynamic>() : null;
 
     final team1 = (m['team1']?.toString()) ?? 'Paire A';
@@ -1497,7 +1690,13 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            isBr ? "Placar oficial em validação pelo árbitro geral" : "Score officiel en cours de validation par le juge-arbitre",
+                            AppL10n.tr(context,
+                              fr: "Score officiel en cours de validation par le juge-arbitre",
+                              en: "Official score pending referee validation",
+                              pt: "Placar oficial em validação pelo árbitro geral",
+                              es: "Marcador oficial pendiente de validación por el árbitro",
+                              it: "Punteggio ufficiale in corso di convalida dal giudice arbitro",
+                            ),
                             style: const TextStyle(color: AppColors.gold, fontSize: 11.5, fontWeight: FontWeight.bold),
                           ),
                         ),
@@ -1588,7 +1787,7 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
                           ),
                           const SizedBox(width: 7),
                           Text(
-                            isBr ? "AO VIVO NA QUADRA" : "EN DIRECT SUR LE COURT",
+                            AppL10n.tr(context, fr: "EN DIRECT SUR LE COURT", en: "LIVE ON COURT", pt: "AO VIVO NA QUADRA", es: "EN DIRECTO EN LA PISTA", it: "DAL VIVO SUL CAMPO"),
                             style: const TextStyle(color: Colors.redAccent, fontSize: 11.5, fontWeight: FontWeight.w900),
                           ),
                         ],
@@ -1616,8 +1815,18 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
                                 constraints: const BoxConstraints(maxWidth: 180),
                                 child: Text(
                                   winnerName != null
-                                      ? (isBr ? "Vencedores : $winnerName" : "Vainqueur : $winnerName")
-                                      : (isBr ? "Placar Confirmado" : "Score Certifié"),
+                                      ? AppL10n.tr(context,
+                                          fr: "Vainqueur : $winnerName",
+                                          en: "Winner: $winnerName",
+                                          pt: "Vencedores : $winnerName",
+                                          es: "Ganador: $winnerName",
+                                          it: "Vincitore: $winnerName")
+                                      : AppL10n.tr(context,
+                                          fr: "Score Certifié",
+                                          en: "Certified Score",
+                                          pt: "Placar Confirmado",
+                                          es: "Marcador Certificado",
+                                          it: "Punteggio Certificato"),
                                   style: const TextStyle(
                                     color: AppColors.gold,
                                     fontSize: 11.5,
@@ -1663,7 +1872,7 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
                                   const Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 14),
                                   const SizedBox(width: 4),
                                   Text(
-                                    isBr ? "Ao Vivo HD" : "Direct HD",
+                                    AppL10n.tr(context, fr: "Direct HD", en: "Live HD", pt: "Ao Vivo HD", es: "En Directo HD", it: "Diretta HD"),
                                     style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900),
                                   ),
                                 ],

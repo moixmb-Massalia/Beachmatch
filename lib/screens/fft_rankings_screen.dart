@@ -7,6 +7,7 @@ import '../services/whatsapp_share_service.dart';
 import '../providers/app_state.dart';
 import '../theme/colors.dart';
 import '../widgets/feature_discovery_bubble.dart';
+import '../utils/l10n_helper.dart';
 import 'public_profile_screen.dart';
 
 class FftRankingsScreen extends StatefulWidget {
@@ -20,6 +21,7 @@ class FftRankingsScreen extends StatefulWidget {
 class _FftRankingsScreenState extends State<FftRankingsScreen> with AutomaticKeepAliveClientMixin {
   int _selectedCircuit = 0; // 0: FFT (France), 1: ITF (Mondial)
   int _selectedTabIndex = 0; // 0: Hommes ('M'), 1: Dames ('F')
+  final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
   Timer? _debounceTimer;
 
@@ -45,6 +47,7 @@ class _FftRankingsScreenState extends State<FftRankingsScreen> with AutomaticKee
   @override
   void dispose() {
     _debounceTimer?.cancel();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -277,8 +280,8 @@ class _FftRankingsScreenState extends State<FftRankingsScreen> with AutomaticKee
                             children: [
                               Text(
                                 _selectedCircuit == 1 
-                                    ? (isBr ? "Ranking Mundial ITF" : "Classement Mondial ITF")
-                                    : (isBr ? "Ranking FFT Beach Tennis" : "Classement FFT Beach Tennis"),
+                                    ? AppL10n.tr(context, fr: "Classement Mondial ITF", en: "ITF World Rankings", pt: "Ranking Mundial ITF", es: "Clasificación Mundial ITF", it: "Classifica Mondiale ITF")
+                                    : AppL10n.tr(context, fr: "Classement FFT Beach Tennis", en: "FFT Beach Tennis Rankings", pt: "Ranking FFT Beach Tennis", es: "Clasificación FFT Beach Tennis", it: "Classifica FFT Beach Tennis"),
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w900,
@@ -403,9 +406,14 @@ class _FftRankingsScreenState extends State<FftRankingsScreen> with AutomaticKee
                           border: Border.all(color: Colors.white.withValues(alpha: 0.20), width: 1.2),
                         ),
                         child: TextField(
+                          controller: _searchController,
                           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                           onChanged: (val) {
                             _debounceTimer?.cancel();
+                            if (val.isEmpty) {
+                              if (mounted) setState(() => _searchQuery = '');
+                              return;
+                            }
                             _debounceTimer = Timer(const Duration(milliseconds: 250), () {
                               if (mounted) {
                                 setState(() => _searchQuery = val.trim().toLowerCase());
@@ -414,18 +422,22 @@ class _FftRankingsScreenState extends State<FftRankingsScreen> with AutomaticKee
                           },
                           decoration: InputDecoration(
                             hintText: _selectedCircuit == 1
-                                ? (isBr ? "Buscar atleta mundial, país..." : "Rechercher joueur mondial, nationalité...")
-                                : (isBr ? "Buscar por nome ou clube..." : "Rechercher par nom, prénom ou club..."),
+                                ? AppL10n.tr(context, fr: "Rechercher joueur mondial, nationalité...", en: "Search world player, nationality...", pt: "Buscar atleta mundial, país...", es: "Buscar jugador mundial, país...", it: "Cerca giocatore mondiale, nazionalità...")
+                                : AppL10n.tr(context, fr: "Rechercher par nom, prénom ou club...", en: "Search by name or club...", pt: "Buscar por nome ou clube...", es: "Buscar por nombre o club...", it: "Cerca per nome o circolo..."),
                             hintStyle: const TextStyle(fontSize: 13, color: Colors.white60),
                             prefixIcon: Icon(
                               Icons.search,
                               color: _selectedCircuit == 1 ? const Color(0xFF00B4D8) : AppColors.gold,
                               size: 20,
                             ),
-                            suffixIcon: _searchQuery.isNotEmpty
+                            suffixIcon: (_searchQuery.isNotEmpty || _searchController.text.isNotEmpty)
                                 ? IconButton(
                                     icon: const Icon(Icons.clear, color: Colors.white70, size: 18),
-                                    onPressed: () => setState(() => _searchQuery = ""),
+                                    onPressed: () {
+                                      _debounceTimer?.cancel();
+                                      _searchController.clear();
+                                      setState(() => _searchQuery = "");
+                                    },
                                   )
                                 : null,
                             isDense: true,
@@ -442,15 +454,39 @@ class _FftRankingsScreenState extends State<FftRankingsScreen> with AutomaticKee
                 FeatureDiscoveryBubble(
                   featureKey: _selectedCircuit == 1 ? 'itf_rankings_tip' : 'fft_rankings_tip',
                   title: _selectedCircuit == 1
-                      ? (isBr ? "Ranking Mundial ITF Beach Tennis" : "Classement Mondial ITF Beach Tennis")
-                      : (isBr ? "Ranking Nacional Oficial Ten'Up" : "Classement National Officiel Ten'Up"),
+                      ? AppL10n.tr(
+                          context,
+                          fr: "Classement Mondial ITF Beach Tennis",
+                          en: "ITF Beach Tennis World Ranking 🌍",
+                          pt: "Ranking Mundial ITF Beach Tennis",
+                          es: "Ranking Mundial ITF Beach Tennis 🌍",
+                          it: "Classifica Mondiale ITF Beach Tennis 🌍",
+                        )
+                      : AppL10n.tr(
+                          context,
+                          fr: "Classement National Officiel Ten'Up",
+                          en: "Official National Ranking 🇫🇷",
+                          pt: "Ranking Nacional Oficial Ten'Up",
+                          es: "Clasificación Nacional Oficial 🇫🇷",
+                          it: "Classifica Nazionale Ufficiale 🇫🇷",
+                        ),
                   message: _selectedCircuit == 1
-                      ? (isBr
-                          ? "Confira os melhores atletas do mundo : Nicolas Gianotti, André Baran, Sophia Chow, Vitória Marchezini, Mattia Spoto..."
-                          : "Retrouvez les meilleurs joueurs et joueuses mondiaux : Nicolas Gianotti, André Baran, Sophia Chow, Vitoria Marchezini, Mattia Spoto...")
-                      : (isBr
-                          ? "Veja os 3.300+ atletas ranqueados na França. Use a busca por nome ou número de licença !"
-                          : "Retrouvez les 3 300+ joueurs et joueuses classés en France. Utilisez la recherche pour trouver un joueur par nom ou numéro de licence !"),
+                      ? AppL10n.tr(
+                          context,
+                          fr: "Retrouvez les meilleurs joueurs et joueuses mondiaux : Nicolas Gianotti, André Baran, Sophia Chow, Vitoria Marchezini, Mattia Spoto...",
+                          en: "Discover top worldwide athletes: Nicolas Gianotti, André Baran, Sophia Chow, Vitoria Marchezini, Mattia Spoto...",
+                          pt: "Confira os melhores atletas do mundo : Nicolas Gianotti, André Baran, Sophia Chow, Vitória Marchezini, Mattia Spoto...",
+                          es: "Descubre los mejores jugadores del mundo: Nicolas Gianotti, André Baran, Sophia Chow, Vitoria Marchezini, Mattia Spoto...",
+                          it: "Scopri i migliori giocatori al mondo: Nicolas Gianotti, André Baran, Sophia Chow, Vitoria Marchezini, Mattia Spoto...",
+                        )
+                      : AppL10n.tr(
+                          context,
+                          fr: "Retrouvez les 3 300+ joueurs et joueuses classés en France. Utilisez la recherche pour trouver un joueur par nom ou numéro de licence !",
+                          en: "Find over 3,300+ ranked players in France. Search by player name or license ID!",
+                          pt: "Veja os 3.300+ atletas ranqueados na França. Use a busca por nome ou número de licença !",
+                          es: "Encuentra a más de 3.300 jugadores clasificados en Francia. ¡Busca por nombre o número de licencia!",
+                          it: "Trova gli oltre 3.300 giocatori classificati in Francia. Cerca per nome o numero di tessera!",
+                        ),
                   icon: _selectedCircuit == 1 ? Icons.public_rounded : Icons.search_rounded,
                   margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
                 ),
@@ -479,7 +515,7 @@ class _FftRankingsScreenState extends State<FftRankingsScreen> with AutomaticKee
                               ),
                               alignment: Alignment.center,
                               child: Text(
-                                isBr ? "🏆 Masculino" : "🏆 Hommes",
+                                AppL10n.tr(context, fr: "🏆 Hommes", en: "🏆 Men", pt: "🏆 Masculino", es: "🏆 Masculino", it: "🏆 Uomini"),
                                 style: TextStyle(
                                   color: _selectedTabIndex == 0 ? Colors.white : Colors.white70,
                                   fontWeight: FontWeight.bold,
@@ -502,7 +538,7 @@ class _FftRankingsScreenState extends State<FftRankingsScreen> with AutomaticKee
                               ),
                               alignment: Alignment.center,
                               child: Text(
-                                isBr ? "🎽 Feminino" : "🎽 Dames",
+                                AppL10n.tr(context, fr: "🎽 Dames", en: "🎽 Women", pt: "🎽 Feminino", es: "🎽 Femenino", it: "🎽 Donne"),
                                 style: TextStyle(
                                   color: _selectedTabIndex == 1 ? Colors.white : Colors.white70,
                                   fontWeight: FontWeight.bold,
@@ -573,14 +609,14 @@ class _FftRankingsScreenState extends State<FftRankingsScreen> with AutomaticKee
                                           const Icon(Icons.cloud_off_rounded, size: 48, color: Colors.white54),
                                           const SizedBox(height: 12),
                                           Text(
-                                            isBr ? "Erro ao carregar o ranking" : "Erreur de chargement du classement",
+                                            AppL10n.tr(context, fr: "Erreur de chargement du classement", en: "Error loading rankings", pt: "Erro ao carregar o ranking", es: "Error al cargar la clasificación", it: "Errore nel caricamento della classifica"),
                                             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                                           ),
                                           const SizedBox(height: 8),
                                           ElevatedButton(
                                             onPressed: () => setState(() {}),
                                             style: ElevatedButton.styleFrom(backgroundColor: AppColors.gold, foregroundColor: Colors.black),
-                                            child: Text(isBr ? "Tentar novamente" : "Réessayer"),
+                                            child: Text(AppL10n.tr(context, fr: "Réessayer", en: "Try again", pt: "Tentar novamente", es: "Reintentar", it: "Riprova")),
                                           ),
                                         ],
                                       ),
@@ -661,12 +697,12 @@ class _FftRankingsScreenState extends State<FftRankingsScreen> with AutomaticKee
             const Icon(Icons.search_off_rounded, size: 56, color: Colors.white60),
             const SizedBox(height: 12),
             Text(
-              isBr ? "Nenhum atleta encontrado" : "Aucun joueur trouvé",
+              AppL10n.tr(context, fr: "Aucun joueur trouvé", en: "No player found", pt: "Nenhum atleta encontrado", es: "Ningún jugador encontrado", it: "Nessun giocatore trovato"),
               style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(
-              isBr ? "Tente outro termo ou verifique a ortografia" : "Essayez un autre mot-clé ou vérifiez l'orthographe",
+              AppL10n.tr(context, fr: "Essayez un autre mot-clé ou vérifiez l'orthographe", en: "Try another keyword or check spelling", pt: "Tente outro termo ou verifique a ortografia", es: "Prueba otra palabra o revisa la ortografía", it: "Prova un'altra parola chiave o controlla l'ortografia"),
               style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
             ),
           ],
@@ -936,8 +972,8 @@ class _FftRankingsScreenState extends State<FftRankingsScreen> with AutomaticKee
                     children: [
                       _buildModalStat(
                         _selectedCircuit == 1
-                            ? (isBr ? "Posição Mundial" : "Rang Mondial")
-                            : (isBr ? "Ranking FFT" : "Classement FFT"),
+                            ? AppL10n.tr(context, fr: "Rang Mondial", en: "World Rank", pt: "Posição Mundial", es: "Puesto Mundial", it: "Posizione Mondiale")
+                            : AppL10n.tr(context, fr: "Classement FFT", en: "FFT Rank", pt: "Ranking FFT", es: "Clasificación FFT", it: "Classifica FFT"),
                         "#$rank",
                         _selectedCircuit == 1 ? const Color(0xFF00B4D8) : AppColors.gold,
                       ),
@@ -946,7 +982,7 @@ class _FftRankingsScreenState extends State<FftRankingsScreen> with AutomaticKee
                         points,
                         Colors.white,
                       ),
-                      _buildModalStat(isBr ? "Torneios" : "Tournois", tournaments, Colors.white70),
+                      _buildModalStat(AppL10n.tr(context, fr: "Tournois", en: "Tournaments", pt: "Torneios", es: "Torneos", it: "Tornei"), tournaments, Colors.white70),
                     ],
                   ),
                 ),
