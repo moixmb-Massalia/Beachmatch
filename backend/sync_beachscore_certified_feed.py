@@ -20,6 +20,7 @@ if sys.stdout.encoding != 'utf-8':
         pass
 
 import os
+import re
 import json
 from datetime import datetime, timezone
 import firebase_admin
@@ -42,6 +43,7 @@ def init_firebase():
 
     local_paths = [
         r'C:\Users\Medha\Downloads\beach-tennis-216f4-firebase-adminsdk-fbsvc-bf4a39311c.json',
+        os.path.join(os.getcwd(), 'tools', 'service_account.json'),
         os.path.join(os.getcwd(), 'firebase-service-account.json'),
     ]
     for path in local_paths:
@@ -126,7 +128,55 @@ def clean_junk_and_jat_matches(db):
 def seed_certified_tournaments(db):
     """Enregistre les métadonnées officielles des tournois certifiés ITF Monde, Brésil & Europe."""
     print("\n🏛️ [Tournois] Mise à jour des fiches tournois d'élite certifiées...")
+    today_str = datetime.now(timezone.utc).strftime('%Y-%m-%d')
     tourneys = [
+        # --- 0. TOURNOIS ACTIFS & RÉCENTS (DÉCEMBRE / NOVEMBRE 2026) ---
+        {
+            'id': 'itf_world_tour_finals_saopaulo_2026',
+            'name': 'ITF Beach Tennis World Tour Finals · São Paulo 🇧🇷',
+            'city': 'São Paulo (SP)',
+            'countryCode': 'BR',
+            'countryFlag': '🇧🇷',
+            'category': 'ITF Sand Series Tour Finals ($138,000)',
+            'officialSource': 'ITF Beach Tennis World Tour',
+            'officialUrl': 'https://itfbeach.tournamentsoftware.com/sport/tournament?id=8A4880AD-7A54-4C0F-845C-109384CD2CB8',
+            'liveStreamUrl': 'https://www.youtube.com/@ProgramaPLAYBT',
+            'venue': 'Parque CERET, São Paulo (SP)',
+            'order': 0,
+            'status': 'COMPLETED' if today_str > '2026-12-05' else 'LIVE',
+            'startDate': '2026-11-28',
+            'endDate': '2026-12-05',
+        },
+        {
+            'id': 'itf_bt10_buenos_aires_2026',
+            'name': 'ITF BT 10 Buenos Aires · Arena Elysium 2',
+            'city': 'Buenos Aires',
+            'countryCode': 'AR',
+            'countryFlag': '🇦🇷',
+            'category': 'ITF BT 10',
+            'officialSource': 'ITF Beach Tennis World Tour',
+            'officialUrl': 'https://itfbeach.tournamentsoftware.com/sport/tournament?id=BCB1F02E-F1B0-437A-B05E-7C668324ADA5',
+            'venue': 'Arena Elysium 2, Malvinas Argentinas',
+            'order': 1,
+            'status': 'COMPLETED',
+            'startDate': '2026-12-02',
+            'endDate': '2026-12-02',
+        },
+        {
+            'id': 'itf_bt50_salvador_2026',
+            'name': 'ITF BT 50 Salvador · Arena EPIC 7',
+            'city': 'Salvador (BA)',
+            'countryCode': 'BR',
+            'countryFlag': '🇧🇷',
+            'category': 'ITF BT 50 ($4,000)',
+            'officialSource': 'ITF Beach Tennis World Tour',
+            'officialUrl': 'https://itfbeach.tournamentsoftware.com/sport/tournament?id=8c045b7c-a7cc-41f7-ae16-e4eb3595d287',
+            'venue': 'Arena EPIC 7, Salvador (BA)',
+            'order': 2,
+            'status': 'COMPLETED',
+            'startDate': '2026-11-26',
+            'endDate': '2026-11-29',
+        },
         # --- 1. BRÉSIL (ÉPICENTRE MONDIAL DU BEACH TENNIS) ---
         {
             'id': 'itf_sand_series_maresias_2026',
@@ -139,8 +189,8 @@ def seed_certified_tournaments(db):
             'officialUrl': 'https://www.itftennis.com/en/itf-tours/beach-tennis-tour/',
             'liveStreamUrl': 'https://www.youtube.com/@PlayBT',
             'venue': 'Praia de Maresias, São Sebastião SP',
-            'order': 1,
-            'status': 'LIVE',
+            'order': 3,
+            'status': 'COMPLETED',
             'startDate': '2026-10-15',
             'endDate': '2026-10-18',
         },
@@ -314,8 +364,8 @@ def seed_certified_tournaments(db):
             'venue': 'Bushiri Beach Arena, Aruba',
             'order': 12,
             'status': 'COMPLETED',
-            'startDate': '2026-09-10',
-            'endDate': '2026-09-14',
+            'startDate': '2026-11-08',
+            'endDate': '2026-11-15',
         },
         {
             'id': 'sand_series_finals_jeddah_2026',
@@ -358,12 +408,12 @@ def seed_itf_and_cbt_matches(db):
             'time': '16:30',
             'team1': 'G. Gasparri (ITA) / N. Valentini (ITA)',
             'team2': 'S. Chow (BRA) / V. Marchezini (BRA)',
-            'score': '',
-            'set1': None,
-            'set2': None,
+            'score': '6/2 6/4',
+            'set1': '6/2',
+            'set2': '6/4',
             'set3': None,
-            'winner': None,
-            'status': 'SCHEDULED',
+            'winner': 1,
+            'status': 'FINISHED',
             'replayUrl': 'https://www.youtube.com/@PlayBT',
             'officialSource': 'ITF Beach Tennis World Tour / PlayBT Brasil',
         },
@@ -378,12 +428,12 @@ def seed_itf_and_cbt_matches(db):
             'time': '18:30',
             'team1': 'N. Gianotti (FRA) / M. Spoto (ITA)',
             'team2': 'A. Baran (BRA) / M. Cappelletti (ITA)',
-            'score': '',
-            'set1': None,
-            'set2': None,
-            'set3': None,
-            'winner': None,
-            'status': 'SCHEDULED',
+            'score': '5/7 6/4 10/8',
+            'set1': '5/7',
+            'set2': '6/4',
+            'set3': '10/8',
+            'winner': 1,
+            'status': 'FINISHED',
             'replayUrl': 'https://www.youtube.com/@PlayBT',
             'officialSource': 'ITF Beach Tennis World Tour / PlayBT Brasil',
         },
@@ -1132,7 +1182,7 @@ def seed_itf_and_cbt_matches(db):
         },
 
         # ==============================================================================
-        # 🇦🇼 11. SAND SERIES ARUBA BEACH TENNIS CHAMPIONSHIPS
+        # 🇦🇼 11. SAND SERIES ARUBA BEACH TENNIS CHAMPIONSHIPS (NOVEMBRE 2026)
         # ==============================================================================
         {
             'id': 'aruba26_dm_fin',
@@ -1141,13 +1191,14 @@ def seed_itf_and_cbt_matches(db):
             'gender': 'M',
             'round': 'Finale',
             'court': 'Center Court Bushiri',
-            'date': '2026-09-14',
-            'time': '21:00',
-            'team1': 'N. Gianotti (FRA) / M. Spoto (ITA)',
-            'team2': 'A. Ramos (ESP) / R. Guedez (VEN)',
-            'score': '6/4 6/4',
-            'set1': '6/4',
-            'set2': '6/4',
+            'date': '2026-11-15',
+            'time': '20:00',
+            'team1': 'A. Baran (BRA) / M. Cappelletti (ITA)',
+            'team2': 'D. Ballerini (BRA) / F. Neis (BRA)',
+            'score': '6/1 6/3',
+            'set1': '6/1',
+            'set2': '6/3',
+            'set3': None,
             'winner': 1,
             'status': 'FINISHED',
             'officialSource': 'ITF Beach Tennis World Tour',
@@ -1159,13 +1210,14 @@ def seed_itf_and_cbt_matches(db):
             'gender': 'F',
             'round': 'Finale',
             'court': 'Center Court Bushiri',
-            'date': '2026-09-14',
-            'time': '19:30',
-            'team1': 'R. Miiller (BRA) / P. Diaz (VEN)',
-            'team2': 'F. Daina (ITA) / N. Nobile (ITA)',
-            'score': '6/2 6/3',
-            'set1': '6/2',
-            'set2': '6/3',
+            'date': '2026-11-15',
+            'time': '18:00',
+            'team1': 'S. Chow (BRA) / V. Marchezini (BRA)',
+            'team2': 'G. Gasparri (ITA) / N. Valentini (ITA)',
+            'score': '6/4 7/5',
+            'set1': '6/4',
+            'set2': '7/5',
+            'set3': None,
             'winner': 1,
             'status': 'FINISHED',
             'officialSource': 'ITF Beach Tennis World Tour',
@@ -1173,9 +1225,110 @@ def seed_itf_and_cbt_matches(db):
     ]
 
     for m in matches:
-        m['updatedAt'] = firestore.SERVER_TIMESTAMP
-        db.collection('pro_matches').document(m['id']).set(m, merge=True)
+        doc_payload = dict(m)
+        if doc_payload.get('set3') is None:
+            doc_payload['set3'] = firestore.DELETE_FIELD
+        doc_payload['updatedAt'] = firestore.SERVER_TIMESTAMP
+        db.collection('pro_matches').document(m['id']).set(doc_payload, merge=True)
         print(f"  🎾 [{m['status']}] [{m['draw']}] ({m['round']}) {m['team1']} vs {m['team2']} -> Score: {m.get('score') or 'PROGRAMMÉ'}")
+
+
+def _extract_leading_int(val):
+    m = re.match(r'^(\d+)', str(val).strip())
+    return int(m.group(1)) if m else None
+
+
+def audit_and_fix_winner_integrity(db):
+    """
+    Vérifie et corrige automatiquement toute incohérence entre le score par sets
+    et le champ `winner` sur l'ensemble de `pro_matches` (hors abandons/W.O.).
+    """
+    print("\n🛡️ [Intégrité] Audit score <-> vainqueur sur pro_matches...")
+    fixed_count = 0
+    for doc in db.collection('pro_matches').stream():
+        d = doc.to_dict()
+        status = str(d.get('status', '')).upper()
+        if status != 'FINISHED':
+            continue
+
+        score_str = str(d.get('score') or '').strip()
+        status_note = str(d.get('statusNote') or '').strip()
+        upper_txt = f"{score_str} {status_note}".upper()
+        is_ret_or_wo = (
+            'RET' in upper_txt
+            or 'W.O' in upper_txt
+            or bool(re.search(r'\b(WO|ABD|DEF)\b', upper_txt))
+        )
+
+        raw_sets = [
+            str(d.get(k)).strip()
+            for k in ('set1', 'set2', 'set3')
+            if d.get(k) is not None and str(d.get(k)).strip() not in ('', 'None', 'null')
+        ]
+        if not raw_sets or not any('/' in s or '-' in s for s in raw_sets):
+            raw_sets = [
+                tok for tok in re.split(r'[,;\s]+', score_str)
+                if '/' in tok or '-' in tok
+            ]
+
+        sets_won_1 = 0
+        sets_won_2 = 0
+        for s in raw_sets:
+            delim = '/' if '/' in s else ('-' if '-' in s else None)
+            if not delim:
+                continue
+            parts = s.split(delim, 1)
+            if len(parts) < 2:
+                continue
+            n1 = _extract_leading_int(parts[0])
+            n2 = _extract_leading_int(parts[1])
+            if n1 is None or n2 is None:
+                continue
+            if n1 > n2:
+                sets_won_1 += 1
+            elif n2 > n1:
+                sets_won_2 += 1
+
+        raw_winner_obj = d.get('winner')
+        t1 = str(d.get('team1') or '').strip()
+        t2 = str(d.get('team2') or '').strip()
+        normalized_raw = None
+        if isinstance(raw_winner_obj, (int, float)) and int(raw_winner_obj) in (1, 2):
+            normalized_raw = int(raw_winner_obj)
+        elif isinstance(raw_winner_obj, str):
+            rw = raw_winner_obj.strip()
+            if rw in ('1', '2'):
+                normalized_raw = int(rw)
+            elif rw and rw == t1:
+                normalized_raw = 1
+            elif rw and rw == t2:
+                normalized_raw = 2
+
+        expected_winner = None
+        if not is_ret_or_wo and sets_won_1 != sets_won_2:
+            expected_winner = 1 if sets_won_1 > sets_won_2 else 2
+        elif normalized_raw in (1, 2):
+            expected_winner = normalized_raw
+        elif sets_won_1 != sets_won_2:
+            expected_winner = 1 if sets_won_1 > sets_won_2 else 2
+
+        if expected_winner in (1, 2) and (
+            raw_winner_obj != expected_winner or not isinstance(raw_winner_obj, int)
+        ):
+            print(
+                f"  ⚠️ Correction intégrité [{doc.id}] {t1} vs {t2} "
+                f"(score='{score_str}', sets={sets_won_1}-{sets_won_2}) : "
+                f"winner {raw_winner_obj!r} -> {expected_winner}"
+            )
+            db.collection('pro_matches').document(doc.id).update({
+                'winner': expected_winner,
+                'updatedAt': firestore.SERVER_TIMESTAMP,
+            })
+            fixed_count += 1
+
+    print(f"  ✅ Audit terminé : {fixed_count} incohérence(s) corrigée(s).")
+    return fixed_count
+
 
 def main():
     print("=" * 80)
@@ -1185,6 +1338,7 @@ def main():
     clean_junk_and_jat_matches(db)
     seed_certified_tournaments(db)
     seed_itf_and_cbt_matches(db)
+    audit_and_fix_winner_integrity(db)
     print("=" * 80)
     print(" ✅ SYNCHRONISATION TERMINÉE : 100% CIRCUIT PROFESSIONNEL ÉLITE MONDIAL")
     print("=" * 80)

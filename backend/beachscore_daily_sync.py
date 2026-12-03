@@ -43,6 +43,7 @@ def init_firebase():
 
     local_paths = [
         r'C:\Users\Medha\Downloads\beach-tennis-216f4-firebase-adminsdk-fbsvc-bf4a39311c.json',
+        os.path.join(os.getcwd(), 'tools', 'service_account.json'),
         os.path.join(os.getcwd(), 'firebase-service-account.json'),
     ]
 
@@ -66,25 +67,45 @@ def main():
     
     # 0. CONSOLIDATION CERTIFIÉE MONDE, BRÉSIL & EUROPE
     print("\n[0] CONSOLIDATION CERTIFIÉE MONDE, BRÉSIL & EUROPE...")
+    audit_fn = None
     try:
         try:
             from backend.sync_beachscore_certified_feed import (
                 clean_junk_and_jat_matches,
                 seed_certified_tournaments,
                 seed_itf_and_cbt_matches,
+                audit_and_fix_winner_integrity,
             )
         except ImportError:
             from sync_beachscore_certified_feed import (
                 clean_junk_and_jat_matches,
                 seed_certified_tournaments,
                 seed_itf_and_cbt_matches,
+                audit_and_fix_winner_integrity,
             )
+        audit_fn = audit_and_fix_winner_integrity
         clean_junk_and_jat_matches(db)
         seed_certified_tournaments(db)
         seed_itf_and_cbt_matches(db)
         print("  ✅ Synchronisation certifiée réussie.")
     except Exception as e:
         print(f"  ⚠️ Erreur lors de la synchro certifiée : {e}")
+
+    # Garde-fou tournoi actif : ne jamais passer ITF World Tour Finals en COMPLETED avant endDate (2026-12-05)
+    try:
+        finals_ref = db.collection('pro_tournaments').document('itf_world_tour_finals_saopaulo_2026')
+        finals_snap = finals_ref.get()
+        if finals_snap.exists:
+            f_data = finals_snap.to_dict() or {}
+            end_date = str(f_data.get('endDate') or '2026-12-05')
+            if today_str <= end_date and f_data.get('status') != 'LIVE':
+                finals_ref.update({
+                    'status': 'LIVE',
+                    'updatedAt': firestore.SERVER_TIMESTAMP,
+                })
+                print(f"  🛡️ [Garde-fou] itf_world_tour_finals_saopaulo_2026 maintenu en LIVE (fin: {end_date}).")
+    except Exception as e:
+        print(f"  ⚠️ Erreur garde-fou tournoi São Paulo : {e}")
 
     # 1. SYNCHRONISATION DES STATUTS DE MATCHS (pro_matches)
     print("\n[1] SYNCHRONISATION DES MATCHS PRO...")
@@ -143,6 +164,10 @@ def main():
                 print(f"  [PASSAGE EN DIRECT] {d.get('team1')} vs {d.get('team2')} -> LIVE")
                 
     print(f"  ✅ {updated_matches} statut(s) de match mis à jour.")
+
+    # Garde-fou intégrité score <-> vainqueur après la synchro des statuts
+    if audit_fn is not None:
+        audit_fn(db)
 
     # 2. VÉRIFICATION DES ALERTES 1 MINUTE (match_reminders)
     print("\n[2] VÉRIFICATION DES ALERTES 1 MINUTE (match_reminders)...")
