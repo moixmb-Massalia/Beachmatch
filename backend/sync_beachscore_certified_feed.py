@@ -22,9 +22,12 @@ if sys.stdout.encoding != 'utf-8':
 import os
 import re
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import firebase_admin
 from firebase_admin import credentials, firestore
+
+RETENTION_DAYS = 30
+MIN_KEEP_FINISHED = 20
 
 def init_firebase():
     if firebase_admin._apps:
@@ -1224,13 +1227,56 @@ def seed_itf_and_cbt_matches(db):
         },
     ]
 
+    cutoff_str = (datetime.now(timezone.utc) - timedelta(days=RETENTION_DAYS)).strftime('%Y-%m-%d')
+    skipped_expired = 0
     for m in matches:
+        match_date = str(m.get('date') or '').strip()
+        if re.match(r'^\d{4}-\d{2}-\d{2}$', match_date) and match_date < cutoff_str:
+            skipped_expired += 1
+            continue
         doc_payload = dict(m)
         if doc_payload.get('set3') is None:
             doc_payload['set3'] = firestore.DELETE_FIELD
         doc_payload['updatedAt'] = firestore.SERVER_TIMESTAMP
         db.collection('pro_matches').document(m['id']).set(doc_payload, merge=True)
         print(f"  🎾 [{m['status']}] [{m['draw']}] ({m['round']}) {m['team1']} vs {m['team2']} -> Score: {m.get('score') or 'PROGRAMMÉ'}")
+    if skipped_expired:
+        print(f"  ⏭️ {skipped_expired} match(s) historique(s) < {cutoff_str} ignoré(s) (fenêtre glissante {RETENTION_DAYS}j).")
+
+
+def prune_expired_finished_matches(db, retention_days=RETENTION_DAYS, min_keep_finished=MIN_KEEP_FINISHED):
+    """
+    Archive/purge les matchs FINISHED de plus de `retention_days` jours,
+    tout en garantissant la conservation d'au moins `min_keep_finished` résultats récents.
+    Ne supprime JAMAIS les matchs SCHEDULED ou LIVE.
+    """
+    cutoff_str = (datetime.now(timezone.utc) - timedelta(days=retention_days)).strftime('%Y-%m-%d')
+    print(f"\n🗓️ [Rétention {retention_days}j] Purge des matchs FINISHED < {cutoff_str} (min {min_keep_finished} conservés)...")
+
+    finished_docs = []
+    for doc in db.collection('pro_matches').stream():
+        d = doc.to_dict() or {}
+        if str(d.get('status', '')).upper() != 'FINISHED':
+            continue
+        raw_date = str(d.get('date') or '').strip()
+        iso_date = raw_date[:10] if re.match(r'^\d{4}-\d{2}-\d{2}$', raw_date[:10]) else ''
+        time_str = str(d.get('time') or '').strip()
+        finished_docs.append((iso_date, time_str, doc.id, d))
+
+    finished_docs.sort(key=lambda item: (item[0], item[1], item[2]), reverse=True)
+
+    pruned_count = 0
+    for idx, (iso_date, _time_str, mid, d) in enumerate(finished_docs):
+        if idx < min_keep_finished:
+            continue
+        if iso_date and iso_date < cutoff_str:
+            db.collection('pro_matches').document(mid).delete()
+            pruned_count += 1
+            print(f"  🗑️ Purgé (> {retention_days}j) : [{mid}] {iso_date} | {d.get('team1')} vs {d.get('team2')}")
+
+    kept_count = len(finished_docs) - pruned_count
+    print(f"  ✅ {pruned_count} match(s) FINISHED expiré(s) purgé(s) | {kept_count} match(s) FINISHED conservé(s).")
+    return pruned_count, kept_count
 
 
 def _extract_leading_int(val):
@@ -1338,6 +1384,7 @@ def main():
     clean_junk_and_jat_matches(db)
     seed_certified_tournaments(db)
     seed_itf_and_cbt_matches(db)
+    prune_expired_finished_matches(db)
     audit_and_fix_winner_integrity(db)
     print("=" * 80)
     print(" ✅ SYNCHRONISATION TERMINÉE : 100% CIRCUIT PROFESSIONNEL ÉLITE MONDIAL")

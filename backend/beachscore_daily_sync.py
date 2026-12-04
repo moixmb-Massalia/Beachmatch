@@ -68,12 +68,14 @@ def main():
     # 0. CONSOLIDATION CERTIFIÉE MONDE, BRÉSIL & EUROPE
     print("\n[0] CONSOLIDATION CERTIFIÉE MONDE, BRÉSIL & EUROPE...")
     audit_fn = None
+    prune_fn = None
     try:
         try:
             from backend.sync_beachscore_certified_feed import (
                 clean_junk_and_jat_matches,
                 seed_certified_tournaments,
                 seed_itf_and_cbt_matches,
+                prune_expired_finished_matches,
                 audit_and_fix_winner_integrity,
             )
         except ImportError:
@@ -81,8 +83,10 @@ def main():
                 clean_junk_and_jat_matches,
                 seed_certified_tournaments,
                 seed_itf_and_cbt_matches,
+                prune_expired_finished_matches,
                 audit_and_fix_winner_integrity,
             )
+        prune_fn = prune_expired_finished_matches
         audit_fn = audit_and_fix_winner_integrity
         clean_junk_and_jat_matches(db)
         seed_certified_tournaments(db)
@@ -164,6 +168,10 @@ def main():
                 print(f"  [PASSAGE EN DIRECT] {d.get('team1')} vs {d.get('team2')} -> LIVE")
                 
     print(f"  ✅ {updated_matches} statut(s) de match mis à jour.")
+
+    # Fenêtre glissante 30 jours (min 20 résultats FINISHED conservés)
+    if prune_fn is not None:
+        prune_fn(db)
 
     # Garde-fou intégrité score <-> vainqueur après la synchro des statuts
     if audit_fn is not None:
