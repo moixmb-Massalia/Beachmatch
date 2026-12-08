@@ -137,52 +137,186 @@ exports.bulkSeedCourts = require("firebase-functions/v2/https").onRequest(
 });
 
 let cachedRankings = null;
+let cachedItfRankings = null;
+let cachedAppUsers = null;
 let lastCacheTime = 0;
 
 exports.searchPlayers = onCall({ region: "europe-west1", invoker: "public" }, async (request) => {
-  const query = (request.data.query || "").trim().toLowerCase();
-  if (!query || query.length < 2) {
+  const rawQuery = (request.data.query || "").trim();
+  const query = rawQuery.toLowerCase();
+  const includeItf = Boolean(request.data.includeItf);
+  const includeUsers = Boolean(request.data.includeUsers);
+  const genderFilter = (request.data.gender || "").toString().trim().toUpperCase();
+  const isWarmup = query === "__warmup__";
+
+  if (!isWarmup && (!query || query.length < 2)) {
     return { results: [] };
   }
 
   try {
-    // Cache all players in memory for 10 minutes to make searches instant
+    // Load caches in parallel with lightweight .select() projections
     const now = Date.now();
-    if (!cachedRankings || now - lastCacheTime > 600000) {
-      logger.info("Loading fft_rankings into memory cache...");
-      const snapshot = await db.collection("fft_rankings").get();
-      cachedRankings = [];
-      snapshot.forEach(doc => {
-        cachedRankings.push(doc.data());
-      });
-      lastCacheTime = now;
-      logger.info(`Cached ${cachedRankings.length} players.`);
+    const expired = now - lastCacheTime > 600000;
+    const tasks = [];
+
+    if (!cachedRankings || expired) {
+      tasks.push(
+        db.collection("fft_rankings")
+          .select("firstName", "lastName", "rank", "gender", "club", "licenceNumber")
+          .get()
+          .then(snap => {
+            const list = [];
+            snap.forEach(doc => list.push({ id: doc.id, ...doc.data(), _circuit: "FFT" }));
+            cachedRankings = list;
+          })
+      );
     }
 
-    const isNumericQuery = /\d/.test(query);
-    const cleanQuery = query.replace(/\s/g, "");
+    if (includeItf && (!cachedItfRankings || expired)) {
+      tasks.push(
+        db.collection("itf_rankings")
+          .select("firstName", "lastName", "rank", "gender", "club", "country")
+          .get()
+          .then(snap => {
+            const list = [];
+            snap.forEach(doc => list.push({ id: doc.id, ...doc.data(), _circuit: "ITF" }));
+            cachedItfRankings = list;
+          })
+      );
+    }
 
-    const matches = cachedRankings.filter(p => {
-      const licence = (p.licenceNumber || "").toLowerCase();
-      const firstName = (p.firstName || "").toLowerCase();
-      const lastName = (p.lastName || "").toLowerCase();
-      const fullName = `${firstName} ${lastName}`;
-      const reversedFullName = `${lastName} ${firstName}`;
-      const club = (p.club || "").toLowerCase();
+    if (includeUsers && (!cachedAppUsers || expired)) {
+      tasks.push(
+        db.collection("users")
+          .select("displayName", "firstName", "lastName", "ranking", "cbtCategory", "clubName", "location", "country", "preferredPosition", "gender")
+          .get()
+          .then(snap => {
+            const list = [];
+            snap.forEach(doc => {
+              const d = doc.data() || {};
+              const disp = (d.displayName || "").trim();
+              const fn = (d.firstName || (disp.includes(" ") ? disp.split(/\s+/)[0] : disp)).trim();
+              const ln = (d.lastName || (disp.includes(" ") ? disp.split(/\s+/).slice(1).join(" ") : "")).trim();
+              if (!fn && !disp) return;
+              list.push({
+                id: doc.id,
+                firstName: fn,
+                lastName: ln,
+                displayName: disp || `${fn} ${ln}`.trim(),
+                rank: d.ranking || d.cbtCategory || "",
+                club: d.clubName || d.location || "",
+                country: d.country || "FR",
+                preferredPosition: d.preferredPosition || "",
+                photoUrl: "",
+                gender: (d.gender || "").toString().toUpperCase(),
+                _circuit: "BEACHMATCH",
+              });
+            });
+            cachedAppUsers = list;
+          })
+      );
+    }
 
-      if (isNumericQuery) {
-        return licence.includes(cleanQuery) || licence.includes(query);
+    if (tasks.length > 0) {
+      await Promise.all(tasks);
+      lastCacheTime = now;
+    }
+
+    if (isWarmup) {
+      return { results: [] };
+    }
+
+    // Legacy path (when neither includeItf nor includeUsers is requested)
+    if (!includeItf && !includeUsers) {
+      const isNumericQuery = /\d/.test(query);
+      const cleanQuery = query.replace(/\s/g, "");
+      const matches = cachedRankings.filter(p => {
+        const licence = (p.licenceNumber || "").toLowerCase();
+        const firstName = (p.firstName || "").toLowerCase();
+        const lastName = (p.lastName || "").toLowerCase();
+        const fullName = `${firstName} ${lastName}`;
+        const reversedFullName = `${lastName} ${firstName}`;
+        const club = (p.club || "").toLowerCase();
+        if (isNumericQuery) {
+          return licence.includes(cleanQuery) || licence.includes(query);
+        }
+        return firstName.includes(query) ||
+               lastName.includes(query) ||
+               fullName.includes(query) ||
+               reversedFullName.includes(query) ||
+               club.includes(query);
+      });
+      return { results: matches.slice(0, 30) };
+    }
+
+    // Unified player autocomplete for 3D Tactics Generator
+    const tokens = query.split(/\s+/).filter(Boolean);
+    const matchesQuery = (p) => {
+      const fn = (p.firstName || "").toString().toLowerCase();
+      const ln = (p.lastName || "").toString().toLowerCase();
+      const disp = (p.displayName || `${fn} ${ln}`).toLowerCase();
+      const rev = `${ln} ${fn}`.trim();
+      const club = (p.club || "").toString().toLowerCase();
+      const hay = `${fn} ${ln} ${disp} ${rev} ${club}`;
+      return tokens.every(t => hay.includes(t));
+    };
+
+    const scoreMatch = (p) => {
+      const fn = (p.firstName || "").toString().toLowerCase();
+      const ln = (p.lastName || "").toString().toLowerCase();
+      const disp = (p.displayName || `${fn} ${ln}`).toLowerCase();
+      let s = 0;
+      if (fn.startsWith(query) || disp.startsWith(query)) s += 100;
+      else if (ln.startsWith(query)) s += 70;
+      if (p._circuit === "BEACHMATCH") s += 35;
+      else if (p._circuit === "FFT") s += 20;
+      else s += 15;
+      const g = (p.gender || "").toString().toUpperCase();
+      if (genderFilter && g === genderFilter) s += 40;
+      return s;
+    };
+
+    const pool = [
+      ...(cachedAppUsers || []),
+      ...cachedRankings,
+      ...(cachedItfRankings || []),
+    ];
+
+    const matched = pool.filter(p => {
+      if (genderFilter && (genderFilter === "M" || genderFilter === "F")) {
+        const pg = (p.gender || "").toString().toUpperCase();
+        if (pg && pg !== genderFilter) return false;
       }
-
-      return firstName.includes(query) ||
-             lastName.includes(query) ||
-             fullName.includes(query) ||
-             reversedFullName.includes(query) ||
-             club.includes(query);
+      return matchesQuery(p);
     });
 
-    // Return top 30 matches
-    return { results: matches.slice(0, 30) };
+    matched.sort((a, b) => scoreMatch(b) - scoreMatch(a));
+
+    const seen = new Set();
+    const out = [];
+    for (const p of matched) {
+      const fn = (p.firstName || "").toString().trim();
+      const ln = (p.lastName || "").toString().trim();
+      const disp = (p.displayName || `${fn} ${ln}`.trim()).trim();
+      const key = `${disp.toLowerCase()}|${p._circuit}`;
+      if (!disp || seen.has(key)) continue;
+      seen.add(key);
+      out.push({
+        id: p.id || "",
+        firstName: fn || disp.split(/\s+/)[0],
+        lastName: ln,
+        displayName: disp,
+        rank: p.rank != null ? String(p.rank) : "",
+        circuit: p._circuit,
+        gender: (p.gender || "").toString().toUpperCase(),
+        preferredPosition: p.preferredPosition || "",
+        club: p.club || p.country || "",
+        photoUrl: p.photoUrl || "",
+      });
+      if (out.length >= 25) break;
+    }
+
+    return { results: out };
 
   } catch (error) {
     logger.error("Error searching players", error);
@@ -1309,6 +1443,128 @@ exports.onBrazilianUserUpdated = onDocumentUpdated({
     await sendBrazilianWelcomeChat(event.params.userId, after);
   } catch (error) {
     logger.error("Erreur onBrazilianUserUpdated:", error);
+  }
+});
+
+// ============================================================================
+// NOTIFICATION PLANIFIÉE : ENVOI AUTOMATIQUE DES PUSH DEPUIS 'scheduled_notifications'
+// ============================================================================
+exports.processScheduledNotifications = onSchedule({
+  schedule: "every 5 minutes",
+  region: "europe-west1",
+  timeZone: "Europe/Paris"
+}, async (event) => {
+  try {
+    const nowPlusGraceMs = Date.now() + (30 * 1000);
+    const snapshot = await db.collection("scheduled_notifications")
+      .where("status", "==", "pending")
+      .get();
+
+    for (const doc of snapshot.docs) {
+      const data = doc.data();
+      let sendAtMs = NaN;
+      if (data.sendAt && typeof data.sendAt.toDate === "function") {
+        sendAtMs = data.sendAt.toDate().getTime();
+      } else if (data.sendAt) {
+        sendAtMs = new Date(data.sendAt).getTime();
+      }
+
+      if (!Number.isFinite(sendAtMs) || sendAtMs > nowPlusGraceMs) {
+        continue;
+      }
+
+      const claimed = await db.runTransaction(async (tx) => {
+        const snap = await tx.get(doc.ref);
+        if (!snap.exists || snap.data().status !== "pending") {
+          return false;
+        }
+        tx.update(doc.ref, {
+          status: "sending",
+          claimedAt: admin.firestore.FieldValue.serverTimestamp()
+        });
+        return true;
+      });
+
+      if (!claimed) continue;
+
+      try {
+        const userId = String(data.userId || "");
+        if (!userId) {
+          await doc.ref.update({
+            status: "skipped",
+            error: "Missing userId",
+            updatedAt: admin.firestore.FieldValue.serverTimestamp()
+          });
+          continue;
+        }
+
+        const userDoc = await db.collection("users").doc(userId).get();
+        const userData = userDoc.exists ? (userDoc.data() || {}) : {};
+        const token = userData.fcmToken || userData.pushToken;
+        if (!token) {
+          await doc.ref.update({
+            status: "skipped",
+            error: "No fcmToken",
+            updatedAt: admin.firestore.FieldValue.serverTimestamp()
+          });
+          continue;
+        }
+
+        const rawData = data.data && typeof data.data === "object" ? data.data : {};
+        const stringData = {};
+        for (const [k, v] of Object.entries(rawData)) {
+          if (v !== undefined && v !== null) {
+            stringData[String(k)] = String(v);
+          }
+        }
+        if (!stringData.click_action) {
+          stringData.click_action = "FLUTTER_NOTIFICATION_CLICK";
+        }
+
+        const payload = {
+          token,
+          notification: {
+            title: String(data.title || ""),
+            body: String(data.body || "")
+          },
+          data: stringData,
+          android: {
+            priority: "high",
+            notification: {
+              channelId: "beachmatch_high_importance_channel",
+              sound: "default",
+              priority: "high",
+              visibility: "public"
+            }
+          },
+          apns: {
+            payload: {
+              aps: {
+                sound: "default"
+              }
+            }
+          }
+        };
+
+        const messageId = await admin.messaging().send(payload);
+        await doc.ref.update({
+          status: "sent",
+          fcmMessageId: messageId,
+          sentAt: admin.firestore.FieldValue.serverTimestamp()
+        });
+        logger.info(`Notification planifiée envoyée (${doc.id}) à ${userId}: ${messageId}`);
+      } catch (err) {
+        const errMsg = String((err && err.message) || err);
+        await doc.ref.update({
+          status: "failed",
+          error: errMsg,
+          failedAt: admin.firestore.FieldValue.serverTimestamp()
+        });
+        logger.error(`Erreur envoi notification planifiée (${doc.id}):`, err);
+      }
+    }
+  } catch (error) {
+    logger.error("Erreur dans processScheduledNotifications:", error);
   }
 });
 

@@ -552,7 +552,8 @@ class _MapScreenState extends State<MapScreen> {
                                           isSelected: appState.selectedCourtFilter == 'ALL' &&
                                               appState.selectedCourtCountry == 'ALL' &&
                                               !appState.courtFilterHasNet &&
-                                              !appState.courtFilterHasLights,
+                                              !appState.courtFilterHasLights &&
+                                              !appState.courtFilterIndoor,
                                           onTap: () => appState.resetCourtFilters(),
                                         ),
                                         _buildMapFilterChip(
@@ -568,6 +569,11 @@ class _MapScreenState extends State<MapScreen> {
                                           onTap: () {
                                             appState.setCourtFilter(appState.selectedCourtFilter == 'CLUB_FACILITY' ? 'ALL' : 'CLUB_FACILITY');
                                           },
+                                        ),
+                                        _buildMapFilterChip(
+                                          label: AppL10n.tr(context, fr: "🏠 Indoor", en: "🏠 Indoor", pt: "🏠 Coberto", es: "🏠 Indoor", it: "🏠 Indoor"),
+                                          isSelected: appState.courtFilterIndoor,
+                                          onTap: () => appState.toggleCourtIndoorFilter(),
                                         ),
                                         _buildMapFilterChip(
                                           label: AppL10n.tr(context, fr: "🥅 Filet sur place", en: "🥅 Net available", pt: "🥅 Rede no local", es: "🥅 Red disponible", it: "🥅 Rete sul posto"),
@@ -605,6 +611,13 @@ class _MapScreenState extends State<MapScreen> {
                                           isSelected: appState.selectedCourtCountry == 'BR',
                                           onTap: () {
                                             appState.setCourtCountry(appState.selectedCourtCountry == 'BR' ? 'ALL' : 'BR');
+                                          },
+                                        ),
+                                        _buildMapFilterChip(
+                                          label: AppL10n.tr(context, fr: "🌐 Monde", en: "🌐 World", pt: "🌐 Mundo", es: "🌐 Mundo", it: "🌐 Mondo"),
+                                          isSelected: appState.selectedCourtCountry == 'WORLD',
+                                          onTap: () {
+                                            appState.setCourtCountry(appState.selectedCourtCountry == 'WORLD' ? 'ALL' : 'WORLD');
                                           },
                                         ),
                                       ],
@@ -1183,8 +1196,21 @@ class _MapScreenState extends State<MapScreen> {
                     const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(color: AppColors.gold.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.gold.withValues(alpha: 0.5))),
-                      child: const Text("SABLE FIN", style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.w900, fontSize: 10)),
+                      decoration: BoxDecoration(
+                        color: (court.isIndoor ? const Color(0xFF10B981) : AppColors.gold).withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: (court.isIndoor ? const Color(0xFF10B981) : AppColors.gold).withValues(alpha: 0.5),
+                        ),
+                      ),
+                      child: Text(
+                        court.isIndoor ? "INDOOR" : "SABLE FIN",
+                        style: TextStyle(
+                          color: court.isIndoor ? const Color(0xFF34D399) : AppColors.gold,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 10,
+                        ),
+                      ),
                     )
                   ],
                 ),
@@ -1278,11 +1304,77 @@ class _MapScreenState extends State<MapScreen> {
 
                 const SizedBox(height: 16),
 
-                // Weather Badge
-                BeachWeatherWidget(
-                  latitude: court.latitude,
-                  longitude: court.longitude,
-                ),
+                // Indoor Badge or Weather Badge
+                if (court.isIndoor)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: const Color(0xFF10B981).withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF10B981).withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(
+                            Icons.home_work_rounded,
+                            color: Color(0xFF34D399),
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                AppL10n.tr(
+                                  context,
+                                  fr: "Complexe Indoor · Terrains couverts",
+                                  en: "Indoor Complex · Covered Courts",
+                                  pt: "Arena Coberta · Quadras Indoor",
+                                  es: "Complejo Indoor · Pistas cubiertas",
+                                  it: "Complesso Indoor · Campi coperti",
+                                ),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                AppL10n.tr(
+                                  context,
+                                  fr: "Jouable toute l'année, à l'abri du vent et de la pluie",
+                                  en: "Playable year-round, sheltered from wind and rain",
+                                  pt: "Jogável o ano todo, protegido do vento e da chuva",
+                                  es: "Jugable todo el año, protegido del viento y la lluvia",
+                                  it: "Giocabile tutto l'anno, al riparo da vento e pioggia",
+                                ),
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  BeachWeatherWidget(
+                    latitude: court.latitude,
+                    longitude: court.longitude,
+                  ),
                 const SizedBox(height: 14),
 
                 // Objets Perdus / Trouvés (Lost & Found)

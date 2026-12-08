@@ -27,6 +27,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'providers/app_state.dart';
 import 'screens/tournaments/beach_score_hub_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/tactics/tactical_video_player_screen.dart';
 import 'services/crash_detector_service.dart';
 
 void main() async {
@@ -194,6 +195,16 @@ class _BeachMatchAppState extends State<BeachMatchApp> {
           SnackBar(content: Text("Lien de match détecté : $matchId")),
         );
       }
+    } else if (uri.pathSegments.contains('tactique')) {
+      final idx = uri.pathSegments.indexOf('tactique');
+      final videoId = (idx >= 0 && idx + 1 < uri.pathSegments.length)
+          ? uri.pathSegments[idx + 1]
+          : uri.queryParameters['id'];
+      if (videoId != null && videoId.isNotEmpty) {
+        navigatorKey.currentState?.push(
+          MaterialPageRoute(builder: (_) => TacticalVideoPlayerScreen(videoId: videoId)),
+        );
+      }
     } else if (uri.path.contains('club') || uri.queryParameters.containsKey('id') || uri.queryParameters.containsKey('clubId')) {
       final clubId = uri.queryParameters['id'] ?? uri.queryParameters['clubId'] ?? (uri.pathSegments.length >= 2 ? uri.pathSegments[1] : null);
       if (clubId != null && clubId.isNotEmpty) {
@@ -244,6 +255,13 @@ class _BeachMatchAppState extends State<BeachMatchApp> {
       navigatorKey.currentState?.push(
         MaterialPageRoute(builder: (_) => const ProfileScreen()),
       );
+    } else if (type == 'tactical_video_ready') {
+      final videoId = (message.data['videoId'] ?? '').toString();
+      if (videoId.isNotEmpty) {
+        navigatorKey.currentState?.push(
+          MaterialPageRoute(builder: (_) => TacticalVideoPlayerScreen(videoId: videoId)),
+        );
+      }
     } else if (type == 'pro_match_live') {
       final streamUrl = message.data['streamUrl'];
       if (streamUrl != null && streamUrl.toString().isNotEmpty) {

@@ -23,6 +23,7 @@ import '../widgets/feature_discovery_bubble.dart';
 import 'create_match_screen.dart';
 import 'profile_screen.dart';
 import '../widgets/home_fft_licence_banner.dart';
+import '../widgets/home_tactics_3d_card.dart';
 import 'tutorial_screen.dart';
 import 'tournaments/tournament_bracket_screen.dart';
 import 'tournaments/court_schedule_screen.dart';
@@ -213,6 +214,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 14),
                   HomeRadarCard(user: user, courts: courts),
+                  const SizedBox(height: 14),
+                  const HomeTactics3dCard(),
                   const SizedBox(height: 14),
                   const HomeWeekendRitualCard(),
                   const SizedBox(height: 14),

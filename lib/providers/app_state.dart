@@ -1733,6 +1733,8 @@ class AppState extends ChangeNotifier {
   bool get courtFilterHasNet => _courtFilterHasNet;
   bool _courtFilterHasLights = false;
   bool get courtFilterHasLights => _courtFilterHasLights;
+  bool _courtFilterIndoor = false;
+  bool get courtFilterIndoor => _courtFilterIndoor;
 
   void setCourtFilter(String filter) {
     _selectedCourtFilter = filter;
@@ -1754,11 +1756,17 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  void toggleCourtIndoorFilter() {
+    _courtFilterIndoor = !_courtFilterIndoor;
+    notifyListeners();
+  }
+
   void resetCourtFilters() {
     _selectedCourtFilter = 'ALL';
     _selectedCourtCountry = 'ALL';
     _courtFilterHasNet = false;
     _courtFilterHasLights = false;
+    _courtFilterIndoor = false;
     notifyListeners();
   }
 
@@ -1780,6 +1788,13 @@ class AppState extends ChangeNotifier {
       } else if (_selectedCourtCountry == 'BR') {
         final ctry = c.country.toLowerCase();
         if (ctry != 'br' && !ctry.contains('bresil') && !ctry.contains('brésil') && !ctry.contains('brazil') && !ctry.contains('brasil')) return false;
+      } else if (_selectedCourtCountry == 'WORLD') {
+        final ctry = c.country.toLowerCase();
+        final isFr = ctry == 'france' || ctry == 'fr' || ctry.contains('reunion') || ctry.contains('réunion') || ctry.contains('guadeloupe') || ctry.contains('martinique') || ctry.contains('caledonie') || ctry.contains('calédonie');
+        final isEs = ctry.contains('espagne') || ctry.contains('spain');
+        final isIt = ctry.contains('italie') || ctry.contains('italy');
+        final isBr = ctry == 'br' || ctry.contains('bresil') || ctry.contains('brésil') || ctry.contains('brazil') || ctry.contains('brasil');
+        if (isFr || isEs || isIt || isBr) return false;
       }
 
       // Access Type filter
@@ -1796,6 +1811,7 @@ class AppState extends ChangeNotifier {
       // Feature filters
       if (_courtFilterHasNet && !c.hasNet) return false;
       if (_courtFilterHasLights && !c.hasLights) return false;
+      if (_courtFilterIndoor && !c.isIndoor) return false;
 
       if (_filterFree) {
         return c.isFree;

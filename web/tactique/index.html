@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BeachMatch — Tactique 3D</title>
+  <meta name="description" content="Plan de match Beach Tennis en 3D généré sur BeachMatch.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tactique 3D BeachMatch">
+  <meta property="og:description" content="Un plan de match Beach Tennis en 3D, généré gratuitement sur BeachMatch.">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 15%, #1E293B 0%, #0F172A 65%, #020617 100%);
+      color: #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 28px 18px;
+    }
+    .shell {
+      width: 100%; max-width: 980px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1.5px solid rgba(245, 158, 11, 0.35);
+      border-radius: 28px; padding: 32px;
+      box-shadow: 0 28px 70px rgba(0,0,0,.65), 0 0 36px rgba(245,158,11,.14);
+      display: grid; grid-template-columns: 1fr; gap: 32px; align-items: center;
+    }
+    @media (min-width: 860px) {
+      .shell { grid-template-columns: minmax(290px, 340px) 1fr; padding: 38px 42px; gap: 44px; }
+    }
+    .phone-wrap { display: flex; justify-content: center; }
+    .phone-frame {
+      width: 100%; max-width: 340px; aspect-ratio: 9 / 16; max-height: 78vh;
+      border-radius: 26px; overflow: hidden; background: #020617;
+      border: 2px solid rgba(245,158,11,.45);
+      box-shadow: 0 20px 50px rgba(0,0,0,.7), 0 0 24px rgba(245,158,11,.18);
+      display: flex; align-items: center; justify-content: center; text-align: center;
+    }
+    video { width: 100%; height: 100%; object-fit: contain; display: block; background: #020617; }
+    .state { padding: 24px; color: rgba(255,255,255,.8); font-size: 14px; line-height: 1.5; }
+    .spinner {
+      width: 38px; height: 38px; margin: 0 auto 14px; border-radius: 50%;
+      border: 4px solid rgba(255,255,255,.15); border-top-color: #F59E0B;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .info { display: flex; flex-direction: column; align-items: flex-start; }
+    .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+    .logo { width: 52px; height: 52px; border-radius: 14px; box-shadow: 0 8px 22px rgba(245,158,11,.28); }
+    .pill {
+      display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; letter-spacing: .7px; color: #FBBF24;
+      background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.45);
+    }
+    h1 {
+      font-size: clamp(24px, 3vw, 32px); font-weight: 900; line-height: 1.15; margin-bottom: 10px;
+      background: linear-gradient(135deg, #FFFFFF 35%, #F59E0B 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .subtitle { font-size: 15px; line-height: 1.55; color: rgba(255,255,255,.8); margin-bottom: 20px; }
+    .rules { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; width: 100%; }
+    .rules li {
+      display: flex; align-items: flex-start; gap: 11px; font-size: 14px; line-height: 1.45;
+      color: rgba(255,255,255,.88); background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 11px 14px;
+    }
+    .dot {
+      flex-shrink: 0; width: 22px; height: 22px; border-radius: 7px; background: rgba(245,158,11,.18);
+      color: #FBBF24; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px;
+    }
+    .cta-title { font-size: 16px; font-weight: 800; margin-bottom: 12px; color: #FBBF24; }
+    .btn-row { display: grid; grid-template-columns: 1fr; gap: 12px; width: 100%; margin-bottom: 14px; }
+    @media (min-width: 520px) { .btn-row { grid-template-columns: 1fr 1fr; } }
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 18px;
+      border-radius: 15px; font-size: 14px; font-weight: 800; text-decoration: none;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .btn-apple { background: #fff; color: #000; box-shadow: 0 4px 14px rgba(255,255,255,.18); }
+    .btn-google { background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: #fff; box-shadow: 0 4px 14px rgba(16,185,129,.28); }
+    .btn:hover { transform: translateY(-2px); }
+    .note { font-size: 12px; color: rgba(255,255,255,.5); border-top: 1px solid rgba(255,255,255,.08); padding-top: 14px; width: 100%; line-height: 1.45; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="phone-wrap">
+      <div class="phone-frame" id="stage">
+        <div class="state" id="state-loading"><div class="spinner"></div><span id="t-loading">Chargement…</span></div>
+        <video id="player" class="hidden" controls playsinline preload="metadata"></video>
+        <div class="state hidden" id="state-msg"></div>
+      </div>
+    </div>
+
+    <div class="info">
+      <div class="brand-row">
+        <img src="../icons/Icon-512.png" alt="BeachMatch" class="logo" onerror="this.src='../favicon.png'">
+        <span class="pill" id="t-pill">TACTIQUE 3D</span>
+      </div>
+      <h1 id="match-title">BeachMatch</h1>
+      <p class="subtitle" id="t-sub"></p>
+      <ul class="rules hidden" id="rules"></ul>
+      <p class="cta-title" id="t-cta"></p>
+      <div class="btn-row">
+        <a href="https://apps.apple.com/app/beachmatch-tennis/id6828378600" class="btn btn-apple" target="_blank" rel="noopener">App Store (iOS)</a>
+        <a href="https://play.google.com/store/apps/details?id=com.beachmatch.app" class="btn btn-google" target="_blank" rel="noopener">Google Play (Android)</a>
+      </div>
+      <p class="note" id="t-note"></p>
+    </div>
+  </main>
+
+  <script>
+    var T = {
+      fr: { pill: "TACTIQUE 3D", sub: "Plan de match Beach Tennis généré sur BeachMatch.", rules: "Les 3 règles d'or", cta: "🎬 Crée ta tactique 3D gratuite sur BeachMatch", note: "Tournois FFT / ITF, terrains et partenaires — 100 % gratuit.", loading: "Chargement…", wait: "Ta vidéo est en cours de création…", expired: "Cette vidéo n'est plus disponible (elle reste 5 jours). Retrouve les 3 règles d'or ci-contre et crée un nouveau plan dans l'app !", missing: "Plan introuvable." },
+      en: { pill: "3D TACTICS", sub: "Beach Tennis match plan generated on BeachMatch.", rules: "The 3 golden rules", cta: "🎬 Create your free 3D tactic on BeachMatch", note: "ITF / FFT tournaments, courts and partners — 100% free.", loading: "Loading…", wait: "Your video is being created…", expired: "This video is no longer available (it stays 5 days). See the 3 golden rules and create a new plan in the app!", missing: "Plan not found." },
+      es: { pill: "TÁCTICA 3D", sub: "Plan de partido de Beach Tennis generado en BeachMatch.", rules: "Las 3 reglas de oro", cta: "🎬 Crea tu táctica 3D gratis en BeachMatch", note: "Torneos ITF / FFT, pistas y compañeros — 100 % gratis.", loading: "Cargando…", wait: "Tu vídeo se está creando…", expired: "Este vídeo ya no está disponible (dura 5 días). ¡Consulta las 3 reglas de oro y crea un nuevo plan en la app!", missing: "Plan no encontrado." },
+      it: { pill: "TATTICA 3D", sub: "Piano di gara di Beach Tennis generato su BeachMatch.", rules: "Le 3 regole d'oro", cta: "🎬 Crea la tua tattica 3D gratis su BeachMatch", note: "Tornei ITF / FFT, campi e compagni — 100% gratis.", loading: "Caricamento…", wait: "Il tuo video è in creazione…", expired: "Questo video non è più disponibile (dura 5 giorni). Guarda le 3 regole d'oro e crea un nuovo piano nell'app!", missing: "Piano non trovato." },
+      pt: { pill: "TÁTICA 3D", sub: "Plano de jogo de Beach Tennis gerado no BeachMatch.", rules: "As 3 regras de ouro", cta: "🎬 Crie sua tática 3D grátis no BeachMatch", note: "Torneios ITF, quadras e parceiros — 100% grátis.", loading: "Carregando…", wait: "Seu vídeo está sendo criado…", expired: "Este vídeo não está mais disponível (fica 5 dias). Veja as 3 regras de ouro e crie um novo plano no app!", missing: "Plano não encontrado." }
+    };
+    var lang = "fr";
+    function pickLang(l) { l = (l || "").slice(0, 2).toLowerCase(); return T[l] ? l : null; }
+    function applyStatic() {
+      var t = T[lang];
+      document.documentElement.lang = lang;
+      document.getElementById("t-pill").textContent = t.pill;
+      document.getElementById("t-sub").textContent = t.sub;
+      document.getElementById("t-cta").textContent = t.cta;
+      document.getElementById("t-note").textContent = t.note;
+      document.getElementById("t-loading").textContent = t.loading;
+    }
+    function show(id) {
+      ["state-loading", "player", "state-msg"].forEach(function (x) { document.getElementById(x).classList.toggle("hidden", x !== id); });
+    }
+    function msg(text) { var el = document.getElementById("state-msg"); el.textContent = text; show("state-msg"); }
+    function val(f) { if (!f) return null; return f.stringValue !== undefined ? f.stringValue : (f.integerValue !== undefined ? f.integerValue : (f.doubleValue !== undefined ? f.doubleValue : (f.timestampValue !== undefined ? f.timestampValue : null))); }
+    function getId() {
+      var q = new URLSearchParams(location.search).get("id");
+      if (q) return q;
+      var parts = location.pathname.split("/").filter(Boolean);
+      var i = parts.indexOf("tactique");
+      return i >= 0 && parts[i + 1] ? parts[i + 1] : null;
+    }
+    function renderRules(arr) {
+      var ul = document.getElementById("rules");
+      ul.innerHTML = "";
+      (arr || []).slice(0, 3).forEach(function (r, i) {
+        var f = r.mapValue && r.mapValue.fields ? r.mapValue.fields : {};
+        var li = document.createElement("li");
+        var dot = document.createElement("span"); dot.className = "dot"; dot.textContent = String(i + 1);
+        var tx = document.createElement("span");
+        var b = document.createElement("strong"); b.textContent = val(f.title) || "";
+        tx.appendChild(b); tx.appendChild(document.createTextNode(" — " + (val(f.desc) || "")));
+        li.appendChild(dot); li.appendChild(tx); ul.appendChild(li);
+      });
+      if (ul.children.length) {
+        ul.classList.remove("hidden");
+      }
+    }
+    function load() {
+      var id = getId();
+      lang = pickLang(navigator.language) || "fr";
+      applyStatic();
+      if (!id) { msg(T[lang].missing); return; }
+      fetch("https://firestore.googleapis.com/v1/projects/beach-tennis-216f4/databases/(default)/documents/tactical_videos/" + encodeURIComponent(id))
+        .then(function (r) { if (!r.ok) throw new Error("nf"); return r.json(); })
+        .then(function (doc) {
+          var f = doc.fields || {};
+          var dl = pickLang(val(f.lang));
+          if (dl) { lang = dl; applyStatic(); }
+          var t = T[lang];
+          var title = val(f.matchTitle);
+          if (title) document.getElementById("match-title").textContent = title;
+          document.title = (title ? title + " — " : "") + "BeachMatch";
+          var rules = f.goldenRules && f.goldenRules.arrayValue ? f.goldenRules.arrayValue.values : [];
+          renderRules(rules);
+          var status = val(f.status);
+          var exp = val(f.expiresAt);
+          var expired = exp && new Date(exp).getTime() < Date.now();
+          var url = val(f.videoUrl);
+          if (status === "ready" && url && !expired) {
+            var v = document.getElementById("player");
+            var poster = val(f.posterUrl);
+            if (poster) v.poster = poster;
+            v.src = url;
+            show("player");
+          } else if (status === "ready" || expired) {
+            msg(t.expired);
+          } else if (status === "error") {
+            msg(t.missing);
+          } else {
+            msg(t.wait);
+            setTimeout(load, 5000);
+          }
+        })
+        .catch(function () { msg(T[lang].missing); });
+    }
+    load();
+  </script>
+</body>
+</html>

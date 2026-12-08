@@ -686,6 +686,41 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    if (widget.tournament.isItf || widget.tournament.isIndoor) ...[
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          if (widget.tournament.isItf)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF38BDF8).withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: const Color(0xFF38BDF8).withValues(alpha: 0.55)),
+                              ),
+                              child: const Text(
+                                "🌐 ITF World Tour",
+                                style: TextStyle(color: Color(0xFF7DD3FC), fontSize: 10.5, fontWeight: FontWeight.w800),
+                              ),
+                            ),
+                          if (widget.tournament.isIndoor)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF10B981).withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.55)),
+                              ),
+                              child: const Text(
+                                "🏠 Indoor",
+                                style: TextStyle(color: Color(0xFF34D399), fontSize: 10.5, fontWeight: FontWeight.w800),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -1118,6 +1153,14 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
             children: [
               if (widget.tournament.scheduleDetails != null) ...[
                 _buildInfoRow(CupertinoIcons.time, AppLocalizations.of(context).tournamentDetailEvents, widget.tournament.scheduleDetails!),
+                const Divider(color: Colors.white12, height: 24),
+              ],
+              if (widget.tournament.isIndoor) ...[
+                _buildInfoRow(
+                  Icons.home_work_rounded,
+                  AppL10n.tr(context, fr: "Complexe", en: "Venue Type", pt: "Complexo", es: "Complejo", it: "Impianto"),
+                  AppL10n.tr(context, fr: "Indoor · Terrains de sable couverts", en: "Indoor · Covered sand courts", pt: "Indoor · Quadras cobertas", es: "Indoor · Pistas cubiertas", it: "Indoor · Campi coperti"),
+                ),
                 const Divider(color: Colors.white12, height: 24),
               ],
               _buildInfoRow(
@@ -1804,7 +1847,9 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                 ),
                 icon: const Icon(Icons.open_in_browser_rounded, size: 20, color: AppColors.gold),
                 label: Text(
-                  AppL10n.tr(context, fr: "Portail d'Inscription en Ligne (Ten'Up)", en: "Online Registration Portal", pt: "Portal de Inscrições Online (CBT / Oficial)", es: "Portal de Inscripciones Online", it: "Portale Iscrizioni Online"),
+                  (tournament.isItf || regUrl.contains('world.tennis') || regUrl.contains('itf'))
+                      ? AppL10n.tr(context, fr: "Voir la fiche ITF / IPIN", en: "View Official ITF / IPIN Fact Sheet", pt: "Ver Ficha Oficial ITF / IPIN", es: "Ver Ficha Oficial ITF / IPIN", it: "Vedi Scheda Ufficiale ITF / IPIN")
+                      : AppL10n.tr(context, fr: "Portail d'Inscription en Ligne (Ten'Up)", en: "Online Registration Portal", pt: "Portal de Inscrições Online (CBT / Oficial)", es: "Portal de Inscripciones Online", it: "Portale Iscrizioni Online"),
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                 ),
                 onPressed: () {
@@ -2288,8 +2333,8 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                     ),
                     icon: const Icon(Icons.open_in_new_rounded, size: 18, color: AppColors.gold),
                     label: Text(
-                      regUrl.contains('itf')
-                          ? "Fiche Officielle ITF Beach Tennis"
+                      (tournament.isItf || regUrl.contains('itf') || regUrl.contains('world.tennis'))
+                          ? "Voir la fiche ITF / IPIN 🌐"
                           : (regUrl.contains('arubabeachtennisopen')
                               ? "Portal Oficial Aruba Open 🌴"
                               : (regUrl.contains('cbt') || regUrl.contains('cbtenis')

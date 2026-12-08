@@ -1,7 +1,10 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../../models/tournament_bracket_model.dart';
+import '../../../models/tactical_video.dart';
 import '../../../theme/colors.dart';
+import '../../../utils/tactics_l10n.dart';
+import '../../tactics/tactics_generator_modal.dart';
 import 'bracket_pair_row.dart';
 import 'bracket_pair_slot.dart';
 
@@ -195,6 +198,77 @@ class BracketMatchCard extends StatelessWidget {
                         ),
                       ],
                       const Spacer(),
+                      // Bouton Tactique 3D (pré-rempli dès que les 2 paires sont connues)
+                      if (match.pair1 != null &&
+                          match.pair2 != null &&
+                          !match.pair1!.isBye &&
+                          !match.pair2!.isBye &&
+                          match.pair1!.player1Name.trim().isNotEmpty &&
+                          match.pair2!.player1Name.trim().isNotEmpty) ...[
+                        InkWell(
+                          onTap: () {
+                            final cat = bracket.category.toLowerCase();
+                            final fmt = (cat.contains('dame') || cat.contains('fem') || cat.contains('dd'))
+                                ? 'dd'
+                                : (cat.contains('mix') || cat.contains('dx'))
+                                    ? 'dx'
+                                    : 'dh';
+                            final p1 = match.pair1!;
+                            final p2 = match.pair2!;
+                            final players = <TacticalPlayerInput>[
+                              TacticalPlayerInput(
+                                displayName: p1.player1Name.trim(),
+                                rank: p1.player1Rank > 0 ? '${p1.player1Rank}' : '',
+                                circuit: 'FFT',
+                                side: 'left',
+                              ),
+                              TacticalPlayerInput(
+                                displayName: p1.player2Name.trim(),
+                                rank: p1.player2Rank > 0 ? '${p1.player2Rank}' : '',
+                                circuit: 'FFT',
+                                side: 'right',
+                              ),
+                              TacticalPlayerInput(
+                                displayName: p2.player1Name.trim(),
+                                rank: p2.player1Rank > 0 ? '${p2.player1Rank}' : '',
+                                circuit: 'FFT',
+                              ),
+                              TacticalPlayerInput(
+                                displayName: p2.player2Name.trim(),
+                                rank: p2.player2Rank > 0 ? '${p2.player2Rank}' : '',
+                                circuit: 'FFT',
+                              ),
+                            ];
+                            TacticsGeneratorModal.show(
+                              context,
+                              initialFormat: fmt,
+                              initialPlayers: players,
+                              tournamentId: bracket.tournamentId,
+                            );
+                          },
+                          borderRadius: BorderRadius.circular(6),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
+                            margin: const EdgeInsets.only(right: 5),
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryLight.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: AppColors.primaryLight.withValues(alpha: 0.5), width: 0.8),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Text('🎬', style: TextStyle(fontSize: 9.5)),
+                                const SizedBox(width: 3),
+                                Text(
+                                  TL.of(context, 'bracket_cta'),
+                                  style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w800),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                       // Score (si match terminé) - Cliquable par le JAT pour modification rapide
                       if (match.score != null)
                         InkWell(

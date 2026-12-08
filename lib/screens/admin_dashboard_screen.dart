@@ -1369,14 +1369,49 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.gold),
               onPressed: () {
+                final s1 = s1Ctrl.text.trim();
+                final s2 = s2Ctrl.text.trim();
+                final s3 = s3Ctrl.text.trim();
+                final nonEmptySets = [s1, s2, s3].where((s) => s.isNotEmpty).toList();
+                final rebuiltScore = nonEmptySets.join(' ');
+
+                final scoreUpper = '${rebuiltScore} ${d['statusNote'] ?? ''}'.toUpperCase();
+                final isRetOrWo =
+                    scoreUpper.contains('RET') ||
+                    scoreUpper.contains('W.O') ||
+                    RegExp(r'\b(WO|ABD|DEF)\b').hasMatch(scoreUpper);
+
+                int setsWon1 = 0;
+                int setsWon2 = 0;
+                for (final rawSet in nonEmptySets) {
+                  final delim = rawSet.contains('/') ? '/' : (rawSet.contains('-') ? '-' : null);
+                  if (delim == null) continue;
+                  final parts = rawSet.split(delim);
+                  if (parts.length < 2) continue;
+                  final n1 = int.tryParse(RegExp(r'^\d+').firstMatch(parts[0].trim())?.group(0) ?? '');
+                  final n2 = int.tryParse(RegExp(r'^\d+').firstMatch(parts[1].trim())?.group(0) ?? '');
+                  if (n1 == null || n2 == null) continue;
+                  if (n1 > n2) setsWon1++;
+                  if (n2 > n1) setsWon2++;
+                }
+
+                int? resolvedWinner;
+                if (!isRetOrWo && setsWon1 != setsWon2) {
+                  resolvedWinner = setsWon1 > setsWon2 ? 1 : 2;
+                } else if (winner == 1 || winner == 2) {
+                  resolvedWinner = winner;
+                }
+
                 final update = <String, dynamic>{
                   'status': 'FINISHED',
-                  'winner': winner,
-                  if (s1Ctrl.text.trim().isNotEmpty) 'set1': s1Ctrl.text.trim(),
-                  if (s2Ctrl.text.trim().isNotEmpty) 'set2': s2Ctrl.text.trim(),
-                  if (s3Ctrl.text.trim().isNotEmpty) 'set3': s3Ctrl.text.trim(),
+                  'winner': resolvedWinner,
+                  if (rebuiltScore.isNotEmpty) 'score': rebuiltScore,
+                  'set1': s1.isNotEmpty ? s1 : FieldValue.delete(),
+                  'set2': s2.isNotEmpty ? s2 : FieldValue.delete(),
+                  'set3': s3.isNotEmpty ? s3 : FieldValue.delete(),
+                  'updatedAt': FieldValue.serverTimestamp(),
                 };
-                 _firestore.collection('pro_matches').doc(docId).update(update);
+                _firestore.collection('pro_matches').doc(docId).update(update);
                 final nav = Navigator.of(context);
                 final msg = ScaffoldMessenger.of(context);
                 nav.pop();

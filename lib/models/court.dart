@@ -12,6 +12,7 @@ class CourtModel {
   final bool hasNet; // true = filet en place, false = amener son kit
   final int courtCount;
   final bool hasBar;
+  final bool isIndoor;
   final String? priceInfo;
   final String? bookingContact;
   final String? description;
@@ -30,6 +31,7 @@ class CourtModel {
     this.hasNet = true,
     this.courtCount = 2,
     this.hasBar = false,
+    this.isIndoor = false,
     this.priceInfo,
     this.bookingContact,
     this.description,
@@ -52,6 +54,16 @@ class CourtModel {
       }
     }
 
+    final rawIndoor = data['isIndoor'];
+    final nameLower = (data['name'] ?? '').toString().toLowerCase();
+    final descLower = (data['description'] ?? '').toString().toLowerCase();
+    final bool resolvedIndoor = rawIndoor is bool
+        ? rawIndoor
+        : (nameLower.contains('indoor') ||
+            nameLower.contains('couvert') ||
+            descLower.contains('complexe indoor') ||
+            descLower.contains('sable couvert'));
+
     return CourtModel(
       id: documentId,
       name: data['name'] ?? 'Terrain inconnu',
@@ -66,6 +78,7 @@ class CourtModel {
       hasNet: data['hasNet'] ?? true,
       courtCount: data['courtCount'] ?? 2,
       hasBar: data['hasBar'] ?? false,
+      isIndoor: resolvedIndoor,
       priceInfo: data['priceInfo'],
       bookingContact: data['bookingContact'],
       description: data['description'],
@@ -86,6 +99,7 @@ class CourtModel {
       'hasNet': hasNet,
       'courtCount': courtCount,
       'hasBar': hasBar,
+      'isIndoor': isIndoor,
       if (priceInfo != null) 'priceInfo': priceInfo,
       if (bookingContact != null) 'bookingContact': bookingContact,
       if (description != null) 'description': description,

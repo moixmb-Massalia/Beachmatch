@@ -269,7 +269,6 @@ class _ClubListScreenState extends State<ClubListScreen> {
   }
 
   Widget _buildSearchBar() {
-    final isBr = (context.watch<AppState>().currentUser?.isBrazilian == true) || (Localizations.localeOf(context).languageCode == 'pt');
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
       child: ClipRRect(
@@ -329,7 +328,7 @@ class _ClubListScreenState extends State<ClubListScreen> {
           ]
         : [
             {'id': 'Tous', 'label': 'Tous 🌍'},
-            {'id': 'Métropole 🇫🇷', 'label': 'Métropole 🇫🇷'},
+            {'id': 'Métropole 🇫🇷', 'label': 'Hexagone 🇫🇷'},
             {'id': 'Réunion 🇷🇪', 'label': 'Réunion 🇷🇪'},
             {'id': 'Brésil 🇧🇷', 'label': 'Brésil 🇧🇷'},
             {'id': 'Italie 🇮🇹', 'label': 'Italie 🇮🇹'},

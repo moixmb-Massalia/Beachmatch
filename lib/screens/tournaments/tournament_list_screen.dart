@@ -60,18 +60,35 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
         name.contains('beach park') || name.contains('sain gym') || name.contains('sin gym');
 
     switch (countryCode) {
+      case 'WORLD':
+        return !_isTournamentFromCountry(t, 'FR') &&
+            !_isTournamentFromCountry(t, 'BR') &&
+            !_isTournamentFromCountry(t, 'RE') &&
+            !_isTournamentFromCountry(t, 'ANT') &&
+            !_isTournamentFromCountry(t, 'IT') &&
+            !_isTournamentFromCountry(t, 'ES') &&
+            !_isTournamentFromCountry(t, 'VE');
+
       case 'FR':
         if (isReunion) return false;
-        final isOther = loc.contains('bresil') || loc.contains('brasil') || 
+        if (c.isNotEmpty && c != 'france' && c != 'fr') return false;
+        final isOther = loc.contains('bresil') || loc.contains('brasil') || loc.contains('brazil') ||
             loc.contains('italie') || loc.contains('italy') || loc.contains('espagne') || loc.contains('spain') || 
             loc.contains('venezuela') || loc.contains('aruba') || loc.contains('martinique') || 
-            loc.contains('guadeloupe') || loc.contains('saint-barth') || loc.contains('saint-martin') || 
+            loc.contains('guadeloupe') || loc.contains('saint-barth') || loc.contains('saint-martin') ||
+            loc.contains('guyane') || loc.contains('nouvelle-caledonie') || loc.contains('noumea') ||
+            loc.contains('argentine') || loc.contains('argentina') || loc.contains('chili') || loc.contains('chile') ||
+            loc.contains('colombie') || loc.contains('colombia') || loc.contains('thailande') || loc.contains('thailand') ||
+            loc.contains('estonie') || loc.contains('estonia') || loc.contains('australie') || loc.contains('australia') ||
+            loc.contains('hong kong') || loc.contains('etats-unis') || loc.contains('usa') ||
+            loc.contains('chypre') || loc.contains('cyprus') || loc.contains('lettonie') || loc.contains('latvia') ||
             c.contains('bresil') || c.contains('brasil') || c == 'br' || c.contains('italie') || 
             c.contains('espagne') || c.contains('spain') || c.contains('venezuela') || c.contains('aruba') || 
             c.contains('martinique') || c.contains('guadeloupe') || c.contains('saint-barth') || c.contains('saint-martin');
         return !isOther;
 
       case 'BR':
+        if (c.isNotEmpty && c != 'br' && !c.contains('bresil') && !c.contains('brasil') && !c.contains('brazil')) return false;
         return loc.contains('bresil') || loc.contains('brasil') || c.contains('bresil') || c.contains('brasil') || c == 'br' ||
             loc.contains('cuiaba') || loc.contains('sao paulo') || loc.contains('rio') || loc.contains('curitiba') ||
             loc.contains('florianopolis') || loc.contains('porto alegre') || loc.contains('palmas') || loc.contains('fortaleza') ||
@@ -186,16 +203,27 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
     {'id': '200', 'label': '< 200 km'},
   ];
 
-  List<Map<String, String>> _getCountryFilters(bool isBr) => [
-    {'id': 'ALL', 'label': isBr ? 'Todos os países 🌍' : 'Tous pays 🌍'},
-    {'id': 'BR', 'label': isBr ? 'Brasil 🇧🇷' : 'Brésil 🇧🇷'},
-    {'id': 'FR', 'label': isBr ? 'França 🇫🇷' : 'Métropole 🇫🇷'},
-    {'id': 'RE', 'label': isBr ? 'Ilha Reunião 🇷🇪' : 'La Réunion 🇷🇪'},
-    {'id': 'ANT', 'label': isBr ? 'Antilhas 🌴' : 'Antilles 🌴'},
-    {'id': 'IT', 'label': isBr ? 'Itália 🇮🇹' : 'Italie 🇮🇹'},
-    {'id': 'ES', 'label': isBr ? 'Espanha 🇪🇸' : 'Espagne 🇪🇸'},
-    {'id': 'VE', 'label': 'Venezuela & Aruba 🇻🇪'},
-  ];
+  List<Map<String, String>> _getCountryFilters(bool isBr) => isBr
+      ? [
+          {'id': 'BR', 'label': 'Brasil 🇧🇷'},
+          {'id': 'WORLD', 'label': 'Mundo 🌐'},
+          {'id': 'FR', 'label': 'França 🇫🇷'},
+          {'id': 'RE', 'label': 'Ilha Reunião 🇷🇪'},
+          {'id': 'ANT', 'label': 'Antilhas 🌴'},
+          {'id': 'IT', 'label': 'Itália 🇮🇹'},
+          {'id': 'ES', 'label': 'Espanha 🇪🇸'},
+          {'id': 'VE', 'label': 'Venezuela & Aruba 🇻🇪'},
+        ]
+      : [
+          {'id': 'FR', 'label': 'Hexagone 🇫🇷'},
+          {'id': 'RE', 'label': 'La Réunion 🇷🇪'},
+          {'id': 'ANT', 'label': 'Antilles 🌴'},
+          {'id': 'WORLD', 'label': 'Monde 🌐'},
+          {'id': 'BR', 'label': 'Brésil 🇧🇷'},
+          {'id': 'IT', 'label': 'Italie 🇮🇹'},
+          {'id': 'ES', 'label': 'Espagne 🇪🇸'},
+          {'id': 'VE', 'label': 'Venezuela & Aruba 🇻🇪'},
+        ];
 
   List<Map<String, String>> _getFormatFilters(bool isBr) => [
     {'id': 'ALL', 'label': isBr ? 'Todos formatos 🎾' : 'Tous formats 🎾'},
@@ -209,11 +237,11 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
     {'id': 'ALL', 'label': isBr ? 'Todas as categorias 🏆' : 'Toutes catégories 🏆'},
     {'id': 'Sand Series 🌟', 'label': 'Sand Series 🌟'},
     {'id': 'CBT', 'label': 'CBT / Nacional 🇧🇷'},
-    {'id': 'BT 2000 / 400', 'label': 'BT 2000 / 400'},
+    {'id': 'BT 2000 / 400', 'label': 'BT 2000 / 400 / 200'},
     {'id': 'BT 1000', 'label': 'BT 1000'},
     {'id': 'BT 500', 'label': 'BT 500'},
     {'id': 'BT 250', 'label': 'BT 250'},
-    {'id': 'BT 100 / 25', 'label': 'BT 100 / 25'},
+    {'id': 'BT 100 / 25', 'label': 'BT 100 / 50 / 10'},
     {'id': 'Terminés', 'label': isBr ? 'Encerrados 🏁' : 'Terminés 🏁'},
   ];
 
@@ -386,16 +414,15 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
           _selectedCategoryFilter != 'Toutes 🏆' && 
           _selectedCategoryFilter != 'Terminés') {
         if (_selectedCategoryFilter == 'Sand Series 🌟') {
-          if (!t.category.toLowerCase().contains('sand')) return false;
+          final catLow = t.category.toLowerCase();
+          final nameLow = t.name.toLowerCase();
+          if (!catLow.contains('sand') && !catLow.contains('world cup') && !nameLow.contains('tour finals')) return false;
         } else if (_selectedCategoryFilter == 'CBT') {
           if (!t.category.toUpperCase().contains('CBT')) return false;
         } else if (_selectedCategoryFilter == 'BT 2000 / 400') {
-          if (!t.category.contains('2000') && !t.category.contains('400')) return false;
+          if (!RegExp(r'(?:^|\D)(2000|400|200)(?!\d)').hasMatch(t.category)) return false;
         } else if (_selectedCategoryFilter == 'BT 100 / 25') {
-          final has100 = RegExp(r'\b100(?!\d)\b').hasMatch(t.category);
-          final has50 = RegExp(r'\b50(?!\d)\b').hasMatch(t.category);
-          final has25 = RegExp(r'\b25(?!\d)\b').hasMatch(t.category);
-          if (!has100 && !has50 && !has25) return false;
+          if (!RegExp(r'(?:^|\D)(100|50|25|10)(?!\d)').hasMatch(t.category)) return false;
         } else {
           final regex = RegExp(_selectedCategoryFilter + r'(?!\d)');
           if (!regex.hasMatch(t.category)) return false;
@@ -685,8 +712,8 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
                                       ElevatedButton.icon(
                                         onPressed: () {
                                           setState(() {
-                                            _selectedCountryFilter = 'ALL';
-                                            _selectedCategoryFilter = 'Toutes 🏆';
+                                            _selectedCountryFilter = _userDetectedCountry;
+                                            _selectedCategoryFilter = 'ALL';
                                             _searchController.clear();
                                           });
                                           context.read<AppState>().loadTournaments();
@@ -770,10 +797,15 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
     List<String> months = monthsFr;
     if (context != null) {
       final code = AppL10n.code(context);
-      if (code == 'pt' || isBr) months = monthsPt;
-      else if (code == 'en') months = monthsEn;
-      else if (code == 'es') months = monthsEs;
-      else if (code == 'it') months = monthsIt;
+      if (code == 'pt' || isBr) {
+        months = monthsPt;
+      } else if (code == 'en') {
+        months = monthsEn;
+      } else if (code == 'es') {
+        months = monthsEs;
+      } else if (code == 'it') {
+        months = monthsIt;
+      }
     } else if (isBr) {
       months = monthsPt;
     }
@@ -838,27 +870,59 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
     }
 
     String? flag;
-    final locLower = tournament.location.toLowerCase();
-    final countryLower = (tournament.country ?? '').toLowerCase();
-    final nameLower = tournament.name.toLowerCase();
-    if (locLower.contains('italie') || locLower.contains('italy') || countryLower == 'it' || countryLower.contains('italie') || locLower.contains('cervia') || locLower.contains('terracina')) {
+    final locLower = _removeAccents(tournament.location).toLowerCase();
+    final countryLower = _removeAccents(tournament.country ?? '').toLowerCase();
+    final nameLower = _removeAccents(tournament.name).toLowerCase();
+    if (locLower.contains('italie') || locLower.contains('italy') || countryLower == 'it' || countryLower.contains('italie') || locLower.contains('cervia') || locLower.contains('terracina') || locLower.contains('cesena')) {
       flag = '🇮🇹';
-    } else if (locLower.contains('espagne') || locLower.contains('spain') || countryLower == 'es' || countryLower.contains('espagne') || locLower.contains('canaria') || locLower.contains('barcelona')) {
+    } else if (locLower.contains('espagne') || locLower.contains('spain') || countryLower == 'es' || countryLower.contains('espagne') || locLower.contains('canaria') || locLower.contains('barcelona') || locLower.contains('alboraia')) {
       flag = '🇪🇸';
-    } else if (countryLower == 'br' || countryLower.contains('br') || countryLower.contains('brasil') || countryLower.contains('brazil') || locLower.contains('brésil') || locLower.contains('brasil') || locLower.contains('copacabana') || locLower.contains('brasilia') || locLower.contains('cuiaba') || locLower.contains('fortaleza') || locLower.contains('palmas') || locLower.contains('salvador') || locLower.contains('curitiba') || locLower.contains('ceara') || locLower.contains('belo horizonte') || locLower.contains('porto alegre') || locLower.contains('santos') || locLower.contains('campinas') || locLower.contains('vitoria') || nameLower.contains('cbt')) {
+    } else if (countryLower == 'br' || countryLower.contains('bresil') || countryLower.contains('brasil') || countryLower.contains('brazil') || locLower.contains('bresil') || locLower.contains('brasil') || locLower.contains('copacabana') || locLower.contains('brasilia') || locLower.contains('cuiaba') || locLower.contains('fortaleza') || locLower.contains('palmas') || locLower.contains('salvador') || locLower.contains('curitiba') || locLower.contains('ceara') || locLower.contains('belo horizonte') || locLower.contains('porto alegre') || locLower.contains('santos') || locLower.contains('campinas') || locLower.contains('vitoria') || locLower.contains('niteroi') || locLower.contains('xangri') || locLower.contains('aracaju') || locLower.contains('uberaba') || nameLower.contains('cbt')) {
       flag = '🇧🇷';
-    } else if (locLower.contains('venezuela') || locLower.contains('vénézuela') || countryLower == 've' || countryLower.contains('venezuela') || locLower.contains('lecheria') || locLower.contains('margarita') || locLower.contains('puerto cabello')) {
+    } else if (locLower.contains('argentin') || countryLower == 'ar' || countryLower.contains('argentin')) {
+      flag = '🇦🇷';
+    } else if (locLower.contains('chili') || locLower.contains('chile') || countryLower == 'cl' || countryLower.contains('chili') || countryLower.contains('chile')) {
+      flag = '🇨🇱';
+    } else if (locLower.contains('colomb') || countryLower == 'co' || countryLower.contains('colomb')) {
+      flag = '🇨🇴';
+    } else if (locLower.contains('thailand') || countryLower == 'th' || countryLower.contains('thailand')) {
+      flag = '🇹🇭';
+    } else if (locLower.contains('estoni') || countryLower == 'ee' || countryLower.contains('estoni')) {
+      flag = '🇪🇪';
+    } else if (locLower.contains('australi') || countryLower == 'au' || countryLower.contains('australi')) {
+      flag = '🇦🇺';
+    } else if (locLower.contains('hong kong') || countryLower == 'hk' || countryLower.contains('hong kong')) {
+      flag = '🇭🇰';
+    } else if (locLower.contains('etats-unis') || locLower.contains('usa') || countryLower == 'us' || countryLower.contains('etats-unis') || countryLower == 'usa') {
+      flag = '🇺🇸';
+    } else if (locLower.contains('chypre') || locLower.contains('cyprus') || countryLower == 'cy' || countryLower.contains('chypre')) {
+      flag = '🇨🇾';
+    } else if (locLower.contains('lettonie') || locLower.contains('latvia') || countryLower == 'lv' || countryLower.contains('lettonie')) {
+      flag = '🇱🇻';
+    } else if (locLower.contains('japon') || locLower.contains('japan') || countryLower == 'jp' || countryLower.contains('japon')) {
+      flag = '🇯🇵';
+    } else if (locLower.contains('portugal') || countryLower == 'pt' || countryLower.contains('portugal')) {
+      flag = '🇵🇹';
+    } else if (locLower.contains('allemagne') || locLower.contains('germany') || countryLower == 'de' || countryLower.contains('allemagne')) {
+      flag = '🇩🇪';
+    } else if (locLower.contains('maroc') || locLower.contains('morocco') || countryLower == 'ma' || countryLower.contains('maroc')) {
+      flag = '🇲🇦';
+    } else if (locLower.contains('bonaire') || countryLower.contains('bonaire')) {
+      flag = '🇧🇶';
+    } else if (locLower.contains('venezuela') || countryLower == 've' || countryLower.contains('venezuela') || locLower.contains('lecheria') || locLower.contains('margarita') || locLower.contains('puerto cabello')) {
       flag = '🇻🇪';
     } else if (locLower.contains('aruba') || countryLower == 'aw' || countryLower.contains('aruba') || locLower.contains('bushiri')) {
       flag = '🇦🇼';
-    } else if (locLower.contains('saint-martin') || locLower.contains('st martin') || locLower.contains('orientale') || locLower.contains('guadeloupe') || locLower.contains('martinique')) {
+    } else if (locLower.contains('saint-martin') || locLower.contains('st martin') || locLower.contains('orientale') || locLower.contains('guadeloupe') || locLower.contains('martinique') || countryLower.contains('guadeloupe') || countryLower.contains('martinique') || countryLower.contains('saint-martin')) {
       flag = '🌴';
-    } else if (locLower.contains('nouméa') || locLower.contains('noumea')) {
+    } else if (locLower.contains('noumea') || countryLower.contains('nouvelle-caledonie')) {
       flag = '🇳🇨';
-    } else if (locLower.contains('reunion') || locLower.contains('réunion') || countryLower == 're' || countryLower.contains('reunion') || locLower.contains('clotilde') || locLower.contains('paul') || nameLower.contains('brisants')) {
+    } else if (locLower.contains('reunion') || countryLower == 're' || countryLower.contains('reunion') || locLower.contains('clotilde') || locLower.contains('paul') || nameLower.contains('brisants')) {
       flag = '🇷🇪';
-    } else {
+    } else if (countryLower.isEmpty || countryLower == 'france' || countryLower == 'fr' || countryLower.contains('saint-barth') || countryLower.contains('guyane')) {
       flag = '🇫🇷';
+    } else {
+      flag = '🌍';
     }
 
     return GestureDetector(
@@ -932,6 +996,21 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(flag, style: const TextStyle(fontSize: 10)),
+                          ),
+                        ],
+                        if (tournament.isIndoor) ...[
+                          const SizedBox(width: 5),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF10B981).withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.55), width: 0.8),
+                            ),
+                            child: const Text(
+                              "INDOOR",
+                              style: TextStyle(color: Color(0xFF34D399), fontSize: 9.5, fontWeight: FontWeight.w900),
+                            ),
                           ),
                         ],
                         if (tournament.formats.isNotEmpty) ...[
@@ -1116,7 +1195,7 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
                 color: const Color(0xFF16253B),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: _selectedCountryFilter != 'ALL' ? AppColors.gold : Colors.white.withValues(alpha: 0.35),
+                  color: AppColors.gold,
                   width: 1.2,
                 ),
                 boxShadow: [
@@ -1129,7 +1208,7 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
-                  value: countryFilters.any((c) => c['id'] == _selectedCountryFilter) ? _selectedCountryFilter : 'ALL',
+                  value: countryFilters.any((c) => c['id'] == _selectedCountryFilter) ? _selectedCountryFilter : countryFilters.first['id']!,
                   dropdownColor: const Color(0xFF0F172A),
                   icon: const Icon(Icons.arrow_drop_down, color: AppColors.gold, size: 22),
                   isExpanded: true,
@@ -1289,7 +1368,7 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
                               HapticFeedback.lightImpact();
                               setState(() {
                                 _selectedDistanceFilter = 'ALL';
-                                _selectedCountryFilter = 'ALL';
+                                _selectedCountryFilter = _userDetectedCountry;
                                 _selectedCategoryFilter = 'ALL';
                                 _selectedFormatFilter = 'ALL';
                               });

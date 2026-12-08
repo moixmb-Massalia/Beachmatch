@@ -22,6 +22,8 @@ class TournamentModel {
   final String? dotation;
   
   final String? country;
+  final String? circuit;
+  final bool isIndoor;
   final String? clubId;
   final List<String> formats;
   final String? status;
@@ -142,6 +144,13 @@ class TournamentModel {
     return end.isBefore(today);
   }
 
+  bool get isItf =>
+      id.startsWith('ITF_') ||
+      circuit?.toUpperCase() == 'ITF' ||
+      category.toUpperCase().contains('ITF') ||
+      (registrationUrl ?? '').toLowerCase().contains('world.tennis') ||
+      (registrationUrl ?? '').toLowerCase().contains('itftennis');
+
   String get city {
     if (location.isNotEmpty) return location.split(',').first.trim();
     if (club.isNotEmpty) return club;
@@ -167,6 +176,8 @@ class TournamentModel {
     this.scheduleDetails,
     this.dotation,
     this.country,
+    this.circuit,
+    this.isIndoor = false,
     this.clubId,
     this.formats = const ['DH', 'DD'],
     this.status,
@@ -239,6 +250,13 @@ class TournamentModel {
       }
     }
 
+    final rawIndoor = data['isIndoor'];
+    final descLow = (data['description'] ?? '').toString().toLowerCase();
+    final clubLow = (data['club'] ?? data['clubName'] ?? '').toString().toLowerCase();
+    final bool resolvedIndoor = rawIndoor is bool
+        ? rawIndoor
+        : (clubLow.contains('indoor') || descLow.contains('complexe indoor'));
+
     return TournamentModel(
       id: id,
       name: data['name'] ?? data['title'] ?? '',
@@ -258,6 +276,8 @@ class TournamentModel {
       scheduleDetails: data['scheduleDetails'],
       dotation: (data['dotation'] ?? data['prizeMoney'] ?? data['prizes'])?.toString(),
       country: data['country'],
+      circuit: data['circuit']?.toString(),
+      isIndoor: resolvedIndoor,
       clubId: data['clubId'],
       formats: formats,
       status: data['status']?.toString(),
@@ -288,6 +308,8 @@ class TournamentModel {
       if (scheduleDetails != null) 'scheduleDetails': scheduleDetails,
       if (dotation != null) 'dotation': dotation,
       if (country != null) 'country': country,
+      if (circuit != null) 'circuit': circuit,
+      'isIndoor': isIndoor,
       if (latitude != null) 'latitude': latitude,
       if (longitude != null) 'longitude': longitude,
     };

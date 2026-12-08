@@ -887,7 +887,7 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
 
   Widget _buildInnerMatchesStream(AsyncSnapshot<QuerySnapshot> tournamentsSnap) {
     return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance.collection('pro_matches').limit(100).snapshots(),
+      stream: FirebaseFirestore.instance.collection('pro_matches').limit(300).snapshots(),
       builder: (context, matchesSnap) {
         if (matchesSnap.connectionState == ConnectionState.waiting && !matchesSnap.hasData) {
           return const Center(child: CircularProgressIndicator(color: AppColors.gold));
@@ -962,7 +962,11 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
           }
           return status == 'FINISHED' && s.isNotEmpty && s != 'None' && s != 'null' && !s.toUpperCase().contains('EXEMPT');
         }).toList();
-        finishedMatches.sort((a, b) => (b['date'] ?? '').toString().compareTo((a['date'] ?? '').toString()));
+        finishedMatches.sort((a, b) {
+          final cmp = (b['date'] ?? '').toString().compareTo((a['date'] ?? '').toString());
+          if (cmp != 0) return cmp;
+          return (b['time'] ?? '').toString().compareTo((a['time'] ?? '').toString());
+        });
 
         // 🔴 2. MATCHS EN DIRECT
         final liveMatches = filteredMatches
@@ -1433,8 +1437,8 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
       if (parts.isEmpty) continue;
       final s1 = parts[0].trim();
       final s2 = parts.length > 1 ? parts[1].trim() : '';
-      final n1 = int.tryParse(s1) ?? 0;
-      final n2 = int.tryParse(s2) ?? 0;
+      final n1 = int.tryParse(RegExp(r'^\d+').firstMatch(s1)?.group(0) ?? '') ?? 0;
+      final n2 = int.tryParse(RegExp(r'^\d+').firstMatch(s2)?.group(0) ?? '') ?? 0;
 
       final s1Won = n1 > n2;
       final s2Won = n2 > n1;
@@ -1452,14 +1456,22 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
       });
     }
 
-    // Déduction intelligente du vainqueur (si absent de la base de données)
-    int? effectiveWinner = rawWinner;
-    if (effectiveWinner != 1 && effectiveWinner != 2) {
-      if (setsWon1 > setsWon2) {
-        effectiveWinner = 1;
-      } else if (setsWon2 > setsWon1) {
-        effectiveWinner = 2;
-      }
+    // Règle anti-trophée-au-perdant : le vainqueur mathématique des sets prévaut (hors RET / W.O.)
+    final scoreUpper = '${m['score'] ?? ''} ${m['statusNote'] ?? ''}'.toUpperCase();
+    final isRetirementOrWalkover =
+        scoreUpper.contains('RET') ||
+        scoreUpper.contains('W.O') ||
+        RegExp(r'\b(WO|ABD|DEF)\b').hasMatch(scoreUpper);
+
+    int? effectiveWinner;
+    if (!isRetirementOrWalkover && parsedSets.isNotEmpty && setsWon1 != setsWon2) {
+      effectiveWinner = setsWon1 > setsWon2 ? 1 : 2;
+    } else if (rawWinner == 1 || rawWinner == 2) {
+      effectiveWinner = rawWinner;
+    } else if (setsWon1 > setsWon2) {
+      effectiveWinner = 1;
+    } else if (setsWon2 > setsWon1) {
+      effectiveWinner = 2;
     }
 
     final hasScore = parsedSets.isNotEmpty;
@@ -1614,10 +1626,38 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
 
                 // TABLEAU DES SCORES
                 if (hasScore) ...[
-                  // En-tête colonnes S1, S2, STB
+                  // En-tête colonnes S1, S2, STB (+ badge RET/W.O. si abandon)
                   Row(
                     children: [
-                      const Expanded(child: SizedBox()),
+                      Expanded(
+                        child: (isRetirementOrWalkover && type == 'FINISHED')
+                            ? Align(
+                                alignment: Alignment.centerLeft,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: Colors.orangeAccent.withValues(alpha: 0.18),
+                                    borderRadius: BorderRadius.circular(5),
+                                    border: Border.all(
+                                      color: Colors.orangeAccent.withValues(alpha: 0.6),
+                                      width: 0.8,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    scoreUpper.contains('W.O') || RegExp(r'\bWO\b').hasMatch(scoreUpper)
+                                        ? 'W.O.'
+                                        : (scoreUpper.contains('ABD') ? 'ABD' : 'RET'),
+                                    style: const TextStyle(
+                                      color: Colors.orangeAccent,
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: 0.4,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : const SizedBox(),
+                      ),
                       ...parsedSets.map((ps) => Padding(
                         padding: const EdgeInsets.only(left: 6),
                         child: SizedBox(

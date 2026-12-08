@@ -8,6 +8,10 @@
     ],
     "rewrites": [
       {
+        "source": "/tactique/**",
+        "destination": "/tactique/index.html"
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }
@@ -29,6 +33,15 @@
             "value": "0"
           }
         ]
+      },
+      {
+        "source": "/demo-jat/*.@(mp4|jpg)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=86400"
+          }
+        ]
       }
     ]
   },
@@ -39,7 +52,30 @@
   "storage": {
     "rules": "storage.rules"
   },
-  "functions": {
-    "source": "functions"
-  }
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ]
+    },
+    {
+      "source": "functions_tactics",
+      "codebase": "tactics",
+      "runtime": "python312",
+      "ignore": [
+        "venv",
+        ".git",
+        "__pycache__",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ]
+    }
+  ]
 }
