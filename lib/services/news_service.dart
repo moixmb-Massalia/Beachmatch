@@ -5,29 +5,29 @@ class NewsService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   // Stream of news items for automatic live updating
-  Stream<List<NewsItemModel>> getNewsStream() {
-    return _firestore
-        .collection('news')
-        .snapshots()
-        .map((snapshot) {
-          if (snapshot.docs.isEmpty) {
-            return getCuratedNews();
+  Stream<List<NewsItemModel>> getNewsStream() async* {
+    try {
+      await for (final snapshot in _firestore.collection('news').snapshots()) {
+        if (snapshot.docs.isEmpty) {
+          yield getCuratedNews();
+          continue;
+        }
+        final items = snapshot.docs.map((doc) => NewsItemModel.fromMap(doc.data(), doc.id)).toList();
+        items.sort((a, b) {
+          if (a.isLive != b.isLive) return a.isLive ? -1 : 1;
+          if (a.type != b.type) {
+            if (a.type == NewsType.live) return -1;
+            if (b.type == NewsType.live) return 1;
+            if (a.type == NewsType.tutorial) return -1;
+            if (b.type == NewsType.tutorial) return 1;
           }
-          final items = snapshot.docs.map((doc) => NewsItemModel.fromMap(doc.data(), doc.id)).toList();
-          items.sort((a, b) {
-            if (a.isLive != b.isLive) return a.isLive ? -1 : 1;
-            if (a.type != b.type) {
-              if (a.type == NewsType.live) return -1;
-              if (b.type == NewsType.live) return 1;
-              if (a.type == NewsType.tutorial) return -1;
-              if (b.type == NewsType.tutorial) return 1;
-            }
-            return b.publishedAt.compareTo(a.publishedAt);
-          });
-          return items;
-        }).handleError((_) {
-          return getCuratedNews();
+          return b.publishedAt.compareTo(a.publishedAt);
         });
+        yield items;
+      }
+    } catch (_) {
+      yield getCuratedNews();
+    }
   }
 
   // High-quality curated feed with 10+ professional Beach Tennis tutorials and live streams

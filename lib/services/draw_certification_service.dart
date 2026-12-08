@@ -242,7 +242,11 @@ class DrawCertificationService {
                           ),
                           pw.SizedBox(height: 3),
                           pw.Text(
-                            'Sceau d\'intégrité : $certId · Horodatage UTC+2 : $formattedDate',
+                            () {
+                              final offH = DateTime.now().timeZoneOffset.inHours;
+                              final sign = offH >= 0 ? '+' : '';
+                              return 'Sceau d\'intégrité : $certId · Horodatage UTC$sign$offH : $formattedDate';
+                            }(),
                             style: pw.TextStyle(fontSize: 7, color: goldColor, fontWeight: pw.FontWeight.bold),
                           ),
                         ],

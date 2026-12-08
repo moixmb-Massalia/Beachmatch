@@ -267,9 +267,9 @@ class _JatDrawCeremonyScreenState extends State<JatDrawCeremonyScreen> with Sing
       final pouleAPairs = <TournamentPair>[];
       final pouleBPairs = <TournamentPair>[];
 
-      // Têtes de poules selon règles
-      final ts1 = seeds.firstWhere((p) => p.seed == (_invertSeeds ? 2 : 1), orElse: () => seededPairs[0]);
-      final ts2 = seeds.firstWhere((p) => p.seed == (_invertSeeds ? 1 : 2), orElse: () => seededPairs.length > 1 ? seededPairs[1] : seededPairs[0]);
+      // Têtes de poules selon règles (l'inversion éventuelle TS1/TS2 a déjà été appliquée ci-dessus)
+      final ts1 = seeds.firstWhere((p) => p.seed == 1, orElse: () => seededPairs[0]);
+      final ts2 = seeds.firstWhere((p) => p.seed == 2, orElse: () => seededPairs.length > 1 ? seededPairs[1] : seededPairs[0]);
 
       pouleAPairs.add(ts1);
       pouleBPairs.add(ts2);
@@ -307,6 +307,7 @@ class _JatDrawCeremonyScreenState extends State<JatDrawCeremonyScreen> with Sing
         category: widget.categoryKey,
         registeredPairs: orderedPairs,
         numCourts: _numCourts,
+        preserveExistingSeeds: true,
       );
     }
 

@@ -1,6 +1,7 @@
 import '../utils/l10n_helper.dart';
 import 'dart:io';
 import 'dart:ui';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -100,15 +101,20 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
     );
     if (pickedFile == null) return;
 
+    if (!mounted) return;
     setState(() => _isSending = true);
     try {
-      final file = File(pickedFile.path);
       final ext = pickedFile.name.split('.').last;
       final fileName = '${const Uuid().v4()}.$ext';
       final chatRoomId = _chatService.getChatRoomId(currentUserId, widget.otherUser.id);
       final ref = FirebaseStorage.instance.ref().child('chats/$chatRoomId/$fileName');
 
-      await ref.putFile(file);
+      if (kIsWeb) {
+        final bytes = await pickedFile.readAsBytes();
+        await ref.putData(bytes, SettableMetadata(contentType: 'image/$ext'));
+      } else {
+        await ref.putFile(File(pickedFile.path));
+      }
       final downloadUrl = await ref.getDownloadURL();
 
       await _chatService.sendMessage(

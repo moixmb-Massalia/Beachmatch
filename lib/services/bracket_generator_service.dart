@@ -48,6 +48,7 @@ class BracketGeneratorService {
     String category = 'double_mixtes',
     required List<TournamentPair> registeredPairs,
     int numCourts = 4,
+    bool preserveExistingSeeds = false,
   }) {
     if (registeredPairs.isEmpty) {
       return TournamentBracket(
@@ -59,7 +60,9 @@ class BracketGeneratorService {
       );
     }
 
-    final seededPairs = assignSeeds(registeredPairs);
+    final seededPairs = preserveExistingSeeds
+        ? List<TournamentPair>.from(registeredPairs)
+        : assignSeeds(registeredPairs);
     final bracketSize = getBracketSize(seededPairs.length);
     final roundsCount = (log(bracketSize) / ln2).round();
 
@@ -209,14 +212,49 @@ class BracketGeneratorService {
       }
     } else {
       // Placement générique FFT
-      if (seedMap.containsKey(2)) r0Slots[0] = seedMap[2];
-      if (seedMap.containsKey(1)) r0Slots[bracketSize - 1] = seedMap[1];
+      final placedSeedKeys = <int>{};
+      if (seedMap.containsKey(2)) {
+        r0Slots[0] = seedMap[2];
+        placedSeedKeys.add(2);
+      }
+      if (seedMap.containsKey(1)) {
+        r0Slots[bracketSize - 1] = seedMap[1];
+        placedSeedKeys.add(1);
+      }
 
       if (bracketSize >= 8) {
         final posQuartHaut = (bracketSize ~/ 2) - 1;
         final posQuartBas = bracketSize ~/ 2;
-        if (seedMap.containsKey(4)) r0Slots[posQuartHaut] = seedMap[4];
-        if (seedMap.containsKey(3)) r0Slots[posQuartBas] = seedMap[3];
+        if (seedMap.containsKey(4)) {
+          r0Slots[posQuartHaut] = seedMap[4];
+          placedSeedKeys.add(4);
+        }
+        if (seedMap.containsKey(3)) {
+          r0Slots[posQuartBas] = seedMap[3];
+          placedSeedKeys.add(3);
+        }
+      }
+
+      if (bracketSize >= 16) {
+        final eighthAnchors = <int, int>{
+          5: (bracketSize ~/ 4) - 1,
+          6: bracketSize ~/ 4,
+          7: (3 * bracketSize ~/ 4) - 1,
+          8: 3 * bracketSize ~/ 4,
+        };
+        for (final entry in eighthAnchors.entries) {
+          if (seedMap.containsKey(entry.key) && r0Slots[entry.value] == null) {
+            r0Slots[entry.value] = seedMap[entry.key];
+            placedSeedKeys.add(entry.key);
+          }
+        }
+      }
+
+      // Filet de sécurité : toute tête de série non placée rejoint les paires à placer
+      for (final entry in seedMap.entries) {
+        if (!placedSeedKeys.contains(entry.key)) {
+          unseeded.insert(0, entry.value);
+        }
       }
 
       int numByes = bracketSize - seededPairs.length;

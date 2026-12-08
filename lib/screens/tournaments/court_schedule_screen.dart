@@ -151,8 +151,8 @@ class _CourtScheduleScreenState extends State<CourtScheduleScreen> {
         _customRotationTimes = Map.from(activePreset.customRotationTimes);
         _customMatchRotations = Map.from(activePreset.customMatchRotations);
         _customMatchCourts = Map.from(activePreset.customMatchCourts);
-      } else if (presetsList.isEmpty) {
-        // Enregistrer la première répartition automatiquement
+      } else if (presetsList.isEmpty && widget.isAuthorized) {
+        // Enregistrer la première répartition automatiquement (JAT/Admin uniquement)
         final newDoc = FirebaseFirestore.instance
             .collection('tournaments')
             .doc(widget.tournament.id)
@@ -627,6 +627,7 @@ class _CourtScheduleScreenState extends State<CourtScheduleScreen> {
   List<Map<String, dynamic>> _generateGenericPreviewRotations() {
     final List<Map<String, dynamic>> rotations = [];
     final catsList = _selectedCategories.toList();
+    if (catsList.isEmpty) return rotations;
 
     for (int r = 0; r < 4; r++) {
       final timeStr = _formatRotationTime(r);

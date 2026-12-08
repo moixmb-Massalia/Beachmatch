@@ -33,8 +33,8 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<AppState>().currentUser;
-    final isBr = (user?.isBrazilian == true) || (Localizations.localeOf(context).languageCode == 'pt');
+    final appState = context.watch<AppState>();
+    final user = appState.currentUser;
     if (user == null) {
       return Scaffold(
         backgroundColor: const Color(0xFF0F141E),
@@ -50,9 +50,48 @@ class ProfileScreen extends StatelessWidget {
               : null,
           title: const Text("Profil", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         ),
-        body: const Center(
-          child: CircularProgressIndicator(color: AppColors.coral),
-        ),
+        body: appState.isLoading
+            ? const Center(child: CircularProgressIndicator(color: AppColors.coral))
+            : Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(28),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.person_outline_rounded, color: AppColors.gold, size: 56),
+                      const SizedBox(height: 16),
+                      Text(
+                        AppL10n.tr(
+                          context,
+                          fr: "Connectez-vous pour accéder à votre profil",
+                          en: "Sign in to access your profile",
+                          pt: "Faça login para acessar seu perfil",
+                          es: "Inicia sesión para acceder a tu perfil",
+                          it: "Accedi per visualizzare il tuo profilo",
+                        ),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 20),
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen()));
+                        },
+                        icon: const Icon(Icons.login_rounded, color: Colors.black),
+                        label: Text(
+                          AppL10n.tr(context, fr: "Se connecter", en: "Sign in", pt: "Entrar", es: "Iniciar sesión", it: "Accedi"),
+                          style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w800),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.gold,
+                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
       );
     }
 
@@ -897,24 +936,25 @@ class ProfileScreen extends StatelessWidget {
     final isBr = _isBr(context, user);
     final firebaseEmail = FirebaseAuth.instance.currentUser?.email?.toLowerCase().trim() ?? '';
 
-    return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance.collection('clubs').snapshots(),
+    final clubsCol = FirebaseFirestore.instance.collection('clubs');
+    final future = Future.wait<QuerySnapshot>([
+      clubsCol.where('adminId', isEqualTo: user.id).limit(1).get(),
+      if (firebaseEmail.isNotEmpty)
+        clubsCol.where('presidentEmails', arrayContains: firebaseEmail).limit(1).get(),
+    ]);
+
+    return FutureBuilder<List<QuerySnapshot>>(
+      future: future,
       builder: (context, snapshot) {
         if (!snapshot.hasData) return const SizedBox.shrink();
 
-        final presidentClubs = snapshot.data!.docs
-            .map((doc) => ClubModel.fromMap(doc.data() as Map<String, dynamic>, doc.id))
-            .where((club) {
-              final hasAdminId = club.adminId.isNotEmpty && club.adminId == user.id;
-              final hasEmail = firebaseEmail.isNotEmpty &&
-                  club.presidentEmails.map((e) => e.toLowerCase().trim()).contains(firebaseEmail);
-              return hasAdminId || hasEmail;
-            })
-            .toList();
+        final docs = <QueryDocumentSnapshot>[];
+        for (final snap in snapshot.data!) {
+          docs.addAll(snap.docs);
+        }
+        if (docs.isEmpty) return const SizedBox.shrink();
 
-        if (presidentClubs.isEmpty) return const SizedBox.shrink();
-
-        final myClub = presidentClubs.first;
+        final myClub = ClubModel.fromMap(docs.first.data() as Map<String, dynamic>, docs.first.id);
 
         return Padding(
           padding: const EdgeInsets.only(bottom: 20),
@@ -1703,7 +1743,7 @@ class ProfileScreen extends StatelessWidget {
           const Divider(color: Colors.white12, height: 24),
           const Center(
             child: Text(
-              "BeachMatch v1.0.0 · Build 2026.09",
+              "BeachMatch Tennis",
               style: TextStyle(color: Colors.white38, fontSize: 12, fontWeight: FontWeight.w500),
             ),
           ),

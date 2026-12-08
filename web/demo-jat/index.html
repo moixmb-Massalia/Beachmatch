@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cockpit JAT BeachMatch — Démo Officielle (58 s)</title>
+  <meta name="description" content="Pilotez vos tournois FFT de Beach Tennis depuis votre téléphone : import 1 clic, tirage Serpentine, PV PDF horodaté, rotations terrains et export MOJA. 100 % gratuit pour les JAT, clubs et Ligues.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Cockpit JAT BeachMatch — Démo Officielle (58 s)">
+  <meta property="og:description" content="Pilotez vos tournois FFT depuis votre téléphone : import 1 clic, tirage Serpentine, PV PDF, rotations en direct et export MOJA.">
+  <meta property="og:image" content="https://beach-tennis-216f4.web.app/demo-jat/poster.jpg">
+  <meta property="og:url" content="https://beach-tennis-216f4.web.app/demo-jat">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 15%, #1E293B 0%, #0F172A 65%, #020617 100%);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 980px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1.5px solid rgba(245, 158, 11, 0.35);
+      border-radius: 28px;
+      padding: 32px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 36px rgba(245, 158, 11, 0.14);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: center;
+      animation: fadeIn 0.4s ease-out;
+    }
+    @media (min-width: 860px) {
+      .shell {
+        grid-template-columns: minmax(290px, 340px) 1fr;
+        padding: 38px 42px;
+        gap: 44px;
+      }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .phone-wrap {
+      display: flex;
+      justify-content: center;
+    }
+    .phone-frame {
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 9 / 16;
+      max-height: 78vh;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #020617;
+      border: 2px solid rgba(245, 158, 11, 0.45);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 24px rgba(245, 158, 11, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #020617;
+    }
+    .info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.28);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      color: #FBBF24;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+    h1 {
+      font-size: clamp(26px, 3.2vw, 34px);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #FFFFFF 35%, #F59E0B 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      font-size: 15px;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 22px;
+    }
+    .features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 26px;
+      width: 100%;
+    }
+    .features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 11px 14px;
+    }
+    .dot {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #FBBF24;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      width: 100%;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 520px) {
+      .btn-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-radius: 15px;
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-apple {
+      background: #FFFFFF;
+      color: #000000;
+      box-shadow: 0 4px 14px rgba(255, 255, 255, 0.18);
+    }
+    .btn-apple:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.32);
+    }
+    .btn-google {
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+    }
+    .btn-google:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.42);
+    }
+    .dl-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.65);
+      text-decoration: none;
+      margin-bottom: 16px;
+      transition: color 0.15s ease;
+    }
+    .dl-link:hover {
+      color: #FBBF24;
+    }
+    .disclaimer {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.5);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 14px;
+      width: 100%;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="phone-wrap">
+      <div class="phone-frame">
+        <video controls playsinline preload="metadata" poster="poster.jpg">
+          <source src="demo-jat.mp4" type="video/mp4">
+          Votre navigateur ne supporte pas la lecture vidéo HTML5.
+        </video>
+      </div>
+    </div>
+
+    <div class="info">
+      <div class="brand-row">
+        <img src="../icons/Icon-512.png" alt="Logo BeachMatch Tennis" class="logo" onerror="this.src='../favicon.png'">
+        <span class="pill">DÉMO OFFICIELLE · 58 SEC</span>
+      </div>
+
+      <h1>Cockpit JAT BeachMatch</h1>
+      <p class="subtitle">Pilotez vos tournois FFT depuis votre téléphone — 100 % gratuit pour les JAT, les clubs et les Ligues.</p>
+
+      <ul class="features">
+        <li>
+          <span class="dot">1</span>
+          <span><strong>Import rapide des paires</strong> — copier-coller Excel / Ten'Up, calcul du poids et classements FFT automatiques.</span>
+        </li>
+        <li>
+          <span class="dot">2</span>
+          <span><strong>Tirage Serpentine FFT</strong> — placement réglementaire et PV officiel horodaté en PDF.</span>
+        </li>
+        <li>
+          <span class="dot">3</span>
+          <span><strong>Tableaux, terrains &amp; rotations en direct</strong> — affichés en temps réel sur le téléphone des joueurs.</span>
+        </li>
+        <li>
+          <span class="dot">4</span>
+          <span><strong>Export MOJA</strong> en fin de tournoi &amp; <strong>accès JAT sécurisé</strong> (activé sur demande).</span>
+        </li>
+      </ul>
+
+      <div class="btn-row">
+        <a href="https://apps.apple.com/app/beachmatch-tennis/id6828378600" class="btn btn-apple" target="_blank" rel="noopener">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.62-.75 1.04-1.8 0.92-2.85-.9.04-1.99.6-2.64 1.35-.57.65-1.07 1.72-.94 2.74 1 .08 2.03-.49 2.66-1.24z"/>
+          </svg>
+          <span>App Store (iOS)</span>
+        </a>
+
+        <a href="https://play.google.com/store/apps/details?id=com.beachmatch.app" class="btn btn-google" target="_blank" rel="noopener">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M3.609 1.814L13.793 12 3.61 22.186c-.37-.367-.61-.88-.61-1.468V3.282c0-.588.24-1.101.609-1.468zm11.605 11.605l2.428-2.429-10.74-6.2 8.312 8.629zm0-2.838l-8.312 8.629 10.74-6.2-2.428-2.429zM18.82 9.61l-2.42 1.39 2.42 1.39 3.03-1.75c.42-.24.69-.69.69-1.18 0-.49-.27-.94-.69-1.18l-3.03-1.75z"/>
+          </svg>
+          <span>Google Play (Android)</span>
+        </a>
+      </div>
+
+      <a href="demo-jat.mp4" download="BeachMatch_Cockpit_JAT_Demo.mp4" class="dl-link">
+        Télécharger la vidéo (.mp4)
+      </a>
+
+      <p class="disclaimer">
+        Module Cockpit JAT strictement réservé aux Juges-Arbitres accrédités · 100 % gratuit
+      </p>
+    </div>
+  </main>
+</body>
+</html>

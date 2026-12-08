@@ -7,10 +7,20 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.email == 'moixmb@gmail.com';
     }
 
+    // Helper: vérifie si l'email de l'utilisateur figure dans l'annuaire officiel preauthorized_jats
+    function isPreauthorizedJat() {
+      return request.auth != null && (
+        request.auth.token.email == 'massalbrice@gmail.com' ||
+        (request.auth.token.email != null &&
+         exists(/databases/$(database)/documents/preauthorized_jats/$(request.auth.token.email)))
+      );
+    }
+
     // Helper: vérifie si l'utilisateur est un JAT accrédité ou l'admin
     function isJatOrAdmin() {
       return request.auth != null && (
         isAdmin() ||
+        isPreauthorizedJat() ||
         (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isReferee == true)
       );
@@ -36,10 +46,37 @@ service cloud.firestore {
 
     // UTILISATEURS
     // Lecture par tout utilisateur connecté (pour voir les profils publics)
-    // Écriture uniquement sur son propre document
+    // Écriture uniquement sur son propre document sans escalade de privilèges (isAdmin / isReferee)
     match /users/{userId} {
       allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null && (
+        isAdmin() || (
+          request.auth.uid == userId &&
+          !('isAdmin' in request.resource.data && request.resource.data.isAdmin == true) &&
+          (isPreauthorizedJat() || !('isReferee' in request.resource.data && request.resource.data.isReferee == true))
+        )
+      );
+      allow update: if request.auth != null && (
+        isAdmin() || (
+          request.auth.uid == userId &&
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['isAdmin']) &&
+          (isPreauthorizedJat() || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['isReferee']))
+        )
+      );
+      allow delete: if request.auth != null && (request.auth.uid == userId || isAdmin());
+    }
+
+    // JATS PRÉ-AUTORISÉS
+    match /preauthorized_jats/{email} {
+      allow read: if request.auth != null && (isAdmin() || request.auth.token.email == email);
+      allow write: if isAdmin();
+    }
+
+    // NOTIFICATIONS JAT (rappels J-1)
+    match /jat_notifications/{docId} {
+      allow read: if request.auth != null && (isAdmin() || resource.data.userId == request.auth.uid);
+      allow create, update: if isJatOrAdmin();
+      allow delete: if isAdmin();
     }
 
     // MATCHS
@@ -58,15 +95,14 @@ service cloud.firestore {
     }
 
     // CHATS (messagerie privée et groupes)
-    // Lecture : l'utilisateur doit faire partie du tableau 'users'
     match /chats/{chatId} {
-      allow read, write: if request.auth != null;
+      allow read, create, update: if request.auth != null;
+      allow delete: if isAdmin();
     }
 
     match /chats/{chatId}/messages/{messageId} {
-      // Pour lire/écrire un message, il faut faire partie des participants (users) du parent chat
-      // Pour éviter de bloquer, on permet la lecture et création si auth!=null. 
-      allow read, write: if request.auth != null;
+      allow read, create, update: if request.auth != null;
+      allow delete: if request.auth != null && (isAdmin() || resource.data.senderId == request.auth.uid);
     }
 
     // SIGNALEMENTS
@@ -97,7 +133,7 @@ service cloud.firestore {
       match /bracket/{bracketId} {
         allow read: if true;
         allow create: if isJatOrAdmin();
-        allow delete: if isAdmin();
+        allow delete: if isJatOrAdmin();
         allow update: if isJatOrAdmin() && (
           !('mainMatches' in resource.data) ||
           !('mainMatches' in request.resource.data) ||
@@ -109,7 +145,7 @@ service cloud.firestore {
       match /brackets/{bracketId} {
         allow read: if true;
         allow create: if isJatOrAdmin();
-        allow delete: if isAdmin();
+        allow delete: if isJatOrAdmin();
         allow update: if isJatOrAdmin() && (
           !('mainMatches' in resource.data) ||
           !('mainMatches' in request.resource.data) ||
@@ -134,7 +170,9 @@ service cloud.firestore {
       }
 
       match /bets/{betId} {
-        allow read, write: if request.auth != null;
+        allow read: if request.auth != null;
+        allow create: if request.auth != null && (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid);
+        allow update, delete: if request.auth != null && (isAdmin() || !('userId' in resource.data) || resource.data.userId == request.auth.uid);
       }
     }
 
@@ -179,15 +217,21 @@ service cloud.firestore {
     // Lecture libre pour tous (y compris les utilisateurs invités sans compte)
     match /clubs/{clubId} {
       allow read: if true;
-      allow write: if request.auth != null; // On permet aux users de s'ajouter aux membres (memberIds)
+      allow create, update: if request.auth != null;
+      allow delete: if isAdmin();
     }
 
     // PUBLICATIONS DE CLUBS
     // Lecture libre pour tous
-    // Écriture : réservée aux membres connectés
+    // Création : membres connectés ; modification/suppression : auteur ou admin
     match /club_posts/{postId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth != null && (
+        isAdmin() ||
+        ('authorId' in resource.data && resource.data.authorId == request.auth.uid) ||
+        ('userId' in resource.data && resource.data.userId == request.auth.uid)
+      );
     }
 
     // BEACHSCORE WORLD TOUR (ITF / FFT PRO TOURNAMENTS & MATCHES)

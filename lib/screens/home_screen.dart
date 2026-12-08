@@ -792,7 +792,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Text(
                               AppL10n.tr(
@@ -810,7 +813,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                 letterSpacing: 0.8,
                               ),
                             ),
-                            const SizedBox(width: 6),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                               decoration: BoxDecoration(
@@ -829,8 +831,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 style: const TextStyle(color: Colors.redAccent, fontSize: 8, fontWeight: FontWeight.w900),
                               ),
                             ),
-                            if (hasMultiple) ...[
-                              const SizedBox(width: 6),
+                            if (hasMultiple)
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                 decoration: BoxDecoration(
@@ -850,7 +851,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                   style: const TextStyle(color: AppColors.gold, fontSize: 8, fontWeight: FontWeight.w900),
                                 ),
                               ),
-                            ],
                           ],
                         ),
                         const SizedBox(height: 2),
@@ -1120,7 +1120,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           id: 'sandbox_jat_${user?.id ?? "demo"}',
                           name: "Tableau Démo & Entraînement JAT",
                           club: (user?.clubName != null && user!.clubName!.isNotEmpty) ? user.clubName! : "Club Beach Tennis",
-                          location: (user?.location != null && user!.location!.isNotEmpty) ? user.location! : "France",
+                          location: (user != null && user.location.isNotEmpty) ? user.location : "France",
                           dateString: "Aujourd'hui",
                           distance: 0.0,
                           category: "BT250",

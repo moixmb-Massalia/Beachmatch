@@ -178,62 +178,78 @@ class HomeRadarCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        const PulsingRadarDot(
-                          color: Color(0xFF00D2FF), // Bleu vibrant vivant
-                          size: 10,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          AppL10n.tr(
-                            context,
-                            fr: "RADAR DES TERRAINS",
-                            en: "COURTS RADAR",
-                            pt: "RADAR DE QUADRAS & ARENAS",
-                            es: "RADAR DE PISTAS",
-                            it: "RADAR CAMPI",
+                    Flexible(
+                      flex: 5,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const PulsingRadarDot(
+                            color: Color(0xFF00D2FF), // Bleu vibrant vivant
+                            size: 10,
                           ),
-                          style: const TextStyle(
-                            color: AppColors.gold,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1.2,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                    GestureDetector(
-                      onTap: showGpsAction
-                          ? () async {
-                              await context.read<AppState>().refreshLocation();
-                            }
-                          : null,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: showGpsAction ? AppColors.coral.withValues(alpha: 0.3) : Colors.white.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(12),
-                          border: showGpsAction ? Border.all(color: AppColors.coral, width: 1) : null,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              showGpsAction ? Icons.my_location_rounded : Icons.near_me,
-                              color: showGpsAction ? AppColors.coral : Colors.white70,
-                              size: 12,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              locationLabel,
-                              style: TextStyle(
-                                color: showGpsAction ? AppColors.gold : Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              AppL10n.tr(
+                                context,
+                                fr: "RADAR DES TERRAINS",
+                                en: "COURTS RADAR",
+                                pt: "RADAR DE QUADRAS & ARENAS",
+                                es: "RADAR DE PISTAS",
+                                it: "RADAR CAMPI",
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppColors.gold,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 1.0,
+                                fontSize: 11.5,
                               ),
                             ),
-                          ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      flex: 5,
+                      child: GestureDetector(
+                        onTap: showGpsAction
+                            ? () async {
+                                await context.read<AppState>().refreshLocation();
+                              }
+                            : null,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: showGpsAction ? AppColors.coral.withValues(alpha: 0.3) : Colors.white.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(12),
+                            border: showGpsAction ? Border.all(color: AppColors.coral, width: 1) : null,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                showGpsAction ? Icons.my_location_rounded : Icons.near_me,
+                                color: showGpsAction ? AppColors.coral : Colors.white70,
+                                size: 12,
+                              ),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  locationLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: showGpsAction ? AppColors.gold : Colors.white,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

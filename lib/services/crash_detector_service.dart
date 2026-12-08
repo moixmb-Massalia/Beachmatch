@@ -78,7 +78,7 @@ class CrashDetectorService {
       'context': context ?? 'Général',
       'library': library,
       'platform': kIsWeb ? 'web' : defaultTargetPlatform.name,
-      'version': '1.0.90+190',
+      'version': '1.0.114+215',
       'status': 'NEW',
     };
 
@@ -103,7 +103,9 @@ class CrashDetectorService {
 
   /// Widget élégant de récupération en cas d'erreur inattendue de rendu
   static Widget _buildRecoveryWidget(FlutterErrorDetails details) {
-    return Container(
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Container(
       margin: const EdgeInsets.all(8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
@@ -144,6 +146,7 @@ class CrashDetectorService {
             ),
           ],
         ),
+      ),
       ),
     );
   }

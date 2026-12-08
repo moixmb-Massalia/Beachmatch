@@ -482,6 +482,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           TextButton(
                             onPressed: () {
                               context.read<AppState>().skipOnboarding();
+                              Navigator.of(context).pushAndRemoveUntil(
+                                MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+                                (route) => false,
+                              );
                             },
                             child: Text(
                               lang == 'pt' ? "Pular por enquanto" : (lang == 'en' ? "Skip for now" : "Passer cette étape pour l'instant"),

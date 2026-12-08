@@ -15,6 +15,20 @@
       ]
     },
     {
+      "collectionGroup": "fft_rankings",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "gender",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "searchTokens",
+          "arrayConfig": "CONTAINS"
+        }
+      ]
+    },
+    {
       "collectionGroup": "itf_rankings",
       "queryScope": "COLLECTION",
       "fields": [

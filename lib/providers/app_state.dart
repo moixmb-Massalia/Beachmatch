@@ -100,10 +100,8 @@ class AppState extends ChangeNotifier {
               return;
             }
             final bool hasCompleted = data['onboardingCompleted'] == true || data['onboardingSkipped'] == true;
-            final bool hasLicence = (data['licenceNumber'] != null && (data['licenceNumber'] as String).trim().isNotEmpty);
-            if (!hasCompleted && !hasLicence) {
-              _needsOnboarding = true;
-            }
+            final bool hasLicence = (data['licenceNumber'] != null && data['licenceNumber'].toString().trim().isNotEmpty);
+            _needsOnboarding = !hasCompleted && !hasLicence;
             if (!kIsWeb) {
               await _updateFCMToken();
             }
@@ -158,6 +156,7 @@ class AppState extends ChangeNotifier {
           _tokenRefreshSub?.cancel();
           _tokenRefreshSub = null;
           _currentUser = null;
+          _needsOnboarding = false;
           _isLoading = false;
           notifyListeners();
         }
@@ -803,6 +802,7 @@ class AppState extends ChangeNotifier {
           "Basta responder diretamente aqui neste chat oficial da nossa equipe. Bom jogo e nos vemos na areia! ☀️🏖️🎾";
 
       await FirebaseFirestore.instance.collection('chats').doc(chatId).set({
+        'users': [user.id, 'beachmatch_support'],
         'participants': [user.id, 'beachmatch_support'],
         'participantNames': {
           user.id: user.displayName,
@@ -814,6 +814,7 @@ class AppState extends ChangeNotifier {
         },
         'lastMessage': welcomeMessage,
         'lastMessageSenderId': 'beachmatch_support',
+        'lastTimestamp': FieldValue.serverTimestamp(),
         'updatedAt': FieldValue.serverTimestamp(),
         'unreadBy': [user.id],
         'isSupportChat': true,
@@ -1035,7 +1036,7 @@ class AppState extends ChangeNotifier {
     
     if (clubId != null) {
       await FirebaseFirestore.instance.collection('clubs').doc(clubId).update({
-        'membersIds': FieldValue.arrayUnion([_currentUser!.id]),
+        'memberIds': FieldValue.arrayUnion([_currentUser!.id]),
       }).catchError((_) {});
     } else if (_currentUser!.isBrazilian) {
       _smartMatchBrazilianPlayerArena();
@@ -1139,6 +1140,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> logout() async {
     _currentUser = null;
+    _needsOnboarding = false;
     _isLoading = false;
     if (!kIsWeb) {
       try {
@@ -1437,7 +1439,7 @@ class AppState extends ChangeNotifier {
 
           if (newClubId != null) {
             await FirebaseFirestore.instance.collection('clubs').doc(newClubId).update({
-              'membersIds': FieldValue.arrayUnion([_currentUser!.id])
+              'memberIds': FieldValue.arrayUnion([_currentUser!.id])
             }).catchError((_) {});
           }
           notifyListeners();
@@ -1496,7 +1498,7 @@ class AppState extends ChangeNotifier {
         }, SetOptions(merge: true));
 
         await FirebaseFirestore.instance.collection('clubs').doc(matchedClubId).update({
-          'membersIds': FieldValue.arrayUnion([_currentUser!.id]),
+          'memberIds': FieldValue.arrayUnion([_currentUser!.id]),
         }).catchError((_) {});
 
         notifyListeners();
@@ -1545,20 +1547,7 @@ class AppState extends ChangeNotifier {
     final updatedFriends = List<String>.from(_currentUser!.friendsIds)..add(friendId);
     
     // Optimistic update
-    _currentUser = UserModel(
-      id: _currentUser!.id,
-      displayName: _currentUser!.displayName,
-      location: _currentUser!.location,
-      level: _currentUser!.level,
-      eloScore: 0,
-      isPremium: _currentUser!.isPremium,
-      createdAt: _currentUser!.createdAt,
-      photoUrl: _currentUser!.photoUrl,
-      licenceNumber: _currentUser!.licenceNumber,
-      hasSeenTutorial: _currentUser!.hasSeenTutorial,
-      fcmToken: _currentUser!.fcmToken,
-      friendsIds: updatedFriends,
-    );
+    _currentUser = _currentUser!.copyWith(friendsIds: updatedFriends);
     notifyListeners();
 
     await FirebaseFirestore.instance.collection('users').doc(_currentUser!.id).update({
@@ -1573,20 +1562,7 @@ class AppState extends ChangeNotifier {
     final updatedFriends = List<String>.from(_currentUser!.friendsIds)..remove(friendId);
     
     // Optimistic update
-    _currentUser = UserModel(
-      id: _currentUser!.id,
-      displayName: _currentUser!.displayName,
-      location: _currentUser!.location,
-      level: _currentUser!.level,
-      eloScore: 0,
-      isPremium: _currentUser!.isPremium,
-      createdAt: _currentUser!.createdAt,
-      photoUrl: _currentUser!.photoUrl,
-      licenceNumber: _currentUser!.licenceNumber,
-      hasSeenTutorial: _currentUser!.hasSeenTutorial,
-      fcmToken: _currentUser!.fcmToken,
-      friendsIds: updatedFriends,
-    );
+    _currentUser = _currentUser!.copyWith(friendsIds: updatedFriends);
     notifyListeners();
 
     await FirebaseFirestore.instance.collection('users').doc(_currentUser!.id).update({
@@ -1638,8 +1614,8 @@ class AppState extends ChangeNotifier {
     if (_currentUser == null || _isJoiningMatch) return;
     
     // Check locally first to avoid unnecessary writes
-    final match = _matches.firstWhere((m) => m.id == matchId);
-    if (match.participantsIds.contains(_currentUser!.id)) return;
+    final matchIdx = _matches.indexWhere((m) => m.id == matchId);
+    if (matchIdx != -1 && _matches[matchIdx].participantsIds.contains(_currentUser!.id)) return;
     
     _isJoiningMatch = true;
     notifyListeners();
@@ -1688,7 +1664,9 @@ class AppState extends ChangeNotifier {
   
   Future<void> cancelMatch(String matchId) async {
     if (_currentUser == null) return;
-    final match = _matches.firstWhere((m) => m.id == matchId);
+    final matchIdx = _matches.indexWhere((m) => m.id == matchId);
+    if (matchIdx == -1) return;
+    final match = _matches[matchIdx];
     if (match.hostId != _currentUser!.id) return; // Only host can cancel
     
     // Optimistic update
@@ -1716,6 +1694,10 @@ class AppState extends ChangeNotifier {
       targetLevel: match.targetLevel,
       maxPlayers: match.maxPlayers,
       participantsIds: updatedParticipants,
+      isPrivate: match.isPrivate,
+      description: match.description,
+      pixKey: match.pixKey,
+      courtCost: match.courtCost,
     );
     notifyListeners();
 
@@ -1780,7 +1762,7 @@ class AppState extends ChangeNotifier {
       // Country filter
       if (_selectedCourtCountry == 'FR') {
         final ctry = c.country.toLowerCase();
-        if (ctry != 'france' && !ctry.contains('reunion') && !ctry.contains('réunion') && !ctry.contains('guadeloupe') && !ctry.contains('martinique') && !ctry.contains('caledonie') && !ctry.contains('calédonie')) return false;
+        if (ctry != 'france' && ctry != 'fr' && !ctry.contains('reunion') && !ctry.contains('réunion') && !ctry.contains('guadeloupe') && !ctry.contains('martinique') && !ctry.contains('caledonie') && !ctry.contains('calédonie')) return false;
       } else if (_selectedCourtCountry == 'ES') {
         if (!c.country.toLowerCase().contains('espagne') && !c.country.toLowerCase().contains('spain')) return false;
       } else if (_selectedCourtCountry == 'IT') {
@@ -2066,10 +2048,22 @@ class AppState extends ChangeNotifier {
     
     if (isSubscribed) {
       currentCourts.remove(courtId);
-      await FirebaseMessaging.instance.unsubscribeFromTopic('court_$courtId');
+      if (!kIsWeb) {
+        try {
+          await FirebaseMessaging.instance.unsubscribeFromTopic('court_$courtId');
+        } catch (e) {
+          debugPrint("Erreur unsubscribeFromTopic: $e");
+        }
+      }
     } else {
       currentCourts.add(courtId);
-      await FirebaseMessaging.instance.subscribeToTopic('court_$courtId');
+      if (!kIsWeb) {
+        try {
+          await FirebaseMessaging.instance.subscribeToTopic('court_$courtId');
+        } catch (e) {
+          debugPrint("Erreur subscribeToTopic: $e");
+        }
+      }
     }
     
     _currentUser = _currentUser!.copyWith(subscribedCourts: currentCourts);

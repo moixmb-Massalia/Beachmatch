@@ -41,7 +41,7 @@ exports.verifyLicence = onCall({ region: "europe-west1", invoker: "public" }, as
       elo: playerData.elo ? playerData.elo.toString() : "0",
       club: playerData.club || "Inconnu",
       licenceNumber: licenceNumber,
-      ranking: (playerData.ranking || playerData.level || "NC").toString()
+      ranking: (playerData.rank || playerData.ranking || playerData.level || "NC").toString()
     };
 
     logger.info("Données récupérées avec succès:", responseData);
@@ -469,7 +469,7 @@ exports.onNewMessage = onDocumentCreated({
         const chunkSize = 500;
         for (let i = 0; i < messages.length; i += chunkSize) {
           const chunk = messages.slice(i, i + chunkSize);
-          await admin.messaging().sendAll(chunk);
+          await admin.messaging().sendEach(chunk);
         }
         logger.info(`Notification groupe (${notifType}) envoyée à ${messages.length} joueurs pour ${chatId}`);
       }
@@ -881,44 +881,55 @@ exports.confirmMatchScore = onCall({ region: "europe-west1" }, async (request) =
   }
 
   const matchRef = db.collection("matches").doc(matchId);
-  const matchDoc = await matchRef.get();
+  const uniqueRequested = [...new Set(presentUserIds.filter((id) => typeof id === "string" && id.trim().length > 0))];
 
-  if (!matchDoc.exists) {
-    throw new Error("Le match n'existe pas.");
-  }
+  const validPresentIds = await db.runTransaction(async (tx) => {
+    const matchDoc = await tx.get(matchRef);
+    if (!matchDoc.exists) {
+      throw new Error("Le match n'existe pas.");
+    }
 
-  const matchData = matchDoc.data();
-  
-  if (matchData.hostId !== uid) {
-    throw new Error("Seul le créateur du match peut valider les scores.");
-  }
+    const matchData = matchDoc.data();
+    if (matchData.hostId !== uid) {
+      throw new Error("Seul le créateur du match peut valider les scores.");
+    }
+    if (matchData.status === "completed") {
+      throw new Error("Ce match a déjà été validé.");
+    }
 
-  if (matchData.status === "completed") {
-    throw new Error("Ce match a déjà été validé.");
-  }
+    const allowedParticipants = new Set(Array.isArray(matchData.participantsIds) ? matchData.participantsIds : []);
+    allowedParticipants.add(matchData.hostId);
+    const filteredIds = uniqueRequested.filter((id) => allowedParticipants.has(id));
 
-  const batch = db.batch();
-  
-  // Update match status
-  batch.update(matchRef, {
-    status: "completed",
-    presentParticipants: presentUserIds
+    const existingUserRefs = [];
+    for (const participantId of filteredIds) {
+      const userRef = db.collection("users").doc(participantId);
+      const userSnap = await tx.get(userRef);
+      if (userSnap.exists) {
+        existingUserRefs.push({ id: participantId, ref: userRef });
+      }
+    }
+
+    const finalIds = existingUserRefs.map((u) => u.id);
+    tx.update(matchRef, {
+      status: "completed",
+      presentParticipants: finalIds
+    });
+
+    for (const u of existingUserRefs) {
+      tx.update(u.ref, {
+        eloScore: admin.firestore.FieldValue.increment(40),
+        totalMatches: admin.firestore.FieldValue.increment(1)
+      });
+    }
+
+    return finalIds;
   });
 
-  // Award points and update totalMatches
-  for (const participantId of presentUserIds) {
-    const userRef = db.collection("users").doc(participantId);
-    batch.update(userRef, {
-      eloScore: admin.firestore.FieldValue.increment(40),
-      totalMatches: admin.firestore.FieldValue.increment(1)
-    });
-  }
-
-  await batch.commit();
-  logger.info(`Match ${matchId} validé par ${uid}. Points distribués à ${presentUserIds.length} joueurs.`);
+  logger.info(`Match ${matchId} validé par ${uid}. Points distribués à ${validPresentIds.length} joueurs.`);
 
   // Notification Push à tous les joueurs présents
-  for (const participantId of presentUserIds) {
+  for (const participantId of validPresentIds) {
     try {
       const pDoc = await db.collection("users").doc(participantId).get();
       if (pDoc.exists && pDoc.data().fcmToken) {
@@ -1164,7 +1175,7 @@ exports.onTournamentCreated = onDocumentCreated({
       const maxTokens = 500;
       for (let i = 0; i < messages.length; i += maxTokens) {
         const chunk = messages.slice(i, i + maxTokens);
-        await admin.messaging().sendAll(chunk);
+        await admin.messaging().sendEach(chunk);
       }
       logger.info(`Notification groupée (${allTourneys.length} tournois) envoyée à ${messages.length} joueurs.`);
     }
@@ -1194,7 +1205,8 @@ exports.syncAndNotifyRankings = onCall({ region: "europe-west1" }, async (reques
     let updatedCount = 0;
     let notificationCount = 0;
     
-    const dbBatch = db.batch();
+    let dbBatch = db.batch();
+    let batchOps = 0;
     const pushMessages = [];
 
     for (const doc of usersSnapshot.docs) {
@@ -1208,7 +1220,7 @@ exports.syncAndNotifyRankings = onCall({ region: "europe-west1" }, async (reques
       if (!fftDoc.exists) continue;
 
       const fftData = fftDoc.data();
-      const newRankingRaw = fftData.ranking || fftData.level || "NC";
+      const newRankingRaw = fftData.rank || fftData.ranking || fftData.level || "NC";
       const oldRankingRaw = userData.ranking || "NC";
 
       if (newRankingRaw.toString() !== oldRankingRaw.toString()) {
@@ -1235,6 +1247,7 @@ exports.syncAndNotifyRankings = onCall({ region: "europe-west1" }, async (reques
           rankingProgression: rankingProgression
         });
         updatedCount++;
+        batchOps++;
 
         if (userData.fcmToken) {
           pushMessages.push({
@@ -1262,21 +1275,22 @@ exports.syncAndNotifyRankings = onCall({ region: "europe-west1" }, async (reques
           });
         }
 
-        if (updatedCount >= 490) {
+        if (batchOps >= 490) {
           await dbBatch.commit();
-          break;
+          dbBatch = db.batch();
+          batchOps = 0;
         }
       }
     }
 
-    if (updatedCount > 0) {
+    if (batchOps > 0) {
       await dbBatch.commit();
     }
 
     if (pushMessages.length > 0) {
       for (let i = 0; i < pushMessages.length; i += 500) {
         const chunk = pushMessages.slice(i, i + 500);
-        await admin.messaging().sendAll(chunk);
+        await admin.messaging().sendEach(chunk);
       }
       notificationCount = pushMessages.length;
     }
@@ -1364,7 +1378,7 @@ async function sendBrazilianWelcomeChat(userId, userData) {
   if (!isBrazilian) return;
 
   const chatId = `support_beachmatch_${userId}`;
-  const chatRef = db.collection("chats").document(chatId);
+  const chatRef = db.collection("chats").doc(chatId);
   const chatDoc = await chatRef.get();
   
   // Idempotence : ne pas renvoyer si la conversation existe déjà
@@ -1393,6 +1407,7 @@ O BeachMatch fica ainda melhor quando a sua galera está conectada! Chame seus a
 Basta responder diretamente aqui neste chat oficial da nossa equipe. Bom jogo e nos vemos na areia! ☀️🏖️🎾`;
 
   await chatRef.set({
+    users: [userId, "beachmatch_support"],
     participants: [userId, "beachmatch_support"],
     participantNames: {
       [userId]: displayName,
@@ -1404,6 +1419,7 @@ Basta responder diretamente aqui neste chat oficial da nossa equipe. Bom jogo e 
     },
     lastMessage: welcomeMessage,
     lastMessageSenderId: "beachmatch_support",
+    lastTimestamp: admin.firestore.FieldValue.serverTimestamp(),
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     unreadBy: [userId],
     isSupportChat: true,

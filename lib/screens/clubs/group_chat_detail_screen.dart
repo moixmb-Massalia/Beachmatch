@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -135,14 +136,19 @@ class _GroupChatDetailScreenState extends State<GroupChatDetailScreen> {
     );
     if (pickedFile == null) return;
 
+    if (!mounted) return;
     setState(() => _isSending = true);
     try {
-      final file = File(pickedFile.path);
       final ext = pickedFile.name.split('.').last;
       final fileName = '${const Uuid().v4()}.$ext';
       final ref = FirebaseStorage.instance.ref().child('chats/${widget.clubId}/$fileName');
       
-      await ref.putFile(file);
+      if (kIsWeb) {
+        final bytes = await pickedFile.readAsBytes();
+        await ref.putData(bytes, SettableMetadata(contentType: 'image/$ext'));
+      } else {
+        await ref.putFile(File(pickedFile.path));
+      }
       final downloadUrl = await ref.getDownloadURL();
 
       await _chatService.sendGroupMessage(
@@ -1908,13 +1914,19 @@ class _AudioBubbleState extends State<_AudioBubble> {
                 overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
                 trackHeight: 2,
               ),
-              child: Slider(
-                value: _position.inMilliseconds.toDouble(),
-                max: _duration.inMilliseconds.toDouble() > 0 ? _duration.inMilliseconds.toDouble() : 1.0,
-                activeColor: widget.isMe ? Colors.white : AppColors.primary,
-                inactiveColor: widget.isMe ? Colors.white30 : AppColors.surfaceAlt,
-                onChanged: (value) {
-                  _audioPlayer.seek(Duration(milliseconds: value.toInt()));
+              child: Builder(
+                builder: (_) {
+                  final maxMs = _duration.inMilliseconds.toDouble() > 0 ? _duration.inMilliseconds.toDouble() : 1.0;
+                  final currentMs = _position.inMilliseconds.toDouble().clamp(0.0, maxMs);
+                  return Slider(
+                    value: currentMs,
+                    max: maxMs,
+                    activeColor: widget.isMe ? Colors.white : AppColors.primary,
+                    inactiveColor: widget.isMe ? Colors.white30 : AppColors.surfaceAlt,
+                    onChanged: (value) {
+                      _audioPlayer.seek(Duration(milliseconds: value.toInt()));
+                    },
+                  );
                 },
               ),
             ),

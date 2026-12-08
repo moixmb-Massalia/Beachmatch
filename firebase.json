@@ -18,7 +18,7 @@
     ],
     "headers": [
       {
-        "source": "**",
+        "source": "/@(index.html|flutter_service_worker.js|version.json)",
         "headers": [
           {
             "key": "Cache-Control",
@@ -35,7 +35,16 @@
         ]
       },
       {
-        "source": "/demo-jat/*.@(mp4|jpg)",
+        "source": "/tactique/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "**/*.@(js|wasm|png|jpg|jpeg|webp|svg|ttf|otf|woff2|mp4)",
         "headers": [
           {
             "key": "Cache-Control",

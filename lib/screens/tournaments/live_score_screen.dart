@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../../theme/colors.dart';
 
@@ -17,7 +19,7 @@ class LiveScoreScreen extends StatefulWidget {
 }
 
 class _LiveScoreScreenState extends State<LiveScoreScreen> with SingleTickerProviderStateMixin {
-  late final WebViewController _controller;
+  WebViewController? _controller;
   late final AnimationController _pulseController;
   late final Animation<double> _pulseAnimation;
   
@@ -43,31 +45,35 @@ class _LiveScoreScreenState extends State<LiveScoreScreen> with SingleTickerProv
     );
 
     final url = widget.initialUrl ?? _itfUrl;
-    _controller = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(const Color(0xFF0A0F1D))
-      ..setNavigationDelegate(
-        NavigationDelegate(
-          onProgress: (int progress) {
-            if (mounted) {
-              setState(() {
-                _progress = progress;
-                _isLoading = progress < 100;
-              });
-            }
-          },
-          onPageStarted: (String url) {
-            if (mounted) setState(() => _isLoading = true);
-          },
-          onPageFinished: (String url) {
-            if (mounted) setState(() => _isLoading = false);
-          },
-          onWebResourceError: (WebResourceError error) {
-            debugPrint("WebView error: ${error.description}");
-          },
-        ),
-      )
-      ..loadRequest(Uri.parse(url));
+    if (kIsWeb) {
+      _isLoading = false;
+    } else {
+      _controller = WebViewController()
+        ..setJavaScriptMode(JavaScriptMode.unrestricted)
+        ..setBackgroundColor(const Color(0xFF0A0F1D))
+        ..setNavigationDelegate(
+          NavigationDelegate(
+            onProgress: (int progress) {
+              if (mounted) {
+                setState(() {
+                  _progress = progress;
+                  _isLoading = progress < 100;
+                });
+              }
+            },
+            onPageStarted: (String url) {
+              if (mounted) setState(() => _isLoading = true);
+            },
+            onPageFinished: (String url) {
+              if (mounted) setState(() => _isLoading = false);
+            },
+            onWebResourceError: (WebResourceError error) {
+              debugPrint("WebView error: ${error.description}");
+            },
+          ),
+        )
+        ..loadRequest(Uri.parse(url));
+    }
   }
 
   @override
@@ -80,10 +86,10 @@ class _LiveScoreScreenState extends State<LiveScoreScreen> with SingleTickerProv
     if (_selectedSource == source) return;
     setState(() {
       _selectedSource = source;
-      _isLoading = true;
+      _isLoading = !kIsWeb;
     });
     final url = source == 'ITF' ? _itfUrl : _tenupUrl;
-    _controller.loadRequest(Uri.parse(url));
+    _controller?.loadRequest(Uri.parse(url));
   }
 
   @override
@@ -144,7 +150,14 @@ class _LiveScoreScreenState extends State<LiveScoreScreen> with SingleTickerProv
               child: const Icon(Icons.refresh_rounded, color: AppColors.gold, size: 18),
             ),
             tooltip: "Actualiser",
-            onPressed: () => _controller.reload(),
+            onPressed: () {
+              if (kIsWeb) {
+                final url = widget.initialUrl ?? (_selectedSource == 'ITF' ? _itfUrl : _tenupUrl);
+                launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+              } else {
+                _controller?.reload();
+              }
+            },
           ),
           const SizedBox(width: 8),
         ],
@@ -259,9 +272,43 @@ class _LiveScoreScreenState extends State<LiveScoreScreen> with SingleTickerProv
           ),
         ),
       ),
-      body: Stack(
-        children: [
-          WebViewWidget(controller: _controller),
+      body: kIsWeb
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.open_in_new_rounded, color: AppColors.gold, size: 48),
+                    const SizedBox(height: 16),
+                    Text(
+                      _selectedSource == 'ITF'
+                          ? "ITF Beach Tennis Live Scores"
+                          : "FFT Ten'Up — Tournois & Résultats",
+                      style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 18),
+                    ElevatedButton.icon(
+                      onPressed: () {
+                        final url = widget.initialUrl ?? (_selectedSource == 'ITF' ? _itfUrl : _tenupUrl);
+                        launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+                      },
+                      icon: const Icon(Icons.launch_rounded, color: Colors.black),
+                      label: const Text("Ouvrir dans un nouvel onglet", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.gold,
+                        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : Stack(
+              children: [
+                if (_controller != null) WebViewWidget(controller: _controller!),
           if (_isLoading && _progress < 40)
             Container(
               color: const Color(0xFF0A0F1D),

@@ -46,10 +46,11 @@ class CompetitionScreen extends StatelessWidget {
           bottom: TabBar(
             indicatorColor: AppColors.gold,
             indicatorWeight: 3,
+            labelPadding: const EdgeInsets.symmetric(horizontal: 4),
             labelColor: AppColors.gold,
             unselectedLabelColor: Colors.white70,
-            labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-            unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+            labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
+            unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 11),
             tabs: [
               Tab(
                 icon: const Icon(Icons.calendar_month, size: 18),

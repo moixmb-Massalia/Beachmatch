@@ -43,6 +43,10 @@ void main() async {
     systemNavigationBarDividerColor: Colors.transparent,
   ));
   await initializeDateFormatting('fr_FR', null);
+  await initializeDateFormatting('pt_BR', null);
+  await initializeDateFormatting('en_US', null);
+  await initializeDateFormatting('es_ES', null);
+  await initializeDateFormatting('it_IT', null);
   
   try {
     try {

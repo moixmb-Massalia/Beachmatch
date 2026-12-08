@@ -248,15 +248,18 @@ class _MapScreenState extends State<MapScreen> {
 
     return Scaffold(
       floatingActionButton: _showListView
-          ? FloatingActionButton.extended(
-              heroTag: "suggest_court_list_btn",
-              onPressed: () => _showSuggestCourtDialog(context),
-              backgroundColor: AppColors.coral,
-              elevation: 8,
-              icon: const Icon(Icons.add_location_alt_rounded, color: Colors.white, size: 20),
-              label: Text(
-                AppLocalizations.of(context).mapAddCourtBtn,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13),
+          ? Padding(
+              padding: const EdgeInsets.only(bottom: 92.0),
+              child: FloatingActionButton.extended(
+                heroTag: "suggest_court_list_btn",
+                onPressed: () => _showSuggestCourtDialog(context),
+                backgroundColor: AppColors.coral,
+                elevation: 8,
+                icon: const Icon(Icons.add_location_alt_rounded, color: Colors.white, size: 20),
+                label: Text(
+                  AppLocalizations.of(context).mapAddCourtBtn,
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13),
+                ),
               ),
             )
           : Column(
@@ -336,6 +339,7 @@ class _MapScreenState extends State<MapScreen> {
           else ...[
             GoogleMap(
               mapType: _currentMapType,
+              minMaxZoomPreference: const MinMaxZoomPreference(2.5, 20.0),
               onMapCreated: (controller) {
                 _mapController = controller;
                 if (widget.initialCourt != null) {
@@ -1381,7 +1385,7 @@ class _MapScreenState extends State<MapScreen> {
                 InkWell(
                   onTap: () {
                     Navigator.pop(context); // Fermer les détails du terrain
-                    _showLostAndFoundDialog(context, court);
+                    if (mounted) _showLostAndFoundDialog(this.context, court);
                   },
                   borderRadius: BorderRadius.circular(16),
                   child: Container(
@@ -1503,7 +1507,7 @@ class _MapScreenState extends State<MapScreen> {
                         label: Text(AppL10n.tr(context, fr: "Enrichir infos", en: "Update info", pt: "Atualizar dados", es: "Completar info", it: "Aggiorna info"), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                         onPressed: () {
                           Navigator.pop(context);
-                          _showSuggestEditCourtDialog(context, court);
+                          if (mounted) _showSuggestEditCourtDialog(this.context, court);
                         },
                       ),
                     ),

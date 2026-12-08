@@ -127,9 +127,9 @@ class _BeachyFloatingBubbleState extends State<BeachyFloatingBubble> with Ticker
       final size = MediaQuery.of(context).size;
       final padding = MediaQuery.of(context).padding;
 
-      // Position par défaut : au-dessus de la barre de navigation, sur le bord droit
+      // Position par défaut : au-dessus du FAB Créer un match (+), sur le bord droit
       _x = size.width - _bubbleSize - 12.0;
-      _y = size.height - padding.bottom - 165.0;
+      _y = size.height - padding.bottom - 240.0;
       _isDockedLeft = false;
       _initialized = true;
     }

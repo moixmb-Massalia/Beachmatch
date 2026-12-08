@@ -55,7 +55,13 @@ def on_tactical_video_created(event: firestore_fn.Event[firestore_fn.DocumentSna
     if lang not in LOCALES:
         lang = "fr"
     loc = LOCALES[lang]
-    match_format = data.get("format") or "dh"
+    raw_format = str(data.get("format") or "dh").strip().lower()
+    if raw_format in ("dd", "df", "double_dames", "dames", "women"):
+        match_format = "dd"
+    elif raw_format in ("dx", "double_mixtes", "double_mixte", "mixte", "mixed"):
+        match_format = "dx"
+    else:
+        match_format = "dh"
     conditions = data.get("conditions") or "calm"
     share_url = f"{PUBLIC_SHARE_BASE}/{video_id}"
 

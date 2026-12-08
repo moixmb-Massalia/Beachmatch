@@ -15,6 +15,10 @@ on:
         required: false
         default: ''
 
+concurrency:
+  group: youtube-live-tracker
+  cancel-in-progress: false
+
 jobs:
   track_live_scores:
     name: Detect & Track Beach Tennis YouTube Lives
@@ -48,9 +52,11 @@ jobs:
       - name: 🚀 Lancer le Robot Tracker
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          INPUT_YOUTUBE_URL: ${{ github.event.inputs.youtube_url }}
+          INPUT_MATCH_ID: ${{ github.event.inputs.match_id }}
         run: |
-          if [ -n "${{ github.event.inputs.youtube_url }}" ]; then
-            python backend/youtube_live_tracker.py --url "${{ github.event.inputs.youtube_url }}" --match-id "${{ github.event.inputs.match_id }}"
+          if [ -n "$INPUT_YOUTUBE_URL" ]; then
+            python backend/youtube_live_tracker.py --url "$INPUT_YOUTUBE_URL" --match-id "$INPUT_MATCH_ID"
           else
             python backend/youtube_live_tracker.py
           fi

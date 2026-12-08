@@ -67,13 +67,14 @@ class _MatchConfirmationScreenState extends State<MatchConfirmationScreen> {
         }
       }
 
+      if (!mounted) return;
       setState(() {
         _participants = users;
         _isLoading = false;
       });
     } catch (e) {
       debugPrint("Erreur chargement partie: $e");
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -82,17 +83,17 @@ class _MatchConfirmationScreenState extends State<MatchConfirmationScreen> {
     try {
       await context.read<AppState>().confirmMatch(widget.matchId, _presentUserIds.toList());
       if (mounted) {
-        Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text("Partie validée ! Les points ont été distribués.", style: TextStyle(color: Colors.white)),
             backgroundColor: Colors.green,
           )
         );
+        Navigator.pop(context);
       }
     } catch (e) {
-      setState(() => _isLoading = false);
       if (mounted) {
+        setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text("Erreur: $e", style: const TextStyle(color: Colors.white)), backgroundColor: Colors.redAccent)
         );

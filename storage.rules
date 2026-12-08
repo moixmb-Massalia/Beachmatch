@@ -1,11 +1,23 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
+    // Vidéos tactiques 3D & assets applicatifs : lecture publique, écriture réservée au backend (Admin SDK)
+    match /tactical_videos/{allPaths=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /app_assets/{allPaths=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     match /{allPaths=**} {
       // Tout le monde peut lire les photos de profil, bannières et images de tournois
       allow read: if true;
-      // Seuls les utilisateurs authentifiés peuvent téléverser des images
-      allow write: if request.auth != null;
+      // Utilisateurs authentifiés : téléversement autorisé ; suppression réservée à l'admin
+      allow create, update: if request.auth != null;
+      allow delete: if request.auth != null && request.auth.token.email == 'moixmb@gmail.com';
     }
   }
 }

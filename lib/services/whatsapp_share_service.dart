@@ -148,9 +148,9 @@ class WhatsAppShareService {
     required String matchId,
     bool isBrazilian = false,
   }) async {
-    final remaining = maxPlayers - currentPlayers;
+    final remaining = (maxPlayers - currentPlayers).clamp(1, maxPlayers > 0 ? maxPlayers : 4);
     final courtLower = courtName.toLowerCase();
-    final isBr = isBrazilian || courtLower.contains('arena') || courtLower.contains('brasil') || courtLower.contains('brésil') || courtLower.contains('praia');
+    final isBr = isBrazilian || courtLower.contains('brasil') || courtLower.contains('brésil') || courtLower.contains('praia');
 
     final text = isBr
         ? "🚨 *VAGA ABERTA NO BEACH TENNIS : FALTA $remaining JOGADOR${remaining > 1 ? 'ES' : ''} !* 🏖️🎾\n\n"

@@ -138,8 +138,11 @@ class _ErrorView extends StatelessWidget {
             const SizedBox(height: 18),
             ElevatedButton(
               onPressed: () {
+                final rootContext = Navigator.of(context, rootNavigator: true).context;
                 Navigator.of(context).pop();
-                TacticsGeneratorModal.show(context);
+                if (rootContext.mounted) {
+                  TacticsGeneratorModal.show(rootContext);
+                }
               },
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.gold, foregroundColor: const Color(0xFF0F141E)),
               child: Text(TL.of(context, 'regenerate')),

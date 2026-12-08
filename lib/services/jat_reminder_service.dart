@@ -149,9 +149,9 @@ class JatReminderService {
         if (start != null) {
           final startDay = DateTime(start.year, start.month, start.day);
           final endDay = DateTime(end!.year, end.month, end.day);
-          // Actif entre J-2 et J+1
-          final isAroundTourney = today.isAfter(startDay.subtract(const Duration(days: 2))) &&
-              today.isBefore(endDay.add(const Duration(days: 2)));
+          // Actif entre J-2 et J+1 inclus
+          final isAroundTourney = !today.isBefore(startDay.subtract(const Duration(days: 2))) &&
+              !today.isAfter(endDay.add(const Duration(days: 1)));
           if (isAroundTourney) {
             active.add(t);
           }
@@ -267,7 +267,18 @@ class JatReminderService {
                     ),
                     categoryKey: 'double_messieurs',
                     categoryLabel: 'DH',
-                    onSaveBracket: (_) {},
+                    onSaveBracket: (savedBracket) async {
+                      try {
+                        await FirebaseFirestore.instance
+                            .collection('tournaments')
+                            .doc(tournament.id)
+                            .collection('brackets')
+                            .doc(savedBracket.category)
+                            .set(savedBracket.toMap());
+                      } catch (e) {
+                        debugPrint("Erreur sauvegarde tirage J-1: $e");
+                      }
+                    },
                   ),
                 ),
               );

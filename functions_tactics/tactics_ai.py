@@ -159,19 +159,7 @@ def strip_accents(s):
 
 
 def load_gemini_api_key():
-    key = (os.environ.get("GEMINI_API_KEY") or "").strip()
-    if key:
-        return key
-    fallback_env = (
-        r"C:\Users\Medha\.gemini\antigravity\brain\df77c3d2-ff8d-4da1-bda8-3589d424880d\scratch\.env"
-    )
-    if os.path.exists(fallback_env):
-        with open(fallback_env, "r", encoding="utf-8", errors="ignore") as f:
-            for line in f:
-                s = line.strip()
-                if s.startswith("GEMINI_API_KEY="):
-                    return s.split("=", 1)[1].strip().strip('"').strip("'")
-    return ""
+    return (os.environ.get("GEMINI_API_KEY") or "").strip()
 
 
 def _extract_first_and_last(player_dict, fallback_name):
@@ -217,27 +205,28 @@ def resolve_first_names(players_raw, lang="fr"):
     return labels
 
 
-def sanitize_text(text):
+def sanitize_text(text, lang="fr"):
     if not text:
         return ""
     # Strip any accidental ranking tokens like #152, n°152, N° 49, TS1, TS 2
     cleaned = re.sub(r"(#\s*\d+|\bTS\s*\d+\b|\bt[eê]te de s[eé]rie\s*\d*)", "", str(text), flags=re.IGNORECASE)
     # Strip double spaces introduced by cleanup
     cleaned = re.sub(r"\s{2,}", " ", cleaned).strip()
-    # Replace banned words cleanly if any slipped through
-    replacements = {
-        "brésil": "circuit mondial",
-        "bresil": "circuit mondial",
-        "brésilien": "pro",
-        "bresilien": "pro",
-        "brésilienne": "pro",
-        "bresilienne": "pro",
-        "paredão": "mur de défense",
-        "paredao": "mur de défense",
-        "coach": "analyste",
-    }
-    for bad, good in replacements.items():
-        cleaned = re.sub(re.escape(bad), good, cleaned, flags=re.IGNORECASE)
+    # Replace banned French words cleanly only for French scripts (avoid corrupting EN/ES/IT/PT)
+    if (lang or "fr").lower() == "fr":
+        replacements = {
+            "brésil": "circuit mondial",
+            "bresil": "circuit mondial",
+            "brésilien": "pro",
+            "bresilien": "pro",
+            "brésilienne": "pro",
+            "bresilienne": "pro",
+            "paredão": "mur de défense",
+            "paredao": "mur de défense",
+            "coach": "analyste",
+        }
+        for bad, good in replacements.items():
+            cleaned = re.sub(re.escape(bad), good, cleaned, flags=re.IGNORECASE)
     return cleaned
 
 
@@ -532,9 +521,14 @@ def _fallback_plan(labels, match_format, conditions, schema_count, lang):
     }.get(lang)
 
     if not templates:
-        templates = templates_fallback = None
+        templates = [
+            (f"PLAN {p1.upper()}", "NET CONTROL", f"{p1} and {p2} hold the net together against {o1} and {o2}."),
+            (f"RETURN {p2.upper()}", "PRESSURE", f"{p2} attacks low on return to take control."),
+            ("LOB & RESET", "OPEN ALLEY", f"Use a deep lob over {o2} to open the sideline."),
+            ("I-FORMATION", "SWITCH", f"{p2} crosses at the net while {p1} drives down the line."),
+        ]
 
-    chosen = (templates or [])[:schema_count]
+    chosen = templates[:schema_count]
     schemas = []
     for idx, (title, badge, voice) in enumerate(chosen):
         schemas.append(_normalize_schema({

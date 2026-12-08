@@ -64,10 +64,14 @@ class _HomeTournament3dGlobeState extends State<HomeTournament3dGlobe> {
       final pos = widget.userPosition!;
       if (pos.latitude >= -22.0 && pos.latitude <= -20.0 && pos.longitude >= 55.0 && pos.longitude <= 56.5) return 'RE';
       if (pos.latitude >= -34.0 && pos.latitude <= 6.0 && pos.longitude >= -74.0 && pos.longitude <= -34.0) return 'BR';
-      if (pos.latitude >= 35.5 && pos.latitude <= 47.5 && pos.longitude >= 6.5 && pos.longitude <= 19.0) return 'IT';
-      if (pos.latitude >= 36.0 && pos.latitude <= 44.0 && pos.longitude >= -9.5 && pos.longitude <= 3.5) return 'ES';
       if (pos.latitude >= 14.0 && pos.latitude <= 18.5 && pos.longitude >= -63.5 && pos.longitude <= -60.5) return 'ANT';
-      if (pos.latitude >= 41.0 && pos.latitude <= 51.5 && pos.longitude >= -5.5 && pos.longitude <= 10.0) return 'FR';
+      // France métropolitaine (avant IT/ES pour éviter que Nice/Corse/Biarritz/Toulouse soient classés IT/ES)
+      if (pos.latitude >= 41.3 && pos.latitude <= 51.2 && pos.longitude >= -5.2 && pos.longitude <= 9.6 &&
+          !(pos.latitude < 43.7 && pos.longitude < 3.2 && pos.latitude < 42.3)) {
+        return 'FR';
+      }
+      if (pos.latitude >= 35.5 && pos.latitude <= 47.5 && pos.longitude >= 6.6 && pos.longitude <= 19.0) return 'IT';
+      if (pos.latitude >= 36.0 && pos.latitude <= 44.0 && pos.longitude >= -9.5 && pos.longitude <= 3.5) return 'ES';
     }
 
     if (widget.user != null) {
@@ -134,13 +138,13 @@ class _HomeTournament3dGlobeState extends State<HomeTournament3dGlobe> {
       }
     }
 
-    // 2. Même ville que l'utilisateur
-    final tCityLower = t.city.toLowerCase();
-    if (userCityLower.isNotEmpty && (tCityLower.contains(userCityLower) || userCityLower.contains(tCityLower))) {
+    // 2. Même ville que l'utilisateur (protégé contre t.city vide !)
+    final tCityLower = t.city.trim().toLowerCase();
+    if (userCityLower.isNotEmpty && tCityLower.isNotEmpty && (tCityLower.contains(userCityLower) || userCityLower.contains(tCityLower))) {
       score += 1200.0;
     }
 
-    // 3. Même pays / territoire
+    // 3. Même pays / territoire (score 350 pour trier en priorité sans déclencher le badge "Proche" >= 500)
     final flag = _getFlagForTournament(t);
     if ((userCountry == 'FR' && flag == '🇫🇷') ||
         (userCountry == 'RE' && flag == '🇷🇪') ||
@@ -149,7 +153,7 @@ class _HomeTournament3dGlobeState extends State<HomeTournament3dGlobe> {
         (userCountry == 'ES' && flag == '🇪🇸') ||
         (userCountry == 'ANT' && flag == '🌴') ||
         (userCountry == 'VE' && (flag == '🇻🇪' || flag == '🇦🇼'))) {
-      score += 600.0;
+      score += 350.0;
     }
 
     // 4. Prestige du tournoi
@@ -290,8 +294,32 @@ class _HomeTournament3dGlobeState extends State<HomeTournament3dGlobe> {
       return '🇳🇨';
     } else if (loc.contains('reunion') || loc.contains('réunion') || loc.contains('brisants') || loc.contains('clotilde') || name.contains('brisants')) {
       return '🇷🇪';
+    } else if (loc.contains('thailand') || loc.contains('thaïlande') || loc.contains('pattaya') || country == 'th') {
+      return '🇹🇭';
+    } else if (loc.contains('argentin') || loc.contains('buenos aires') || country == 'ar') {
+      return '🇦🇷';
+    } else if (loc.contains('colombi') || loc.contains('cartagena') || country == 'co') {
+      return '🇨🇴';
+    } else if (loc.contains('hong kong') || country == 'hk') {
+      return '🇭🇰';
+    } else if (loc.contains('usa') || loc.contains('united states') || loc.contains('états-unis') || loc.contains('miami') || country == 'us') {
+      return '🇺🇸';
+    } else if (loc.contains('portugal') || country == 'pt') {
+      return '🇵🇹';
+    } else if (loc.contains('japan') || loc.contains('japon') || country == 'jp') {
+      return '🇯🇵';
+    } else if (loc.contains('chypre') || loc.contains('cyprus') || country == 'cy') {
+      return '🇨🇾';
+    } else if (loc.contains('chili') || loc.contains('chile') || country == 'cl') {
+      return '🇨🇱';
+    } else if (loc.contains('austral') || country == 'au') {
+      return '🇦🇺';
+    } else if (loc.contains('germany') || loc.contains('allemagne') || loc.contains('saarlouis') || country == 'de') {
+      return '🇩🇪';
+    } else if (loc.contains('france') || country == 'fr' || country == 'france' || loc.contains('marseille') || loc.contains('toulon') || loc.contains('nice') || loc.contains('palavas') || loc.contains('bordeaux') || loc.contains('royan') || loc.contains('corse') || loc.contains('furiani') || loc.contains('orléans') || loc.contains('orleans') || name.contains('fft')) {
+      return '🇫🇷';
     }
-    return '🇫🇷';
+    return '🌍';
   }
 
   Color _getCategoryBadgeColor(String category) {
@@ -582,7 +610,7 @@ class _HomeTournament3dGlobeState extends State<HomeTournament3dGlobe> {
     final badgeColor = _getCategoryBadgeColor(tournament.category);
 
     return Container(
-      width: 352,
+      width: double.infinity,
       height: 286,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
