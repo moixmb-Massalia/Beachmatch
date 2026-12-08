@@ -129,17 +129,18 @@ class JatReminderService {
     return null;
   }
 
-  /// 🏆 Recherche un tournoi actif en direct ou très proche (J-2 à J+1)
-  /// pour lequel l'utilisateur connecté est le JAT officiel ou Administrateur.
-  static TournamentModel? findActiveTournamentForJat({
+  /// 🏆 Recherche tous les tournois actifs en direct ou très proches (J-2 à J+1)
+  /// pour lesquels l'utilisateur connecté est le JAT officiel ou Administrateur.
+  static List<TournamentModel> findActiveTournamentsForJat({
     required List<TournamentModel> tournaments,
     required UserModel? user,
   }) {
-    if (user == null) return null;
-    if (!user.isReferee && !user.isAdmin) return null;
+    if (user == null) return const [];
+    if (!user.isReferee && !user.isAdmin) return const [];
 
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
+    final active = <TournamentModel>[];
 
     for (final t in tournaments) {
       if (isUserRefereeForTournament(user, t)) {
@@ -152,13 +153,32 @@ class JatReminderService {
           final isAroundTourney = today.isAfter(startDay.subtract(const Duration(days: 2))) &&
               today.isBefore(endDay.add(const Duration(days: 2)));
           if (isAroundTourney) {
-            return t;
+            active.add(t);
           }
         }
       }
     }
 
-    return null;
+    active.sort((a, b) {
+      final dateCmp = a.startDate!.compareTo(b.startDate!);
+      if (dateCmp != 0) return dateCmp;
+      return b.name.compareTo(a.name);
+    });
+
+    return active;
+  }
+
+  /// 🏆 Recherche un tournoi actif en direct ou très proche (J-2 à J+1)
+  /// pour lequel l'utilisateur connecté est le JAT officiel ou Administrateur.
+  static TournamentModel? findActiveTournamentForJat({
+    required List<TournamentModel> tournaments,
+    required UserModel? user,
+  }) {
+    final active = findActiveTournamentsForJat(
+      tournaments: tournaments,
+      user: user,
+    );
+    return active.isNotEmpty ? active.first : null;
   }
 
   /// Affiche la boîte de dialogue ou bannière de rappel la veille du tournoi

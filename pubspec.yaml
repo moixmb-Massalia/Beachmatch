@@ -2,7 +2,7 @@
 description: A new Flutter project for BeachMatch.
 publish_to: 'none'
 
-version: 1.0.111+212
+version: 1.0.112+213
 
 environment:
   sdk: '>=3.0.0 <4.0.0'

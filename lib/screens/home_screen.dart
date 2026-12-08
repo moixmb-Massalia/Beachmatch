@@ -37,6 +37,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late final Stream<List<NewsItemModel>> _newsStream;
+  int _selectedJatTourneyIndex = 0;
 
   @override
   void initState() {
@@ -228,12 +229,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     if (!isReferee) return const SizedBox.shrink();
 
-                    final activeJat = JatReminderService.findActiveTournamentForJat(
+                    final activeJats = JatReminderService.findActiveTournamentsForJat(
                       tournaments: tournaments,
                       user: user,
                     );
-                    if (activeJat != null && user != null) {
-                      return _buildJatCockpitCard(context, activeJat, user);
+                    if (activeJats.isNotEmpty && user != null) {
+                      return _buildJatCockpitCard(context, activeJats, user);
                     }
                     return _buildJatSandboxCockpitCard(context, user, tournaments);
                   }(),
@@ -732,7 +733,21 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// 🏆 Carte VIP Cockpit JAT en Direct (Visible uniquement par les arbitres accrédités)
-  Widget _buildJatCockpitCard(BuildContext context, TournamentModel tourney, UserModel user) {
+  Widget _buildJatCockpitCard(BuildContext context, List<TournamentModel> activeTourneys, UserModel user) {
+    final safeIndex = _selectedJatTourneyIndex.clamp(0, activeTourneys.length - 1);
+    final tourney = activeTourneys[safeIndex];
+    final hasMultiple = activeTourneys.length > 1;
+
+    final categoryCounts = <String, int>{};
+    if (hasMultiple) {
+      for (final t in activeTourneys) {
+        final key = t.category.trim().toLowerCase();
+        if (key.isNotEmpty) {
+          categoryCounts[key] = (categoryCounts[key] ?? 0) + 1;
+        }
+      }
+    }
+
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
@@ -814,6 +829,28 @@ class _HomeScreenState extends State<HomeScreen> {
                                 style: const TextStyle(color: Colors.redAccent, fontSize: 8, fontWeight: FontWeight.w900),
                               ),
                             ),
+                            if (hasMultiple) ...[
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                decoration: BoxDecoration(
+                                  color: AppColors.gold.withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(4),
+                                  border: Border.all(color: AppColors.gold.withValues(alpha: 0.5), width: 0.8),
+                                ),
+                                child: Text(
+                                  AppL10n.tr(
+                                    context,
+                                    fr: "${activeTourneys.length} TOURNOIS",
+                                    en: "${activeTourneys.length} EVENTS",
+                                    pt: "${activeTourneys.length} TORNEIOS",
+                                    es: "${activeTourneys.length} TORNEOS",
+                                    it: "${activeTourneys.length} TORNEI",
+                                  ),
+                                  style: const TextStyle(color: AppColors.gold, fontSize: 8, fontWeight: FontWeight.w900),
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                         const SizedBox(height: 2),
@@ -828,6 +865,54 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
+              if (hasMultiple) ...[
+                const SizedBox(height: 12),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: List.generate(activeTourneys.length, (i) {
+                      final t = activeTourneys[i];
+                      final isSelected = i == safeIndex;
+                      final catKey = t.category.trim().toLowerCase();
+                      final isUniqueCategory = catKey.isNotEmpty && (categoryCounts[catKey] ?? 0) == 1;
+                      final pillLabel = isUniqueCategory ? t.category : t.name;
+
+                      return Padding(
+                        padding: EdgeInsets.only(right: i < activeTourneys.length - 1 ? 8 : 0),
+                        child: GestureDetector(
+                          onTap: () {
+                            if (i == safeIndex) return;
+                            HapticFeedback.selectionClick();
+                            setState(() {
+                              _selectedJatTourneyIndex = i;
+                            });
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: isSelected ? AppColors.gold : const Color(0xFF1E293B),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: isSelected ? AppColors.gold : AppColors.gold.withValues(alpha: 0.4),
+                                width: 1,
+                              ),
+                            ),
+                            child: Text(
+                              pillLabel,
+                              style: TextStyle(
+                                color: isSelected ? Colors.black : Colors.white.withValues(alpha: 0.9),
+                                fontSize: 11.5,
+                                fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                ),
+              ],
               const SizedBox(height: 12),
               Text(
                 AppL10n.tr(
