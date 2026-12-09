@@ -150,16 +150,17 @@ def main():
             if hasattr(match_dt, 'tzinfo') and match_dt.tzinfo is not None:
                 match_dt = match_dt.astimezone(timezone.utc).replace(tzinfo=None)
 
-            # Si le match s'est achevé (heure de fin dépassée de plus de 2h30)
-            if now > match_dt + timedelta(hours=2, minutes=30) and status != 'FINISHED':
+            has_score = bool(str(d.get('score') or '').strip())
+            # Si le match s'est achevé (score saisi ou heure de fin dépassée de plus de 6h)
+            if status != 'FINISHED' and ((has_score and now > match_dt + timedelta(hours=2, minutes=30)) or now > match_dt + timedelta(hours=6)):
                 db.collection('pro_matches').document(mid).update({
                     'status': 'FINISHED',
                     'updatedAt': firestore.SERVER_TIMESTAMP,
                 })
                 updated_matches += 1
                 print(f"  [ARCHIVAGE TERMINÉ] {d.get('team1')} vs {d.get('team2')} -> FINISHED")
-            # Si le match est en cours
-            elif match_dt <= now <= match_dt + timedelta(hours=2, minutes=30) and status != 'LIVE' and status != 'FINISHED':
+            # Si le match est en cours (rencontres par équipes jusqu'à 5h sans score enregistré)
+            elif match_dt <= now <= match_dt + timedelta(hours=5) and status != 'LIVE' and status != 'FINISHED':
                 db.collection('pro_matches').document(mid).update({
                     'status': 'LIVE',
                     'updatedAt': firestore.SERVER_TIMESTAMP,

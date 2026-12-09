@@ -66,6 +66,7 @@ def clean_junk_and_jat_matches(db):
     """
     print("\n🧹 [Nettoyage] Détection et purge des matchs fantômes et tournois JAT non-pro...")
     
+    yesterday_str = (datetime.now(timezone.utc) - timedelta(days=1)).strftime('%Y-%m-%d')
     # 1. Nettoyage des matchs pro_matches
     matches = list(db.collection('pro_matches').stream())
     deleted_matches = 0
@@ -77,6 +78,7 @@ def clean_junk_and_jat_matches(db):
         t1 = str(d.get('team1', '')).strip()
         t2 = str(d.get('team2', '')).strip()
         status = str(d.get('status', 'SCHEDULED')).upper()
+        match_date = str(d.get('date', '')).strip()[:10]
 
         is_junk = False
         
@@ -88,9 +90,10 @@ def clean_junk_and_jat_matches(db):
         if tid in ['camaqu___rs_', 'world_tour']:
             is_junk = True
 
-        # Match terminé mais sans score
+        # Match terminé mais sans score (protège les matchs récents >= hier en attente d'ingestion)
         if status == 'FINISHED' and (not score or score == 'None' or score == 'null'):
-            is_junk = True
+            if not match_date or match_date < yesterday_str:
+                is_junk = True
         
         # Noms génériques interdits
         if 'Équipe 1' in t1 or 'Équipe 2' in t2:
@@ -135,6 +138,23 @@ def seed_certified_tournaments(db):
     tourneys = [
         # --- 0. TOURNOIS ACTIFS & RÉCENTS (DÉCEMBRE / NOVEMBRE 2026) ---
         {
+            'id': 'itf_world_cup_brasilia_2026',
+            'name': 'ITF Beach Tennis World Cup 2026 · Brasília 🇧🇷',
+            'city': 'Brasília (DF)',
+            'countryCode': 'BR',
+            'countryFlag': '🇧🇷',
+            'category': 'ITF World Cup · Équipes Nationales 🌍',
+            'officialSource': 'ITF ScoreBuzzer / Arena ACE',
+            'officialUrl': 'https://itf.scorebuzzer.com/beach-tennis-world-cup-junior-world-cup-2026',
+            'liveStreamUrl': 'https://video.worldbeachtennistour.com/en/world-cup',
+            'streamUrl': 'https://video.worldbeachtennistour.com/en/world-cup',
+            'venue': 'Orla do Clube de Engenharia · Brasília',
+            'order': 0,
+            'status': 'LIVE' if today_str <= '2026-12-13' else 'COMPLETED',
+            'startDate': '2026-12-08',
+            'endDate': '2026-12-13',
+        },
+        {
             'id': 'itf_world_tour_finals_saopaulo_2026',
             'name': 'ITF Beach Tennis World Tour Finals · São Paulo 🇧🇷',
             'city': 'São Paulo (SP)',
@@ -145,7 +165,7 @@ def seed_certified_tournaments(db):
             'officialUrl': 'https://itfbeach.tournamentsoftware.com/sport/tournament?id=8A4880AD-7A54-4C0F-845C-109384CD2CB8',
             'liveStreamUrl': 'https://www.youtube.com/@ProgramaPLAYBT',
             'venue': 'Parque CERET, São Paulo (SP)',
-            'order': 0,
+            'order': 4,
             'status': 'COMPLETED' if today_str > '2026-12-05' else 'LIVE',
             'startDate': '2026-11-28',
             'endDate': '2026-12-05',
@@ -160,7 +180,7 @@ def seed_certified_tournaments(db):
             'officialSource': 'ITF Beach Tennis World Tour',
             'officialUrl': 'https://itfbeach.tournamentsoftware.com/sport/tournament?id=BCB1F02E-F1B0-437A-B05E-7C668324ADA5',
             'venue': 'Arena Elysium 2, Malvinas Argentinas',
-            'order': 1,
+            'order': 6,
             'status': 'COMPLETED',
             'startDate': '2026-12-02',
             'endDate': '2026-12-02',
@@ -175,7 +195,7 @@ def seed_certified_tournaments(db):
             'officialSource': 'ITF Beach Tennis World Tour',
             'officialUrl': 'https://itfbeach.tournamentsoftware.com/sport/tournament?id=8c045b7c-a7cc-41f7-ae16-e4eb3595d287',
             'venue': 'Arena EPIC 7, Salvador (BA)',
-            'order': 2,
+            'order': 7,
             'status': 'COMPLETED',
             'startDate': '2026-11-26',
             'endDate': '2026-11-29',
