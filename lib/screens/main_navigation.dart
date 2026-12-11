@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
@@ -149,48 +150,67 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> with Widget
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(32),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.50),
-                    borderRadius: BorderRadius.circular(32),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.25), width: 1.5),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _buildNavItem(0, CupertinoIcons.home, CupertinoIcons.house_fill, AppLocalizations.of(context).navHome),
-                      _buildNavItem(1, CupertinoIcons.map, CupertinoIcons.map_fill, AppLocalizations.of(context).navCourts),
-                      _buildNavItem(2, Icons.emoji_events_outlined, Icons.emoji_events, AppLocalizations.of(context).navTournaments),
-                      _buildNavItem(
-                        3,
-                        CupertinoIcons.person_3,
-                        CupertinoIcons.person_3_fill,
-                        (currentUser?.isBrazilian == true || Localizations.localeOf(context).languageCode == 'pt')
-                            ? "Comunidade"
-                            : (Localizations.localeOf(context).languageCode == 'es'
-                                ? "Comunidad"
-                                : (Localizations.localeOf(context).languageCode == 'it' || Localizations.localeOf(context).languageCode == 'en'
-                                    ? "Community"
-                                    : "Communauté")),
-                      ),
-                      StreamBuilder<int>(
-                        stream: _unreadCountStream ?? const Stream.empty(),
-                        builder: (context, snapshot) {
-                          final unreadCount = snapshot.data ?? 0;
-                          return _buildNavItem(
-                            4,
-                            CupertinoIcons.chat_bubble_2,
-                            CupertinoIcons.chat_bubble_2_fill,
-                            AppLocalizations.of(context).navChat,
-                            badgeCount: unreadCount,
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
+              child: Builder(
+                builder: (context) {
+                  final bool disableBlurForAndroidMap =
+                      !kIsWeb && defaultTargetPlatform == TargetPlatform.android && _currentIndex == 1;
+                  final navContent = Container(
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: disableBlurForAndroidMap ? 0.88 : 0.50),
+                      borderRadius: BorderRadius.circular(32),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.25), width: 1.5),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _buildNavItem(0, CupertinoIcons.home, CupertinoIcons.house_fill, AppLocalizations.of(context).navHome),
+                        ),
+                        Expanded(
+                          child: _buildNavItem(1, CupertinoIcons.map, CupertinoIcons.map_fill, AppLocalizations.of(context).navCourts),
+                        ),
+                        Expanded(
+                          child: _buildNavItem(2, Icons.emoji_events_outlined, Icons.emoji_events, AppLocalizations.of(context).navTournaments),
+                        ),
+                        Expanded(
+                          child: _buildNavItem(
+                            3,
+                            CupertinoIcons.person_3,
+                            CupertinoIcons.person_3_fill,
+                            (currentUser?.isBrazilian == true || Localizations.localeOf(context).languageCode == 'pt')
+                                ? "Comunidade"
+                                : (Localizations.localeOf(context).languageCode == 'es'
+                                    ? "Comunidad"
+                                    : (Localizations.localeOf(context).languageCode == 'it' || Localizations.localeOf(context).languageCode == 'en'
+                                        ? "Community"
+                                        : "Communauté")),
+                          ),
+                        ),
+                        Expanded(
+                          child: StreamBuilder<int>(
+                            stream: _unreadCountStream ?? const Stream.empty(),
+                            builder: (context, snapshot) {
+                              final unreadCount = snapshot.data ?? 0;
+                              return _buildNavItem(
+                                4,
+                                CupertinoIcons.chat_bubble_2,
+                                CupertinoIcons.chat_bubble_2_fill,
+                                AppLocalizations.of(context).navChat,
+                                badgeCount: unreadCount,
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (disableBlurForAndroidMap) {
+                    return navContent;
+                  }
+                  return BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                    child: navContent,
+                  );
+                },
               ),
             ),
           ),

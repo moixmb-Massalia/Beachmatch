@@ -175,7 +175,6 @@ class _SmartRacketPickerDialogState extends State<SmartRacketPickerDialog>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final size = MediaQuery.of(context).size;
 
     return Container(
@@ -216,7 +215,7 @@ class _SmartRacketPickerDialogState extends State<SmartRacketPickerDialog>
                     borderRadius: BorderRadius.circular(14),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF00E5FF).withOpacity(0.3),
+                        color: const Color(0xFF00E5FF).withValues(alpha: 0.3),
                         blurRadius: 10,
                       ),
                     ],
@@ -261,7 +260,7 @@ class _SmartRacketPickerDialogState extends State<SmartRacketPickerDialog>
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.06),
+              color: Colors.white.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(16),
             ),
             child: TabBar(
@@ -337,15 +336,15 @@ class _SmartRacketPickerDialogState extends State<SmartRacketPickerDialog>
                     )
                   : null,
               filled: true,
-              fillColor: Colors.white.withOpacity(0.06),
+              fillColor: Colors.white.withValues(alpha: 0.06),
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(color: Colors.white.withOpacity(0.1)),
+                borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(color: Colors.white.withOpacity(0.1)),
+                borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
@@ -377,7 +376,7 @@ class _SmartRacketPickerDialogState extends State<SmartRacketPickerDialog>
                 ),
                 selected: isSel,
                 selectedColor: const Color(0xFF00E5FF),
-                backgroundColor: Colors.white.withOpacity(0.06),
+                backgroundColor: Colors.white.withValues(alpha: 0.06),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
                   side: BorderSide(
@@ -401,7 +400,7 @@ class _SmartRacketPickerDialogState extends State<SmartRacketPickerDialog>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.search_off, size: 48, color: Colors.white.withOpacity(0.3)),
+                      Icon(Icons.search_off, size: 48, color: Colors.white.withValues(alpha: 0.3)),
                       const SizedBox(height: 12),
                       Text(
                         'Aucun modèle trouvé pour "$query"',
@@ -433,12 +432,12 @@ class _SmartRacketPickerDialogState extends State<SmartRacketPickerDialog>
                         gradient: LinearGradient(
                           colors: isSel
                               ? [
-                                  const Color(0xFF00E5FF).withOpacity(0.18),
-                                  const Color(0xFF0077B6).withOpacity(0.12),
+                                  const Color(0xFF00E5FF).withValues(alpha: 0.18),
+                                  const Color(0xFF0077B6).withValues(alpha: 0.12),
                                 ]
                               : [
-                                  Colors.white.withOpacity(0.05),
-                                  Colors.white.withOpacity(0.02),
+                                  Colors.white.withValues(alpha: 0.05),
+                                  Colors.white.withValues(alpha: 0.02),
                                 ],
                         ),
                         borderRadius: BorderRadius.circular(16),
@@ -460,7 +459,7 @@ class _SmartRacketPickerDialogState extends State<SmartRacketPickerDialog>
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF00E5FF).withOpacity(0.15),
+                                      color: const Color(0xFF00E5FF).withValues(alpha: 0.15),
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
@@ -502,7 +501,7 @@ class _SmartRacketPickerDialogState extends State<SmartRacketPickerDialog>
                                 Text(
                                   p.description!,
                                   style: TextStyle(
-                                    color: Colors.white.withOpacity(0.65),
+                                    color: Colors.white.withValues(alpha: 0.65),
                                     fontSize: 12,
                                     height: 1.3,
                                   ),
@@ -557,12 +556,12 @@ class _SmartRacketPickerDialogState extends State<SmartRacketPickerDialog>
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  const Color(0xFF00E5FF).withOpacity(0.15),
-                  const Color(0xFFFF007F).withOpacity(0.1),
+                  const Color(0xFF00E5FF).withValues(alpha: 0.15),
+                  const Color(0xFFFF007F).withValues(alpha: 0.1),
                 ],
               ),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0xFF00E5FF).withOpacity(0.3)),
+              border: Border.all(color: const Color(0xFF00E5FF).withValues(alpha: 0.3)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -584,7 +583,7 @@ class _SmartRacketPickerDialogState extends State<SmartRacketPickerDialog>
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.5),
+                        color: Colors.black.withValues(alpha: 0.5),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: const Color(0xFF00E5FF)),
                       ),
@@ -623,7 +622,7 @@ class _SmartRacketPickerDialogState extends State<SmartRacketPickerDialog>
             style: const TextStyle(color: Colors.white),
             decoration: InputDecoration(
               filled: true,
-              fillColor: Colors.white.withOpacity(0.06),
+              fillColor: Colors.white.withValues(alpha: 0.06),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
             ),
             items: BeachRacketService.brands
@@ -649,7 +648,7 @@ class _SmartRacketPickerDialogState extends State<SmartRacketPickerDialog>
               hintText: 'Ex: Predator, Conqueror 10, Nexo...',
               hintStyle: const TextStyle(color: Colors.white30),
               filled: true,
-              fillColor: Colors.white.withOpacity(0.06),
+              fillColor: Colors.white.withValues(alpha: 0.06),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
             ),
             onChanged: (val) => _customModel = val,
@@ -679,7 +678,7 @@ class _SmartRacketPickerDialogState extends State<SmartRacketPickerDialog>
                 ),
                 selected: isSel,
                 selectedColor: const Color(0xFF00E5FF),
-                backgroundColor: Colors.white.withOpacity(0.06),
+                backgroundColor: Colors.white.withValues(alpha: 0.06),
                 onSelected: (val) {
                   if (val) {
                     _customMaterial = mat;
@@ -714,7 +713,7 @@ class _SmartRacketPickerDialogState extends State<SmartRacketPickerDialog>
                 ),
                 selected: isSel,
                 selectedColor: const Color(0xFF00E5FF),
-                backgroundColor: Colors.white.withOpacity(0.06),
+                backgroundColor: Colors.white.withValues(alpha: 0.06),
                 onSelected: (val) {
                   if (val) {
                     _customBalance = bal;
@@ -749,7 +748,7 @@ class _SmartRacketPickerDialogState extends State<SmartRacketPickerDialog>
                 ),
                 selected: isSel,
                 selectedColor: const Color(0xFF00E5FF),
-                backgroundColor: Colors.white.withOpacity(0.06),
+                backgroundColor: Colors.white.withValues(alpha: 0.06),
                 onSelected: (val) {
                   if (val) {
                     _customSurface = surf;
@@ -785,7 +784,7 @@ class _SmartRacketPickerDialogState extends State<SmartRacketPickerDialog>
               activeTrackColor: const Color(0xFF00E5FF),
               inactiveTrackColor: Colors.white12,
               thumbColor: Colors.white,
-              overlayColor: const Color(0xFF00E5FF).withOpacity(0.2),
+              overlayColor: const Color(0xFF00E5FF).withValues(alpha: 0.2),
             ),
             child: Slider(
               value: _customWeight.toDouble(),
@@ -812,7 +811,7 @@ class _SmartRacketPickerDialogState extends State<SmartRacketPickerDialog>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.06),
+        color: Colors.white.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(6),
         border: Border.all(color: Colors.white10),
       ),
@@ -904,7 +903,7 @@ class _SmartRacketPickerDialogState extends State<SmartRacketPickerDialog>
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
       decoration: BoxDecoration(
         color: const Color(0xFF0F1A26),
-        border: Border(top: BorderSide(color: Colors.white.withOpacity(0.08))),
+        border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
       ),
       child: SafeArea(
         top: false,

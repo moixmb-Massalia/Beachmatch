@@ -346,10 +346,6 @@ class _HomeTournament3dGlobeState extends State<HomeTournament3dGlobe> {
 
     final totalTournaments = _sortedTournaments.length;
     final activeIndex = (_currentPage.round()) % totalTournaments;
-    final isBr = widget.user?.isBrazilian == true ||
-        widget.user?.country.toUpperCase() == 'BR' ||
-        _detectUserCountry() == 'BR' ||
-        WidgetsBinding.instance.platformDispatcher.locale.languageCode.toLowerCase() == 'pt';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -360,56 +356,65 @@ class _HomeTournament3dGlobeState extends State<HomeTournament3dGlobe> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(7),
-                    decoration: BoxDecoration(
-                      color: AppColors.gold.withValues(alpha: 0.2),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.gold.withValues(alpha: 0.6)),
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(
+                        color: AppColors.gold.withValues(alpha: 0.2),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.gold.withValues(alpha: 0.6)),
+                      ),
+                      child: const Icon(Icons.public, color: AppColors.gold, size: 18),
                     ),
-                    child: const Icon(Icons.public, color: AppColors.gold, size: 18),
-                  ),
-                  const SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        AppL10n.tr(
-                          context,
-                          fr: "Tournois & Tableaux",
-                          en: "Tournaments & Draws",
-                          pt: "Torneios & Chaves",
-                          es: "Torneos & Cuadros",
-                          it: "Tornei & Tabelloni",
-                        ),
-                        style: const TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                          letterSpacing: 0.3,
-                        ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppL10n.tr(
+                              context,
+                              fr: "Tournois & Tableaux",
+                              en: "Tournaments & Draws",
+                              pt: "Torneios & Chaves",
+                              es: "Torneos & Cuadros",
+                              it: "Tornei & Tabelloni",
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                          Text(
+                            AppL10n.tr(
+                              context,
+                              fr: "Personnalisé selon votre région & Monde 🌍",
+                              en: "Tailored to your region & World 🌍",
+                              pt: "Personalizado para sua região & Mundo 🌍",
+                              es: "Personalizado para tu región y el Mundo 🌍",
+                              it: "Personalizzato per la tua regione e Mondo 🌍",
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.white.withValues(alpha: 0.7),
+                            ),
+                          ),
+                        ],
                       ),
-                      Text(
-                        AppL10n.tr(
-                          context,
-                          fr: "Personnalisé selon votre région & Monde 🌍",
-                          en: "Tailored to your region & World 🌍",
-                          pt: "Personalizado para sua região & Mundo 🌍",
-                          es: "Personalizado para tu región y el Mundo 🌍",
-                          it: "Personalizzato per la tua regione e Mondo 🌍",
-                        ),
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.white.withValues(alpha: 0.7),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               // Boutons flèches de rotation orbitale manuelle
               Row(
                 children: [
@@ -602,10 +607,6 @@ class _HomeTournament3dGlobeState extends State<HomeTournament3dGlobe> {
   }
 
   Widget _buildOrbitalCard(TournamentModel tournament, bool isCenter, bool isLocal) {
-    final isBr = widget.user?.isBrazilian == true ||
-        widget.user?.country.toUpperCase() == 'BR' ||
-        _detectUserCountry() == 'BR' ||
-        WidgetsBinding.instance.platformDispatcher.locale.languageCode.toLowerCase() == 'pt';
     final flag = _getFlagForTournament(tournament);
     final badgeColor = _getCategoryBadgeColor(tournament.category);
 
@@ -960,7 +961,6 @@ class _HomeTournament3dGlobeState extends State<HomeTournament3dGlobe> {
   }
 
   Widget _buildEmptyTournamentsCard() {
-    final isBr = widget.user?.isBrazilian == true;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(

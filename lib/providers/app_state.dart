@@ -65,6 +65,7 @@ class AppState extends ChangeNotifier {
     }
 
     FirebaseAuth.instance.authStateChanges().listen((user) async {
+      if (_isExplicitAuthFlow) return;
       try {
         if (user != null) {
           final userDoc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
@@ -260,6 +261,7 @@ class AppState extends ChangeNotifier {
 
   bool _isLoading = false;
   bool _isJoiningMatch = false;
+  bool _isExplicitAuthFlow = false;
   String? _error;
 
   Position? _currentPosition;
@@ -354,9 +356,13 @@ class AppState extends ChangeNotifier {
   void skipOnboarding() {
     _needsOnboarding = false;
     if (_currentUser != null) {
+      final safeLevel = _currentUser!.level > 0 ? _currentUser!.level : 1;
+      final tokens = _generateSearchTokens(_currentUser!.displayName, _currentUser!.licenceNumber);
       FirebaseFirestore.instance.collection('users').doc(_currentUser!.id).set({
         'onboardingSkipped': true,
         'onboardingCompleted': true,
+        'level': safeLevel,
+        if (tokens.isNotEmpty) 'searchTokens': tokens,
       }, SetOptions(merge: true));
     }
     notifyListeners();
@@ -365,9 +371,10 @@ class AppState extends ChangeNotifier {
   // --- Auth ---
   Future<bool> loginWithGoogle() async {
     _isLoading = true;
+    _isExplicitAuthFlow = true;
     notifyListeners();
     bool isNewUser = false;
-    
+
     try {
       final UserCredential userCredential;
       if (kIsWeb) {
@@ -471,6 +478,7 @@ class AppState extends ChangeNotifier {
       debugPrint("Erreur de connexion : $e");
       rethrow; // Rethrow to let the UI know it failed
     } finally {
+      _isExplicitAuthFlow = false;
       _isLoading = false;
       notifyListeners();
     }
@@ -479,6 +487,7 @@ class AppState extends ChangeNotifier {
 
   Future<bool> loginWithApple() async {
     _isLoading = true;
+    _isExplicitAuthFlow = true;
     notifyListeners();
     bool isNewUser = false;
 
@@ -532,26 +541,81 @@ class AppState extends ChangeNotifier {
       if (userCredential.user != null) {
         final userRef = FirebaseFirestore.instance.collection('users').doc(userCredential.user!.uid);
         final userDoc = await userRef.get();
+        final bool hasRealAppleName = displayName != "Joueur Apple" && displayName.trim().isNotEmpty;
+        final String? resolvedFirst = hasRealAppleName
+            ? (displayName.contains(' ') ? displayName.split(' ').first : displayName)
+            : null;
+        final String? resolvedLast = hasRealAppleName
+            ? (displayName.contains(' ') ? displayName.split(' ').sublist(1).join(' ') : '')
+            : null;
 
         if (!userDoc.exists) {
           isNewUser = true;
           _needsOnboarding = true;
+          final detectedCountry = _detectDefaultCountry();
+          final loc = _currentPosition != null ? "Ma Position" : "Non définie";
+          final tokens = _generateSearchTokens(displayName, null);
+          final isAdm = userCredential.user!.email == 'moixmb@gmail.com';
           _currentUser = UserModel(
             id: userCredential.user!.uid,
+            email: userCredential.user!.email,
             displayName: displayName,
+            firstName: resolvedFirst,
+            lastName: resolvedLast,
             level: 1,
             eloScore: 0,
-            location: _currentPosition != null ? "Ma Position" : "Non définie",
+            location: loc,
+            country: detectedCountry,
             isPremium: false,
             createdAt: DateTime.now(),
-            isAdmin: userCredential.user!.email == 'moixmb@gmail.com',
+            isAdmin: isAdm,
           );
+          await userRef.set({
+            'id': userCredential.user!.uid,
+            'email': userCredential.user!.email ?? '',
+            'displayName': displayName,
+            'name': displayName,
+            if (resolvedFirst != null) 'firstName': resolvedFirst,
+            if (resolvedLast != null) 'lastName': resolvedLast,
+            'level': 1,
+            'eloScore': 0,
+            'location': loc,
+            'country': detectedCountry,
+            'isPremium': false,
+            'createdAt': FieldValue.serverTimestamp(),
+            'isAdmin': isAdm,
+            'searchTokens': tokens,
+            'onboardingCompleted': false,
+          }, SetOptions(merge: true));
+          if (hasRealAppleName) {
+            try {
+              await userCredential.user!.updateDisplayName(displayName);
+            } catch (_) {}
+          }
         } else {
           _currentUser = UserModel.fromMap(userDoc.data()!, userDoc.id);
           if (_currentUser!.isBanned) {
             await FirebaseAuth.instance.signOut();
             _currentUser = null;
             throw "Votre compte a été banni.";
+          }
+          if (_currentUser!.displayName.trim().isEmpty && hasRealAppleName) {
+            final tokens = _generateSearchTokens(displayName, null);
+            _currentUser = _currentUser!.copyWith(
+              displayName: displayName,
+              firstName: resolvedFirst,
+              lastName: resolvedLast,
+            );
+            await userRef.set({
+              'displayName': displayName,
+              'name': displayName,
+              if (resolvedFirst != null) 'firstName': resolvedFirst,
+              if (resolvedLast != null) 'lastName': resolvedLast,
+              'searchTokens': tokens,
+            }, SetOptions(merge: true));
+            try {
+              await userCredential.user!.updateDisplayName(displayName);
+            } catch (_) {}
           }
           final bool hasCompleted = userDoc.data()!['onboardingCompleted'] == true || userDoc.data()!['onboardingSkipped'] == true;
           final bool hasLic = (userDoc.data()!['licenceNumber'] != null && (userDoc.data()!['licenceNumber'] as String).trim().isNotEmpty);
@@ -576,6 +640,7 @@ class AppState extends ChangeNotifier {
       debugPrint("Erreur de connexion Apple : $e");
       rethrow;
     } finally {
+      _isExplicitAuthFlow = false;
       _isLoading = false;
       notifyListeners();
     }
@@ -589,6 +654,7 @@ class AppState extends ChangeNotifier {
     String? lastName,
   }) async {
     _isLoading = true;
+    _isExplicitAuthFlow = true;
     notifyListeners();
     bool success = false;
     
@@ -647,6 +713,7 @@ class AppState extends ChangeNotifier {
       debugPrint("Erreur d'inscription : $e");
       throw "Une erreur est survenue lors de l'inscription.";
     } finally {
+      _isExplicitAuthFlow = false;
       _isLoading = false;
       notifyListeners();
     }
@@ -738,24 +805,16 @@ class AppState extends ChangeNotifier {
     final String finalClub = arena ?? club ?? _currentUser?.clubName ?? '';
 
     // Update model
-    _currentUser = UserModel(
-      id: _currentUser!.id,
+    _currentUser = _currentUser!.copyWith(
       email: _currentUser!.email ?? FirebaseAuth.instance.currentUser?.email,
-      firstName: _currentUser!.firstName,
-      lastName: _currentUser!.lastName,
       displayName: pseudo,
       level: level,
-      eloScore: eloScore ?? 0,
-      ranking: isBr ? cbtCatVal : ranking,
-      location: _currentUser!.location,
-      country: _currentUser!.country,
-      isPremium: false,
-      createdAt: _currentUser!.createdAt,
-      licenceNumber: frenchLicence,
-      cbtId: cbtIdVal,
-      cbtCategory: cbtCatVal,
-      clubName: finalClub,
-      fcmToken: _currentUser!.fcmToken,
+      eloScore: eloScore ?? _currentUser!.eloScore,
+      ranking: isBr ? cbtCatVal : (ranking ?? _currentUser!.ranking),
+      licenceNumber: frenchLicence ?? _currentUser!.licenceNumber,
+      cbtId: cbtIdVal ?? _currentUser!.cbtId,
+      cbtCategory: cbtCatVal ?? _currentUser!.cbtCategory,
+      clubName: finalClub.isNotEmpty ? finalClub : _currentUser!.clubName,
     );
     
     // Save to Firestore

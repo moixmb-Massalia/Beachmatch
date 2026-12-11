@@ -123,7 +123,7 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
 
     if (explicitStatus == 'LIVE') return 'LIVE';
 
-    if (explicitStatus == 'FINISHED' || m['winner'] != null || hasValidScore || hasValidSets) {
+    if (explicitStatus == 'FINISHED' || explicitStatus == 'COMPLETED' || m['winner'] != null || hasValidScore || hasValidSets) {
       return 'FINISHED';
     }
 
@@ -329,7 +329,6 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
 
   /// 🌐 Modale Complète : Portails Fédéraux & Chaînes Officielles YouTube
   void _showFederationsAndChannelsSheet(BuildContext context) {
-    final isBr = context.read<AppState>().currentUser?.isBrazilian == true;
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -472,32 +471,18 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
                     ),
                     const SizedBox(height: 12),
                     _buildPortalTile(
-                      icon: Icons.play_circle_fill_rounded,
-                      title: "PlayBT Brasil",
-                      subtitle: "N°1 mondial des directs, Sand Series & tournois majeurs",
-                      url: "https://www.youtube.com/@PlayBT",
-                      accentColor: Colors.redAccent,
-                    ),
-                    _buildPortalTile(
                       icon: Icons.live_tv_rounded,
-                      title: "ITF Beach Tennis Official",
-                      subtitle: "Finales mondiales, résumés officiels & highlights",
-                      url: "https://www.youtube.com/@ITFBeachTennisOfficial",
+                      title: "Arena Ace Sports",
+                      subtitle: "Directs officiels World Cup & grands tournois internationaux",
+                      url: "https://www.youtube.com/@ArenaAceSports/live",
                       accentColor: Colors.redAccent,
                     ),
                     _buildPortalTile(
-                      icon: Icons.tv_rounded,
-                      title: "FFTennis TV",
-                      subtitle: "Championnats de France, Open de Palavas & BT 2000",
-                      url: "https://www.youtube.com/@FFTennis",
-                      accentColor: Colors.blueAccent,
-                    ),
-                    _buildPortalTile(
-                      icon: Icons.videocam_rounded,
-                      title: "SuperTennis TV (Italie)",
-                      subtitle: "Diffusions des tournois majeurs italiens & AIBT",
-                      url: "https://www.youtube.com/@SuperTennisTV",
-                      accentColor: Colors.greenAccent,
+                      icon: Icons.play_circle_fill_rounded,
+                      title: "Programa PLAY BT",
+                      subtitle: "N°1 mondial des directs, Sand Series & tournois majeurs",
+                      url: "https://www.youtube.com/@ProgramaPLAYBT/live",
+                      accentColor: Colors.redAccent,
                     ),
                   ],
                 ),
@@ -694,7 +679,6 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
   }
 
   Widget _buildSubTabBar({int? scheduledCount, int? liveCount, int? finishedCount}) {
-    final isBr = context.watch<AppState>().currentUser?.isBrazilian == true;
     return Container(
       height: 44,
       decoration: BoxDecoration(
@@ -977,11 +961,13 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
         final scheduledMatches = filteredMatches
             .where((m) => resolveMatchStatus(m) == 'SCHEDULED')
             .toList();
-        scheduledMatches.sort((a, b) => (a['date'] ?? '').toString().compareTo((b['date'] ?? '').toString()));
+        scheduledMatches.sort((a, b) {
+          final cmp = (a['date'] ?? '').toString().compareTo((b['date'] ?? '').toString());
+          if (cmp != 0) return cmp;
+          return (a['time'] ?? '').toString().compareTo((b['time'] ?? '').toString());
+        });
 
         _checkAutoTabSelection(liveMatches.length, scheduledMatches.length, finishedMatches.length);
-
-        final isBr = Provider.of<AppState>(context, listen: false).currentUser?.isBrazilian ?? false;
 
         return NestedScrollView(
           headerSliverBuilder: (context, innerBoxIsScrolled) {
@@ -1244,8 +1230,13 @@ class _BeachScoreHubScreenState extends State<BeachScoreHubScreen> with TickerPr
         'color': const Color(0xFFEAB308),
       },
       {
+        'label': '📺 Arena Ace Live',
+        'url': 'https://www.youtube.com/@ArenaAceSports/live',
+        'color': const Color(0xFFDC2626),
+      },
+      {
         'label': '📺 PlayBT Ao Vivo',
-        'url': 'https://www.youtube.com/@PlayBT',
+        'url': 'https://www.youtube.com/@ProgramaPLAYBT/live',
         'color': const Color(0xFFEF4444),
       },
       {

@@ -105,15 +105,19 @@ class _MatchConfirmationScreenState extends State<MatchConfirmationScreen> {
   Widget build(BuildContext context) {
     if (_isLoading && _match == null) {
       return const Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Color(0xFF0F141E),
         body: Center(child: CircularProgressIndicator(color: AppColors.gold)),
       );
     }
 
     if (_match == null) {
       return Scaffold(
-        backgroundColor: AppColors.background,
-        appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
+        backgroundColor: const Color(0xFF0F141E),
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          iconTheme: const IconThemeData(color: Colors.white),
+        ),
         body: const Center(child: Text("Partie introuvable.", style: TextStyle(color: Colors.white))),
       );
     }

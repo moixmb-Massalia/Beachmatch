@@ -26,6 +26,24 @@ service cloud.firestore {
       );
     }
 
+    // Helper: vérifie si l'utilisateur est président ou admin du club
+    function isClubPresidentOrAdmin(clubId) {
+      return isAdmin() || (
+        request.auth != null &&
+        clubId is string &&
+        exists(/databases/$(database)/documents/clubs/$(clubId)) && (
+          get(/databases/$(database)/documents/clubs/$(clubId)).data.adminId == request.auth.uid ||
+          (request.auth.token.email != null &&
+           'presidentEmails' in get(/databases/$(database)/documents/clubs/$(clubId)).data &&
+           request.auth.token.email in get(/databases/$(database)/documents/clubs/$(clubId)).data.presidentEmails)
+        )
+      );
+    }
+
+    function isPublicOrGroupChat(chatId) {
+      return chatId.matches('^(club_|tournament_).*');
+    }
+
     // TERRAINS : lecture libre pour tout le monde
     // Création possible par tout utilisateur connecté (suggestion de terrain)
     // Modification et suppression : admin seulement
@@ -53,13 +71,17 @@ service cloud.firestore {
         isAdmin() || (
           request.auth.uid == userId &&
           !('isAdmin' in request.resource.data && request.resource.data.isAdmin == true) &&
+          !('isPremium' in request.resource.data && request.resource.data.isPremium == true) &&
+          !('isBanned' in request.resource.data && request.resource.data.isBanned == true) &&
+          !('verifiedJat' in request.resource.data && request.resource.data.verifiedJat == true) &&
+          !('role' in request.resource.data && request.resource.data.role == 'admin') &&
           (isPreauthorizedJat() || !('isReferee' in request.resource.data && request.resource.data.isReferee == true))
         )
       );
       allow update: if request.auth != null && (
         isAdmin() || (
           request.auth.uid == userId &&
-          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['isAdmin']) &&
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['isAdmin', 'isPremium', 'isBanned', 'verifiedJat', 'role']) &&
           (isPreauthorizedJat() || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['isReferee']))
         )
       );
@@ -96,12 +118,53 @@ service cloud.firestore {
 
     // CHATS (messagerie privée et groupes)
     match /chats/{chatId} {
-      allow read, create, update: if request.auth != null;
-      allow delete: if isAdmin();
+      allow get: if request.auth != null && (
+        isAdmin() ||
+        isPublicOrGroupChat(chatId) ||
+        resource == null ||
+        request.auth.uid in resource.data.users ||
+        request.auth.uid in resource.data.unreadBy ||
+        chatId.matches('.*' + request.auth.uid + '.*')
+      );
+      allow list: if request.auth != null && (
+        isAdmin() ||
+        request.auth.uid in resource.data.users ||
+        request.auth.uid in resource.data.unreadBy
+      );
+      allow create: if request.auth != null && (
+        isAdmin() ||
+        isPublicOrGroupChat(chatId) ||
+        ('users' in request.resource.data && request.auth.uid in request.resource.data.users)
+      );
+      allow update: if request.auth != null && (
+        isAdmin() ||
+        isPublicOrGroupChat(chatId) ||
+        ('users' in resource.data && request.auth.uid in resource.data.users)
+      );
+      allow delete: if request.auth != null && (
+        isAdmin() ||
+        (!isPublicOrGroupChat(chatId) && 'users' in resource.data && request.auth.uid in resource.data.users)
+      );
     }
 
     match /chats/{chatId}/messages/{messageId} {
-      allow read, create, update: if request.auth != null;
+      allow read: if request.auth != null && (
+        isAdmin() ||
+        isPublicOrGroupChat(chatId) ||
+        chatId.matches('.*' + request.auth.uid + '.*') ||
+        (exists(/databases/$(database)/documents/chats/$(chatId)) &&
+         request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.users)
+      );
+      allow create: if request.auth != null && (
+        isAdmin() ||
+        request.resource.data.senderId == request.auth.uid ||
+        (chatId == 'support_beachmatch_' + request.auth.uid && request.resource.data.senderId == 'beachmatch_support')
+      );
+      allow update: if request.auth != null && (
+        isAdmin() ||
+        resource.data.senderId == request.auth.uid ||
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions', 'isRead', 'readBy', 'poll'])
+      );
       allow delete: if request.auth != null && (isAdmin() || resource.data.senderId == request.auth.uid);
     }
 
@@ -217,7 +280,14 @@ service cloud.firestore {
     // Lecture libre pour tous (y compris les utilisateurs invités sans compte)
     match /clubs/{clubId} {
       allow read: if true;
-      allow create, update: if request.auth != null;
+      allow create: if request.auth != null && (
+        isAdmin() ||
+        !('presidentEmails' in request.resource.data && request.resource.data.presidentEmails.size() > 0)
+      );
+      allow update: if request.auth != null && (
+        isClubPresidentOrAdmin(clubId) ||
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds', 'membersIds', 'bannerUrl', 'updatedAt'])
+      );
       allow delete: if isAdmin();
     }
 
@@ -261,7 +331,29 @@ service cloud.firestore {
 
     // NOTIFICATIONS & ALERTES CLUBS
     match /notifications/{notificationId} {
-      allow read, write: if request.auth != null;
+      allow read, update, delete: if request.auth != null && (isAdmin() || resource.data.userId == request.auth.uid);
+      allow create: if request.auth != null && (
+        isAdmin() ||
+        ('clubId' in request.resource.data && isClubPresidentOrAdmin(request.resource.data.clubId))
+      );
+    }
+
+    // CONFIGURATION & RAPPELS MATCHS
+    match /app_config/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /match_reminders/{docId} {
+      allow read, delete: if request.auth != null && (
+        isAdmin() ||
+        docId.matches('.*_' + request.auth.uid) ||
+        (resource != null && resource.data.userId == request.auth.uid)
+      );
+      allow create, update: if request.auth != null && (
+        isAdmin() ||
+        request.resource.data.userId == request.auth.uid
+      );
     }
 
     // RAPPORTS DE CRASHS & PANNES (Monitoring Proactif)

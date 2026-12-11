@@ -219,9 +219,13 @@ class ChatService {
   // Mark chat as read
   Future<void> markAsRead(String currentUserId, String otherUserId) async {
     final String chatRoomId = _getChatRoomId(currentUserId, otherUserId);
-    await _firestore.collection('chats').doc(chatRoomId).set({
-      'unreadBy': FieldValue.arrayRemove([currentUserId]),
-    }, SetOptions(merge: true));
+    try {
+      await _firestore.collection('chats').doc(chatRoomId).update({
+        'unreadBy': FieldValue.arrayRemove([currentUserId]),
+      });
+    } catch (_) {
+      // Chat document does not exist yet — do not create a phantom doc before first message.
+    }
   }
 
   // Get stream of unread chats count

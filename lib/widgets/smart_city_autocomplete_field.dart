@@ -50,7 +50,6 @@ class _SmartCityAutocompleteFieldState extends State<SmartCityAutocompleteField>
 
   @override
   Widget build(BuildContext context) {
-    final isBr = (context.watch<AppState>().currentUser?.isBrazilian == true) || (Localizations.localeOf(context).languageCode == 'pt');
     return TextFormField(
       controller: widget.controller,
       readOnly: true,

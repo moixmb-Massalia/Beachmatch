@@ -1,7 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:url_launcher/url_launcher.dart';
 import '../models/tournament.dart';
 import '../models/tournament_bracket_model.dart';
 import 'tournament_pdf_service.dart';

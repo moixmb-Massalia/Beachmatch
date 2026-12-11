@@ -88,9 +88,35 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> with SingleTick
     return rawRound.trim();
   }
 
+  Map<String, dynamic> _normalizeLiveMatch(Map<String, dynamic> raw) {
+    final normalized = Map<String, dynamic>.from(raw);
+    if (normalized['set1'] == null && normalized.containsKey('set1Team1')) {
+      normalized['set1'] = '${normalized['set1Team1'] ?? 0}/${normalized['set1Team2'] ?? 0}';
+      final int s2t1 = (normalized['set2Team1'] as num?)?.toInt() ?? 0;
+      final int s2t2 = (normalized['set2Team2'] as num?)?.toInt() ?? 0;
+      if (s2t1 > 0 || s2t2 > 0) {
+        normalized['set2'] = '$s2t1/$s2t2';
+      }
+      if (normalized['set3Team1'] != null || normalized['set3Team2'] != null) {
+        normalized['set3'] = '${normalized['set3Team1'] ?? 0}/${normalized['set3Team2'] ?? 0}';
+      }
+      normalized['serving'] ??= normalized['servingTeam'];
+      normalized['court'] ??= normalized['courtName'];
+    }
+    return normalized;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final matchId = widget.match['id'] ?? '';
+    final matchId = (widget.match['id'] ?? '').toString();
+    final bool isAmateurLive = widget.match['isAmateurLive'] == true || widget.match.containsKey('set1Team1');
+    final String tid = (widget.tournament['id'] ?? widget.match['tournamentId'] ?? '').toString();
+    final Stream<DocumentSnapshot>? matchStream = matchId.isEmpty
+        ? null
+        : (isAmateurLive && tid.isNotEmpty
+            ? FirebaseFirestore.instance.collection('tournaments').doc(tid).collection('live_matches').doc(matchId).snapshots()
+            : FirebaseFirestore.instance.collection('pro_matches').doc(matchId).snapshots());
+    final String initialCourt = (widget.match['court'] ?? widget.match['courtName'] ?? 'Court Central').toString();
 
     return Scaffold(
       backgroundColor: const Color(0xFF0A0F1D),
@@ -119,7 +145,7 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> with SingleTick
               ],
             ),
             Text(
-              "${_formatRound(widget.match['round'])} · ${widget.match['court'] ?? 'Court Central'}",
+              "${_formatRound(widget.match['round'])} · $initialCourt",
               style: const TextStyle(color: AppColors.gold, fontSize: 11, fontWeight: FontWeight.w600),
             ),
           ],
@@ -137,17 +163,16 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> with SingleTick
         ],
       ),
       body: StreamBuilder<DocumentSnapshot>(
-        stream: matchId.isNotEmpty
-            ? FirebaseFirestore.instance.collection('pro_matches').doc(matchId).snapshots()
-            : null,
+        stream: matchStream,
         builder: (context, snapshot) {
-          Map<String, dynamic> currentMatch = widget.match;
+          Map<String, dynamic> rawMatch = widget.match;
           if (snapshot.hasData && snapshot.data != null && snapshot.data!.exists) {
             final data = snapshot.data!.data() as Map<String, dynamic>?;
             if (data != null) {
-              currentMatch = data;
+              rawMatch = data;
             }
           }
+          final Map<String, dynamic> currentMatch = _normalizeLiveMatch(rawMatch);
 
           final bool isFinished = _isMatchFinished(currentMatch);
           final bool isLive = _isMatchLive(currentMatch);
@@ -323,7 +348,7 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> with SingleTick
             set1: isScheduled ? null : match['set1'],
             set2: isScheduled ? null : match['set2'],
             set3: isScheduled ? null : match['set3'],
-            currentPoints: isLive ? (match['points1'] ?? '30') : null,
+            currentPoints: isLive ? match['points1']?.toString() : null,
           ),
           const Divider(color: Colors.white12, height: 16),
 
@@ -335,7 +360,7 @@ class _MatchTrackerScreenState extends State<MatchTrackerScreen> with SingleTick
             set1: isScheduled ? null : match['set1'],
             set2: isScheduled ? null : match['set2'],
             set3: isScheduled ? null : match['set3'],
-            currentPoints: isLive ? (match['points2'] ?? '15') : null,
+            currentPoints: isLive ? match['points2']?.toString() : null,
             isTeam2: true,
           ),
         ],

@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../theme/colors.dart';
@@ -330,13 +331,25 @@ class _LoginScreenState extends State<LoginScreen> {
                                 showDialog(
                                   context: context,
                                   builder: (context) => AlertDialog(
+                                    backgroundColor: const Color(0xFF141923),
+                                    titleTextStyle: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                                     title: Text(forgotDialogTitle),
                                     content: TextField(
                                       controller: emailController,
-                                      decoration: InputDecoration(hintText: forgotDialogHint),
+                                      style: const TextStyle(color: Colors.white),
+                                      cursorColor: AppColors.primary,
+                                      decoration: InputDecoration(
+                                        hintText: forgotDialogHint,
+                                        hintStyle: const TextStyle(color: Colors.white54),
+                                        enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Colors.white38)),
+                                        focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppColors.primary)),
+                                      ),
                                     ),
                                     actions: [
-                                      TextButton(onPressed: () => Navigator.pop(context), child: Text(cancelLabel)),
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(context),
+                                        child: Text(cancelLabel, style: const TextStyle(color: Colors.white70)),
+                                      ),
                                       ElevatedButton(
                                         onPressed: () async {
                                           if (emailController.text.isNotEmpty) {
@@ -357,7 +370,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       )
                                     ],
                                   ),
-                                );
+                                ).then((_) => emailController.dispose());
                               },
                               child: Text(forgotPasswordLabel, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
                             ),
@@ -452,45 +465,47 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           const SizedBox(height: 12),
 
-                          // Apple Button (Apple App Store Guideline 4.8)
-                          OutlinedButton.icon(
-                            onPressed: (_isGoogleLoading || _isAppleLoading) ? null : () async {
-                              setState(() => _isAppleLoading = true);
-                              try {
-                                bool isNewUser = await context.read<AppState>().loginWithApple();
-                                _onLoginSuccess(isNewUser);
-                              } catch (e) {
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(e.toString().replaceAll('Exception: ', '')),
-                                      backgroundColor: Colors.redAccent,
-                                    ),
-                                  );
+                          // Apple Button (Apple App Store Guideline 4.8 — iOS only)
+                          if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) ...[
+                            OutlinedButton.icon(
+                              onPressed: (_isGoogleLoading || _isAppleLoading) ? null : () async {
+                                setState(() => _isAppleLoading = true);
+                                try {
+                                  bool isNewUser = await context.read<AppState>().loginWithApple();
+                                  _onLoginSuccess(isNewUser);
+                                } catch (e) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(e.toString().replaceAll('Exception: ', '')),
+                                        backgroundColor: Colors.redAccent,
+                                      ),
+                                    );
+                                  }
+                                } finally {
+                                  if (mounted) setState(() => _isAppleLoading = false);
                                 }
-                              } finally {
-                                if (mounted) setState(() => _isAppleLoading = false);
-                              }
-                            },
-                            icon: _isAppleLoading
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                                  )
-                                : const Icon(Icons.apple, size: 28, color: Colors.white),
-                            label: Text(
-                              _isAppleLoading ? "Connexion Apple en cours..." : appleBtnLabel,
-                              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                              },
+                              icon: _isAppleLoading
+                                  ? const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                    )
+                                  : const Icon(Icons.apple, size: 28, color: Colors.white),
+                              label: Text(
+                                _isAppleLoading ? "Connexion Apple en cours..." : appleBtnLabel,
+                                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: Colors.black,
+                                padding: const EdgeInsets.symmetric(vertical: 16),
+                                side: const BorderSide(color: Colors.black),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                              ),
                             ),
-                            style: OutlinedButton.styleFrom(
-                              backgroundColor: Colors.black,
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              side: const BorderSide(color: Colors.black),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
+                            const SizedBox(height: 12),
+                          ],
 
                           // 🎾 Accès Libre / Invité (BeachScore & Tournois)
                           OutlinedButton.icon(

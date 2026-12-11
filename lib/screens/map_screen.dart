@@ -37,6 +37,7 @@ class _MapScreenState extends State<MapScreen> {
   bool _isSearching = false;
   bool _showListView = false;
   bool _isDetailsOpen = false;
+  bool _hasLocationPermission = false;
   MapType _currentMapType = MapType.normal;
   Timer? _searchDebounce;
   
@@ -65,7 +66,12 @@ class _MapScreenState extends State<MapScreen> {
       if (appPos != null) {
         final userLatLng = LatLng(appPos.latitude, appPos.longitude);
         if (mounted) {
-          setState(() => _currentCenter = userLatLng);
+          setState(() {
+            _currentCenter = userLatLng;
+            if (!kIsWeb) {
+              _hasLocationPermission = true;
+            }
+          });
           _mapController?.animateCamera(CameraUpdate.newLatLngZoom(userLatLng, 14.5));
         }
         return;
@@ -80,6 +86,9 @@ class _MapScreenState extends State<MapScreen> {
 
       final permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.always || permission == LocationPermission.whileInUse) {
+        if (mounted && !_hasLocationPermission) {
+          setState(() => _hasLocationPermission = true);
+        }
         final pos = await Geolocator.getLastKnownPosition() ??
             await Geolocator.getCurrentPosition().timeout(const Duration(seconds: 3));
         final userLatLng = LatLng(pos.latitude, pos.longitude);
@@ -292,6 +301,26 @@ class _MapScreenState extends State<MapScreen> {
                 ));
               } else {
                 try {
+                  if (!kIsWeb) {
+                    var perm = await Geolocator.checkPermission();
+                    if (perm == LocationPermission.denied) {
+                      perm = await Geolocator.requestPermission();
+                    }
+                    if (perm != LocationPermission.always && perm != LocationPermission.whileInUse) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("Activez la géolocalisation pour vous centrer sur la carte."),
+                            duration: Duration(seconds: 2),
+                          ),
+                        );
+                      }
+                      return;
+                    }
+                    if (mounted && !_hasLocationPermission) {
+                      setState(() => _hasLocationPermission = true);
+                    }
+                  }
                   final p = await Geolocator.getCurrentPosition(
                     locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium),
                   ).timeout(const Duration(seconds: 4));
@@ -339,13 +368,12 @@ class _MapScreenState extends State<MapScreen> {
           else ...[
             GoogleMap(
               mapType: _currentMapType,
-              minMaxZoomPreference: const MinMaxZoomPreference(2.5, 20.0),
+              minMaxZoomPreference: const MinMaxZoomPreference(3.2, 20.0),
               onMapCreated: (controller) {
                 _mapController = controller;
                 if (widget.initialCourt != null) {
                   final target = LatLng(widget.initialCourt!.latitude, widget.initialCourt!.longitude);
                   _currentCenter = target;
-                  controller.animateCamera(CameraUpdate.newLatLngZoom(target, 15.5));
                   WidgetsBinding.instance.addPostFrameCallback((_) {
                     if (mounted) {
                       _openCourtDetails(context, widget.initialCourt!);
@@ -354,16 +382,10 @@ class _MapScreenState extends State<MapScreen> {
                 } else {
                   final userPos = context.read<AppState>().currentPosition;
                   if (userPos != null) {
-                    final target = LatLng(userPos.latitude, userPos.longitude);
-                    _currentCenter = target;
-                    controller.animateCamera(CameraUpdate.newLatLngZoom(target, 14.5));
-                  } else if (_currentCenter != null && _currentCenter != _defaultWideViewCenter && _currentCenter != _defaultBrazilWideViewCenter) {
-                    controller.animateCamera(CameraUpdate.newLatLngZoom(_currentCenter!, 14.5));
-                  } else {
+                    _currentCenter = LatLng(userPos.latitude, userPos.longitude);
+                  } else if (_currentCenter == null) {
                     final isBr = context.read<AppState>().currentUser?.isBrazilian == true;
-                    final fallback = isBr ? _defaultBrazilWideViewCenter : _defaultWideViewCenter;
-                    _currentCenter = fallback;
-                    controller.animateCamera(CameraUpdate.newLatLngZoom(fallback, _defaultWideZoom));
+                    _currentCenter = isBr ? _defaultBrazilWideViewCenter : _defaultWideViewCenter;
                   }
                 }
               },
@@ -382,7 +404,7 @@ class _MapScreenState extends State<MapScreen> {
                         : _defaultWideZoom),
               ),
               markers: markers,
-              myLocationEnabled: !kIsWeb,
+              myLocationEnabled: !kIsWeb && _hasLocationPermission,
               myLocationButtonEnabled: false,
               mapToolbarEnabled: false,
               zoomControlsEnabled: false,
@@ -416,12 +438,13 @@ class _MapScreenState extends State<MapScreen> {
                   margin: const EdgeInsets.all(20),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(24),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                    child: _MapGlassBlur(
                       child: Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.5),
+                          color: _MapGlassBlur.isAndroidNative
+                              ? const Color(0xE00E1729)
+                              : Colors.black.withValues(alpha: 0.5),
                           borderRadius: BorderRadius.circular(24),
                           border: Border.all(color: Colors.white.withValues(alpha: 0.2), width: 1.5),
                         ),
@@ -1132,8 +1155,7 @@ class _MapScreenState extends State<MapScreen> {
     return SafeArea(
       child: ClipRRect(
         borderRadius: isWebDialog ? BorderRadius.circular(28) : const BorderRadius.only(topLeft: Radius.circular(32), topRight: Radius.circular(32)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        child: _MapGlassBlur(
           child: Container(
             constraints: BoxConstraints(
               maxHeight: MediaQuery.of(context).size.height * 0.85,
@@ -1695,8 +1717,7 @@ class _MapScreenState extends State<MapScreen> {
 
           return ClipRRect(
             borderRadius: const BorderRadius.only(topLeft: Radius.circular(32), topRight: Radius.circular(32)),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: _MapGlassBlur(
               child: Container(
                 height: MediaQuery.of(ctx).size.height * 0.80,
                 padding: EdgeInsets.only(
@@ -2159,8 +2180,7 @@ class _MapScreenState extends State<MapScreen> {
         builder: (context, setModalState) {
           return ClipRRect(
             borderRadius: const BorderRadius.only(topLeft: Radius.circular(32), topRight: Radius.circular(32)),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: _MapGlassBlur(
               child: Container(
                 padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom + 24, top: 28, left: 24, right: 24),
                 decoration: BoxDecoration(
@@ -2472,8 +2492,7 @@ class _MapScreenState extends State<MapScreen> {
         builder: (context, setModalState) {
           return ClipRRect(
             borderRadius: const BorderRadius.only(topLeft: Radius.circular(32), topRight: Radius.circular(32)),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: _MapGlassBlur(
               child: Container(
                 padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom + 24, top: 28, left: 24, right: 24),
                 decoration: BoxDecoration(
@@ -2597,6 +2616,26 @@ class _MapScreenState extends State<MapScreen> {
           );
         },
       ),
+    );
+  }
+}
+
+/// Evite les glitches GPU (tuiles grises) de BackdropFilter au-dessus d'un GoogleMap PlatformView sur Android Impeller.
+class _MapGlassBlur extends StatelessWidget {
+  final Widget child;
+  const _MapGlassBlur({required this.child});
+
+  static bool get isAndroidNative =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  @override
+  Widget build(BuildContext context) {
+    if (isAndroidNative) {
+      return child;
+    }
+    return BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+      child: child,
     );
   }
 }

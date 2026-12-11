@@ -15,8 +15,15 @@ service firebase.storage {
     match /{allPaths=**} {
       // Tout le monde peut lire les photos de profil, bannières et images de tournois
       allow read: if true;
-      // Utilisateurs authentifiés : téléversement autorisé ; suppression réservée à l'admin
-      allow create, update: if request.auth != null;
+      // Utilisateurs authentifiés : téléversement limité aux médias autorisés (< 25 Mo) ; suppression réservée à l'admin
+      allow create, update: if request.auth != null
+        && request.resource.size < 25 * 1024 * 1024
+        && (
+          request.resource.contentType.matches('image/.*') ||
+          request.resource.contentType.matches('audio/.*') ||
+          request.resource.contentType == 'application/pdf' ||
+          request.resource.contentType.matches('video/.*')
+        );
       allow delete: if request.auth != null && request.auth.token.email == 'moixmb@gmail.com';
     }
   }

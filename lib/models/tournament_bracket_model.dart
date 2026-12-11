@@ -319,17 +319,38 @@ class TournamentPool {
 
       if (m.score != null && m.score!.isNotEmpty) {
         final setTokens = m.score!.trim().split(RegExp(r'\s+'));
+        final setRegex = RegExp(r'^(\d+)\s*[/\-]\s*(\d+)');
         for (final tok in setTokens) {
-          final parts = tok.split('/');
-          if (parts.length == 2) {
-            final g1 = int.tryParse(parts[0]) ?? 0;
-            final g2 = int.tryParse(parts[1]) ?? 0;
-            p1Games += g1;
-            p2Games += g2;
-            if (g1 > g2) p1Sets++;
-            if (g2 > g1) p2Sets++;
+          final match = setRegex.firstMatch(tok);
+          if (match != null) {
+            final g1 = int.tryParse(match.group(1)!) ?? 0;
+            final g2 = int.tryParse(match.group(2)!) ?? 0;
+            final isSuperTb = (p1Sets == 1 && p2Sets == 1) && (g1 >= 10 || g2 >= 10);
+            if (isSuperTb) {
+              if (g1 > g2) {
+                p1Sets++;
+                p1Games += 1;
+              } else if (g2 > g1) {
+                p2Sets++;
+                p2Games += 1;
+              }
+            } else {
+              p1Games += g1;
+              p2Games += g2;
+              if (g1 > g2) p1Sets++;
+              if (g2 > g1) p2Sets++;
+            }
           }
         }
+      }
+
+      if ((isP2Winner && p1Sets > p2Sets) || (isP1Winner && p2Sets > p1Sets)) {
+        final tmpS = p1Sets;
+        p1Sets = p2Sets;
+        p2Sets = tmpS;
+        final tmpG = p1Games;
+        p1Games = p2Games;
+        p2Games = tmpG;
       }
 
       if (p1Sets == 0 && p2Sets == 0) {
@@ -492,16 +513,16 @@ class TournamentBracket {
       parsedUpdatedAt = DateTime.now();
     } else if (rawUpdated is DateTime) {
       parsedUpdatedAt = rawUpdated;
+    } else if (rawUpdated is String) {
+      parsedUpdatedAt = DateTime.tryParse(rawUpdated) ?? DateTime.now();
+    } else if (rawUpdated is num) {
+      parsedUpdatedAt = DateTime.fromMillisecondsSinceEpoch(rawUpdated.toInt());
     } else {
       try {
         final dynamic dyn = rawUpdated;
         final toDate = dyn.toDate;
         if (toDate is Function) {
           parsedUpdatedAt = toDate() as DateTime;
-        } else if (rawUpdated is String) {
-          parsedUpdatedAt = DateTime.tryParse(rawUpdated) ?? DateTime.now();
-        } else if (rawUpdated is num) {
-          parsedUpdatedAt = DateTime.fromMillisecondsSinceEpoch(rawUpdated.toInt());
         } else {
           parsedUpdatedAt = DateTime.tryParse(rawUpdated.toString()) ?? DateTime.now();
         }

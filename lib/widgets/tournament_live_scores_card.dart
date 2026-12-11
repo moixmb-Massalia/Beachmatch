@@ -208,6 +208,8 @@ class TournamentLiveScoresCard extends StatelessWidget {
                     match: {
                       ...m.toMap(),
                       'id': m.id,
+                      'isAmateurLive': true,
+                      'tournamentId': tournament.id,
                     },
                     tournament: {
                       'id': tournament.id,

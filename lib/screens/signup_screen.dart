@@ -172,12 +172,16 @@ class _SignupScreenState extends State<SignupScreen> {
                                   children: [
                                     const Icon(Icons.sports_tennis, color: AppColors.gold, size: 28),
                                     const SizedBox(width: 10),
-                                    Text(
-                                      title,
-                                      style: const TextStyle(
-                                        fontSize: 24,
-                                        fontWeight: FontWeight.w900,
-                                        color: Colors.white,
+                                    Expanded(
+                                      child: Text(
+                                        title,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 24,
+                                          fontWeight: FontWeight.w900,
+                                          color: Colors.white,
+                                        ),
                                       ),
                                     ),
                                   ],

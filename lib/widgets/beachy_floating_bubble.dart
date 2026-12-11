@@ -210,9 +210,15 @@ class _BeachyFloatingBubbleState extends State<BeachyFloatingBubble> with Ticker
     // Opacité : 100% lors de l'interaction, 30% en mode inactif (Ghost mode)
     final double targetOpacity = _isIdle ? 0.30 : 1.0;
 
+    final double minY = padding.top + 60.0;
+    final double maxY = (screenSize.height - padding.bottom - 125.0).clamp(minY, screenSize.height);
+    final double renderY = _y!.clamp(minY, maxY);
+    final bool anchorRight = !_isDockedLeft && !_isDragging;
+
     return Positioned(
-      left: renderX,
-      top: _y!,
+      left: anchorRight ? null : renderX.clamp(-12.0, (screenSize.width - _bubbleSize).clamp(0.0, screenSize.width)),
+      right: anchorRight ? (screenSize.width - renderX - _bubbleSize).clamp(-12.0, 24.0) : null,
+      top: renderY,
       child: GestureDetector(
         onPanStart: _onPanStart,
         onPanUpdate: _onPanUpdate,

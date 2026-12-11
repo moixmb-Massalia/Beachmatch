@@ -167,25 +167,46 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
   }
 
   void _toggleMembership(String userId) async {
+    if (widget.club.id.startsWith('featured_')) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Ce club vedette n'est pas encore activé pour l'adhésion directe.")),
+        );
+      }
+      return;
+    }
+
     final isMember = widget.club.memberIds.contains(userId);
     final clubRef = FirebaseFirestore.instance.collection('clubs').doc(widget.club.id);
-    
-    if (isMember) {
-      await clubRef.update({
-        'memberIds': FieldValue.arrayRemove([userId])
-      });
-      await _chatService.leaveClubChat(userId, widget.club.id);
-      setState(() {
-        widget.club.memberIds.remove(userId);
-      });
-    } else {
-      await clubRef.update({
-        'memberIds': FieldValue.arrayUnion([userId])
-      });
-      await _chatService.joinClubChat(userId, widget.club.id, widget.club.name, widget.club.bannerUrl);
-      setState(() {
-        widget.club.memberIds.add(userId);
-      });
+
+    try {
+      if (isMember) {
+        await clubRef.update({
+          'memberIds': FieldValue.arrayRemove([userId])
+        });
+        await _chatService.leaveClubChat(userId, widget.club.id);
+        if (mounted) {
+          setState(() {
+            widget.club.memberIds.remove(userId);
+          });
+        }
+      } else {
+        await clubRef.update({
+          'memberIds': FieldValue.arrayUnion([userId])
+        });
+        await _chatService.joinClubChat(userId, widget.club.id, widget.club.name, widget.club.bannerUrl);
+        if (mounted) {
+          setState(() {
+            widget.club.memberIds.add(userId);
+          });
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Erreur lors de la mise à jour du club : $e")),
+        );
+      }
     }
   }
 

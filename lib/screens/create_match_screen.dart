@@ -614,6 +614,17 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
                                     initialDate: _selectedDate,
                                     firstDate: DateTime.now(),
                                     lastDate: DateTime.now().add(const Duration(days: 30)),
+                                    builder: (context, child) => Theme(
+                                      data: ThemeData.dark().copyWith(
+                                        colorScheme: const ColorScheme.dark(
+                                          primary: AppColors.coral,
+                                          onPrimary: Colors.white,
+                                          surface: Color(0xFF141923),
+                                          onSurface: Colors.white,
+                                        ),
+                                      ),
+                                      child: child!,
+                                    ),
                                   );
                                   if (date != null) setState(() => _selectedDate = date);
                                 },
@@ -638,6 +649,17 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
                                   final time = await showTimePicker(
                                     context: context,
                                     initialTime: _selectedTime,
+                                    builder: (context, child) => Theme(
+                                      data: ThemeData.dark().copyWith(
+                                        colorScheme: const ColorScheme.dark(
+                                          primary: AppColors.coral,
+                                          onPrimary: Colors.white,
+                                          surface: Color(0xFF141923),
+                                          onSurface: Colors.white,
+                                        ),
+                                      ),
+                                      child: child!,
+                                    ),
                                   );
                                   if (time != null) setState(() => _selectedTime = time);
                                 },
@@ -888,7 +910,6 @@ class _CreateMatchScreenState extends State<CreateMatchScreen> {
 
   Widget _buildLevelChip(int level) {
     final isSelected = _targetLevel == level;
-    final isBr = (context.read<AppState>().currentUser?.isBrazilian == true) || (Localizations.localeOf(context).languageCode == 'pt');
     return GestureDetector(
       onTap: () => setState(() => _targetLevel = level),
       child: AnimatedContainer(

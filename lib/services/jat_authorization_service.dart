@@ -67,7 +67,10 @@ class JatAuthorizationService {
 
         final affiliatedClubs = List<String>.from(data['clubs'] ?? []);
         final tClub = tournament.club.toLowerCase().trim();
-        if (affiliatedClubs.any((c) => c.toLowerCase().trim() == tClub || tClub.contains(c.toLowerCase().trim()))) {
+        if (affiliatedClubs.any((c) {
+          final cn = c.toLowerCase().trim();
+          return cn.isNotEmpty && (cn == tClub || tClub.contains(cn));
+        })) {
           return true;
         }
 
@@ -83,14 +86,14 @@ class JatAuthorizationService {
 
         final preauthName = (data['name'] ?? '').toString().toLowerCase().trim();
         final refName = (tournament.referee ?? '').toLowerCase().trim();
-        if (preauthName.isNotEmpty && refName.isNotEmpty) {
+        if (preauthName.length >= 4 && refName.length >= 4) {
           if (preauthName.contains(refName) || refName.contains(preauthName)) {
             return true;
           }
         }
 
         final isReferee = data['isReferee'] == true || data['role'] == 'JAT';
-        if (isReferee && assignedTournaments.isEmpty && affiliatedClubs.isEmpty) {
+        if (isReferee && assignedTournaments.isEmpty && affiliatedClubs.isEmpty && affiliatedCities.isEmpty) {
           return true;
         }
       }

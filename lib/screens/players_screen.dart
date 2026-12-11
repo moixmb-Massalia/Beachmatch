@@ -49,8 +49,10 @@ class _PlayersScreenState extends State<PlayersScreen> {
     final fftResults = context.watch<AppState>().fftSearchResults;
     final isSearching = context.watch<AppState>().isSearchingFFT;
 
-    final myFriends = currentUser != null 
-        ? allPlayers.where((p) => currentUser.friendsIds.contains(p.id)).toList()
+    final blockedIds = currentUser?.blockedUserIds ?? const <String>[];
+
+    final myFriends = currentUser != null
+        ? allPlayers.where((p) => currentUser.friendsIds.contains(p.id) && !blockedIds.contains(p.id)).toList()
         : [];
 
     String norm(String s) {
@@ -66,6 +68,9 @@ class _PlayersScreenState extends State<PlayersScreen> {
 
     final filteredLocalPlayers = allPlayers.where((p) {
       if (currentUser != null && currentUser.id == p.id) {
+        return false;
+      }
+      if (blockedIds.contains(p.id)) {
         return false;
       }
       final q = query.trim();
@@ -107,7 +112,6 @@ class _PlayersScreenState extends State<PlayersScreen> {
             {'id': 'LOOKING', 'label': '⚡ Procurando dupla'},
             {'id': 'LVL_1_3', 'label': 'Nível 1-3'},
             {'id': 'LVL_4_6', 'label': 'Nível 4-6'},
-            {'id': 'LVL_7_PLUS', 'label': 'Nível 7+'},
             {'id': 'FRIENDS', 'label': 'Meus amigos'},
           ]
         : [
@@ -115,12 +119,11 @@ class _PlayersScreenState extends State<PlayersScreen> {
             {'id': 'LOOKING', 'label': '⚡ Cherchent binôme'},
             {'id': 'LVL_1_3', 'label': 'Niveau 1-3'},
             {'id': 'LVL_4_6', 'label': 'Niveau 4-6'},
-            {'id': 'LVL_7_PLUS', 'label': 'Niveau 7+'},
             {'id': 'FRIENDS', 'label': 'Mes amis'},
           ];
 
     final lookingForPartnerPlayers = allPlayers
-        .where((p) => p.isLookingForPartner && (currentUser == null || p.id != currentUser.id))
+        .where((p) => p.isLookingForPartner && !blockedIds.contains(p.id) && (currentUser == null || p.id != currentUser.id))
         .toList();
 
     final mainContent = Column(

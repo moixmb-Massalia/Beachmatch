@@ -88,8 +88,8 @@ class BracketGeneratorService {
           // Demi-finales -> Petite Finale (Places 3 & 4)
           consoId = "place_3_4";
           consoSlot = m == 0 ? 1 : 2;
-        } else if (bracketSize >= 16 && r == 1) {
-          // Quarts de finale (tableau de 16) -> Demi-finales Places 5-8
+        } else if (bracketSize >= 16 && r == roundsCount - 3) {
+          // Quarts de finale (tableau de 16 ou 32) -> Demi-finales Places 5-8
           consoId = m < 2 ? "df_5_8_1" : "df_5_8_2";
           consoSlot = m % 2 == 0 ? 1 : 2;
         }
@@ -110,9 +110,9 @@ class BracketGeneratorService {
     // Ajout automatique des Matches de Classement Officiels FFT (Tableau Principal)
     if (bracketSize >= 16) {
       // 1. Demi-finales Places 5-8
-      mainMatches.add(const BracketMatch(
+      mainMatches.add(BracketMatch(
         id: "df_5_8_1",
-        roundIndex: 2,
+        roundIndex: roundsCount - 2,
         matchIndex: 2,
         roundName: "Demi-finales Places 5-8",
         nextMatchId: "place_5_6",
@@ -120,9 +120,9 @@ class BracketGeneratorService {
         consolationMatchId: "place_7_8",
         consolationSlot: 1,
       ));
-      mainMatches.add(const BracketMatch(
+      mainMatches.add(BracketMatch(
         id: "df_5_8_2",
-        roundIndex: 2,
+        roundIndex: roundsCount - 2,
         matchIndex: 3,
         roundName: "Demi-finales Places 5-8",
         nextMatchId: "place_5_6",
@@ -132,27 +132,27 @@ class BracketGeneratorService {
       ));
 
       // 2. Petite Finale (Places 3 & 4)
-      mainMatches.add(const BracketMatch(
+      mainMatches.add(BracketMatch(
         id: "place_3_4",
-        roundIndex: 3,
+        roundIndex: roundsCount - 1,
         matchIndex: 1,
         roundName: "Petite Finale (Places 3 & 4)",
         matchCode: "PLACE_3_4",
       ));
 
       // 3. Match Places 5 & 6
-      mainMatches.add(const BracketMatch(
+      mainMatches.add(BracketMatch(
         id: "place_5_6",
-        roundIndex: 3,
+        roundIndex: roundsCount - 1,
         matchIndex: 2,
         roundName: "Match Places 5 & 6",
         matchCode: "PLACE_5_6",
       ));
 
       // 4. Match Places 7 & 8
-      mainMatches.add(const BracketMatch(
+      mainMatches.add(BracketMatch(
         id: "place_7_8",
-        roundIndex: 3,
+        roundIndex: roundsCount - 1,
         matchIndex: 3,
         roundName: "Match Places 7 & 8",
         matchCode: "PLACE_7_8",

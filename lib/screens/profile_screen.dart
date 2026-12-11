@@ -1433,7 +1433,7 @@ class ProfileScreen extends StatelessWidget {
                       TextButton.icon(
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          backgroundColor: const Color(0xFF00E5FF).withOpacity(0.15),
+                          backgroundColor: const Color(0xFF00E5FF).withValues(alpha: 0.15),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
                         icon: const Icon(Icons.auto_awesome, color: Color(0xFF00E5FF), size: 14),

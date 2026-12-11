@@ -48,6 +48,22 @@ class _GroupChatDetailScreenState extends State<GroupChatDetailScreen> {
   Map<String, dynamic>? _replyingTo;
   String? _editingMessageId;
   String? _editingOriginalText;
+  Stream<QuerySnapshot>? _groupMessagesStream;
+  String? _groupMessagesStreamKey;
+
+  Stream<QuerySnapshot> _getGroupMessagesStream(String userId) {
+    final key = '$userId:${widget.clubId}';
+    if (_groupMessagesStream == null || _groupMessagesStreamKey != key) {
+      _groupMessagesStreamKey = key;
+      _groupMessagesStream = _chatService.getMessages(
+        userId,
+        '',
+        isGroup: true,
+        clubId: widget.clubId,
+      );
+    }
+    return _groupMessagesStream!;
+  }
 
   /// The canonical chat room ID in `chats` collection (e.g. `club_marseille`, `club_a906f38d5e10`)
   String get _chatRoomId => _chatService.getClubChatRoomId(widget.clubId);
@@ -68,6 +84,7 @@ class _GroupChatDetailScreenState extends State<GroupChatDetailScreen> {
 
   @override
   void dispose() {
+    _controller.dispose();
     _audioRecorder.dispose();
     super.dispose();
   }
@@ -485,7 +502,7 @@ class _GroupChatDetailScreenState extends State<GroupChatDetailScreen> {
     final currentUser = context.watch<AppState>().currentUser;
     if (currentUser == null) {
       return Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: const Color(0xFF0F141E),
         appBar: AppBar(
           backgroundColor: AppColors.primary,
           elevation: 0,
@@ -721,7 +738,7 @@ class _GroupChatDetailScreenState extends State<GroupChatDetailScreen> {
           _buildPinnedAnnouncementBanner(currentUser),
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
-              stream: _chatService.getMessages(currentUser.id, '', isGroup: true, clubId: widget.clubId),
+              stream: _getGroupMessagesStream(currentUser.id),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator(color: AppColors.coral));

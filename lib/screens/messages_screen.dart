@@ -357,12 +357,17 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   return bTime.compareTo(aTime);
                 });
 
+                final blockedIds = currentUser.blockedUserIds;
+
                 // Isoler les demandes de message entrantes (Option A)
                 final incomingRequests = allChats.where((doc) {
                   final data = doc.data() as Map<String, dynamic>;
                   final isTournament = data['isTournament'] == true || doc.id.startsWith('tournament_');
                   final isGroup = data['isGroup'] == true && !isTournament;
                   if (isTournament || isGroup) return false;
+                  final users = List<String>.from(data['users'] ?? []);
+                  final otherUsers = users.where((id) => id != currentUser.id);
+                  if (otherUsers.any((id) => blockedIds.contains(id))) return false;
                   return data['isRequest'] == true &&
                          data['requestReceiverId'] == currentUser.id &&
                          data['status'] == 'pending';
@@ -378,12 +383,13 @@ class _MessagesScreenState extends State<MessagesScreen> {
                       data['requestReceiverId'] == currentUser.id &&
                       data['status'] == 'pending';
 
-                  // ✅ Filtrer les chats privés sans partenaire valide (self-chats, chats corrompus)
-                  if (!isGroup && !isTournament && !isIncomingRequest) {
+                  // ✅ Filtrer les chats privés sans partenaire valide ou utilisateurs bloqués
+                  if (!isGroup && !isTournament) {
                     final users = List<String>.from(data['users'] ?? []);
                     final otherUsers = users.where((id) => id != currentUser.id).toList();
+                    if (otherUsers.any((id) => blockedIds.contains(id))) return false;
                     // Si aucun autre utilisateur distinct → ne pas afficher
-                    if (otherUsers.isEmpty) return false;
+                    if (!isIncomingRequest && otherUsers.isEmpty) return false;
                   }
 
                   if (_selectedFilter == 'requests') {

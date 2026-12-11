@@ -45,9 +45,15 @@ class CourtModel {
     if (country.isEmpty) {
       if (lng < -30 && lat < 10) {
         country = 'Brésil';
-      } else if (lat > 35 && lat < 44 && lng > -10 && lng < 5) {
+      } else if (lat >= 41.3 && lat <= 43.1 && lng >= 8.5 && lng <= 9.6) {
+        // Corse (France)
+        country = 'France';
+      } else if (lat >= 42.35 && lat <= 51.5 && lng >= -5.5 && lng <= 7.7) {
+        // France métropolitaine (y compris Biarritz, Toulouse, Perpignan, Montpellier, Palavas, Nice, Menton)
+        country = 'France';
+      } else if (lat > 35 && lat < 43.8 && lng > -10 && lng < 4.5) {
         country = 'Espagne';
-      } else if (lat > 36 && lat < 47 && lng > 6 && lng < 19) {
+      } else if (lat > 36 && lat < 47 && lng > 7.7 && lng < 19) {
         country = 'Italie';
       } else {
         country = 'France';

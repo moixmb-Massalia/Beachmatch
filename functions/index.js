@@ -145,7 +145,7 @@ exports.searchPlayers = onCall({ region: "europe-west1", invoker: "public" }, as
   const rawQuery = (request.data.query || "").trim();
   const query = rawQuery.toLowerCase();
   const includeItf = Boolean(request.data.includeItf);
-  const includeUsers = Boolean(request.data.includeUsers);
+  const includeUsers = Boolean(request.data.includeUsers) && Boolean(request.auth);
   const genderFilter = (request.data.gender || "").toString().trim().toUpperCase();
   const isWarmup = query === "__warmup__";
 
@@ -834,6 +834,35 @@ exports.onProMatchLive = onDocumentUpdated({
   // Détection du passage en direct
   if (before.status !== "LIVE" && after.status === "LIVE") {
     try {
+      const matchId = event.params.matchId || "";
+      const tournamentId = (after.tournamentId || "").toLowerCase();
+      const tournamentName = (after.tournamentName || "").toLowerCase();
+      const isWorldCup =
+        tournamentId.includes("world_cup") ||
+        tournamentName.includes("world cup") ||
+        tournamentName.includes("coupe du monde");
+
+      if (isWorldCup) {
+        const teamText = `${after.team1 || ""} ${after.team2 || ""}`;
+        const roundText = `${after.round || ""}`;
+        const isFranceMatch =
+          teamText.includes("🇫🇷") ||
+          /\b(france|fra)\b/i.test(`${teamText} ${roundText}`) ||
+          /(^|_)fra(_|$)/i.test(matchId);
+
+        const isFinalMatch =
+          (/(^|[\s·\-–(])(grande\s+)?final(e)?([\s·\-–)]|$)/i.test(roundText) ||
+            /(^|_)final(e)?(_|$)/i.test(matchId)) &&
+          !/demi|semi|quart|quarter|1\/2|1\/4|3e|3rd|bronze/i.test(`${roundText} ${matchId}`);
+
+        if (!isFranceMatch && !isFinalMatch) {
+          logger.info(
+            `[onProMatchLive] Notification ignorée (World Cup hors France/Finale) : ${matchId} (${after.team1} vs ${after.team2} · ${after.round})`
+          );
+          return;
+        }
+      }
+
       const topic = "beachscore_live";
       const payload = {
         notification: {

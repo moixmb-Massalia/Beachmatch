@@ -29,9 +29,22 @@ import 'screens/tournaments/beach_score_hub_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/tactics/tactical_video_player_screen.dart';
 import 'services/crash_detector_service.dart';
+import 'package:google_maps_flutter_android/google_maps_flutter_android.dart';
+import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    final GoogleMapsFlutterPlatform mapsImplementation = GoogleMapsFlutterPlatform.instance;
+    if (mapsImplementation is GoogleMapsFlutterAndroid) {
+      mapsImplementation.useAndroidViewSurface = true;
+      try {
+        await mapsImplementation.initializeWithRenderer(AndroidMapRenderer.latest);
+      } catch (e) {
+        debugPrint("Google Maps Android renderer init: $e");
+      }
+    }
+  }
   CrashDetectorService.initialize();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(

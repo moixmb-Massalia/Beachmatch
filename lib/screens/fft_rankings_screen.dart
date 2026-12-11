@@ -689,7 +689,6 @@ class _FftRankingsScreenState extends State<FftRankingsScreen> with AutomaticKee
     }
 
     if (uniqueItems.isEmpty) {
-      final isBr = (Provider.of<AppState>(context, listen: false).currentUser?.isBrazilian ?? false) || Localizations.localeOf(context).languageCode == 'pt';
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

@@ -362,8 +362,6 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
       }
     }
 
-    final isPt = Localizations.localeOf(context).languageCode == 'pt';
-
     // Calcul dynamique de l'état temporel & compte à rebours
     String countdownText = AppL10n.tr(context, fr: "Bientôt", en: "Coming soon", pt: "Em breve", es: "Muy pronto", it: "A breve");
     Color countdownColor = const Color(0xFF38BDF8);
@@ -961,9 +959,6 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
 
   /// 📑 SÉLECTEUR D'ONGLETS INSTAGRAM (LOI DE HICK)
   Widget _buildInstagramTabBar() {
-    final user = context.watch<AppState>().currentUser;
-    final isBr = user?.isBrazilian == true || (widget.tournament.country ?? '').toUpperCase() == 'BR';
-
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 14),
       padding: const EdgeInsets.all(4),
@@ -1052,40 +1047,42 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
       key: const ValueKey('tab_infos'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 1. Bannière d'urgence (FOMO)
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            color: AppColors.gold.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.gold.withValues(alpha: 0.35)),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.alarm_on_rounded, color: AppColors.gold, size: 22),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppL10n.tr(context, fr: "INSCRIPTIONS OUVERTES", en: "REGISTRATIONS OPEN", pt: "INSCRIÇÕES ABERTAS", es: "INSCRIPCIONES ABIERTAS", it: "ISCRIZIONI APERTE"),
-                      style: const TextStyle(color: AppColors.gold, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 0.5),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      isPt
-                          ? "Lembre-se de entrar em contato com a organização para confirmar sua inscrição antes do encerramento."
-                          : "Pensez à contacter le JAT pour valider l'inscription de votre paire avant la clôture officielle.",
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 12, height: 1.3),
-                    ),
-                  ],
+        // 1. Bannière d'urgence (FOMO) — uniquement si le tournoi n'est pas terminé
+        if (!widget.tournament.isPassed) ...[
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: AppColors.gold.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.gold.withValues(alpha: 0.35)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.alarm_on_rounded, color: AppColors.gold, size: 22),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppL10n.tr(context, fr: "INSCRIPTIONS OUVERTES", en: "REGISTRATIONS OPEN", pt: "INSCRIÇÕES ABERTAS", es: "INSCRIPCIONES ABIERTAS", it: "ISCRIZIONI APERTE"),
+                        style: const TextStyle(color: AppColors.gold, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 0.5),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        isPt
+                            ? "Lembre-se de entrar em contato com a organização para confirmar sua inscrição antes do encerramento."
+                            : "Pensez à contacter le JAT pour valider l'inscription de votre paire avant la clôture officielle.",
+                        style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 12, height: 1.3),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 16),
+          const SizedBox(height: 16),
+        ],
 
         // 2. Carte Inscription & Contact JAT Officiel
         _buildRegistrationAndContactCard(context),
@@ -1622,8 +1619,9 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
 
   /// ⚓ STICKY BOTTOM BAR PERSISTANTE (ANCRAGE & CALL-TO-ACTION)
   Widget _buildStickyBottomBar(BuildContext context) {
-    final user = context.watch<AppState>().currentUser;
-    final isBr = user?.isBrazilian == true || (widget.tournament.country ?? '').toUpperCase() == 'BR';
+    if (widget.tournament.isPassed) {
+      return const SizedBox.shrink();
+    }
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -3537,8 +3535,6 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
           }
         }
 
-        final isBr = (widget.tournament.country ?? '').toUpperCase() == 'BR' ||
-            context.read<AppState>().currentUser?.isBrazilian == true;
         final isItf = widget.tournament.category.toUpperCase().contains('ITF') ||
             (widget.tournament.category.toUpperCase().contains('BT') && (widget.tournament.country ?? '').toUpperCase() != 'FR');
 
@@ -3763,8 +3759,6 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
   }
 
   Widget _buildCourtScheduleHeroCard(BuildContext context) {
-    final isBr = (widget.tournament.country ?? '').toUpperCase() == 'BR' ||
-        context.read<AppState>().currentUser?.isBrazilian == true;
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: FirebaseFirestore.instance
           .collection('tournaments')

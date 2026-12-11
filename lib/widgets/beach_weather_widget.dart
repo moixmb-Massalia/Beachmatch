@@ -201,9 +201,13 @@ class BeachWeatherWidget extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 6),
-                            Text(
-                              _getSandComfortText(context, weather),
-                              style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w500),
+                            Expanded(
+                              child: Text(
+                                _getSandComfortText(context, weather),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w500),
+                              ),
                             ),
                           ],
                         ),

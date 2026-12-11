@@ -584,7 +584,7 @@ class _ClubListScreenState extends State<ClubListScreen> {
                   name: item['name']!,
                   description: item['badge']!,
                   adminId: 'system',
-                  memberIds: const [],
+                  memberIds: [],
                   presidentEmails: const [],
                   location: item['location']!,
                   createdAt: DateTime.now(),

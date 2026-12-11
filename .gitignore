@@ -52,3 +52,9 @@ annuaire_jats_beach_tennis.*
 dashboard_contact_jats.html
 web_static_backup/
 *.py
+.dart_cache/
+.firebase/
+functions_tactics/venv/
+raw_fft_*.txt
+raw_itf_*.txt
+scratch/

@@ -424,7 +424,8 @@ class _TournamentListScreenState extends State<TournamentListScreen> {
         } else if (_selectedCategoryFilter == 'BT 100 / 25') {
           if (!RegExp(r'(?:^|\D)(100|50|25|10)(?!\d)').hasMatch(t.category)) return false;
         } else {
-          final regex = RegExp(_selectedCategoryFilter + r'(?!\d)');
+          final pattern = RegExp.escape(_selectedCategoryFilter).replaceAll(r'\ ', r'\s*') + r'(?!\d)';
+          final regex = RegExp(pattern, caseSensitive: false);
           if (!regex.hasMatch(t.category)) return false;
         }
       }

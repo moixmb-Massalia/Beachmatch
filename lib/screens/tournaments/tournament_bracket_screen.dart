@@ -2881,8 +2881,6 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
   }
 
   Widget _buildJatWorkflowStatusBar(TournamentBracket bracket, JatWorkflowStatus status) {
-    final user = context.watch<AppState>().currentUser;
-    final isBr = user?.isBrazilian == true || (widget.tournament.country ?? '').toUpperCase() == 'BR' || AppL10n.code(context) == 'pt';
     final totalMatches = status.totalMatches;
     final completedMatches = status.completedMatches;
     final ratio = totalMatches > 0 ? (completedMatches / totalMatches).clamp(0.0, 1.0) : 0.0;
@@ -2974,8 +2972,6 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
 
   Widget _buildJatWorkflowStepper(TournamentBracket bracket) {
     final status = _getWorkflowStatus(bracket);
-    final user = context.watch<AppState>().currentUser;
-    final isBr = user?.isBrazilian == true || (widget.tournament.country ?? '').toUpperCase() == 'BR' || AppL10n.code(context) == 'pt';
 
     final steps = [
       {
@@ -3636,9 +3632,6 @@ class _TournamentBracketScreenState extends State<TournamentBracketScreen>
   // SUB-TAB BAR DYNAMIQUE (GLASSMORPHISM)
   // ==========================================
   Widget _buildSubTabBar(bool isPoolFormat, TournamentBracket bracket) {
-    final user = context.watch<AppState>().currentUser;
-    final isBr = user?.isBrazilian == true || (widget.tournament.country ?? '').toUpperCase() == 'BR';
-
     final pairsCount = bracket.pairs.isNotEmpty
         ? bracket.pairs.length
         : (isPoolFormat

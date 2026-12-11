@@ -514,7 +514,6 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
       );
     }
 
-    final isBr = _isBr(context);
     if (tournaments.isEmpty) {
       return Center(
         child: Container(
@@ -789,7 +788,6 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
               IconButton(
                 onPressed: () {
                   HapticFeedback.mediumImpact();
-                  final isBr = context.read<AppState>().currentUser?.isBrazilian == true;
                   setState(() {
                     _customCenterName = null;
                     _customCenterLat = null;
@@ -812,7 +810,6 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
   }
 
   void _showCenterPicker(BuildContext context) {
-    final isBr = context.read<AppState>().currentUser?.isBrazilian == true;
     showModalBottomSheet(
       context: context,
       backgroundColor: const Color(0xFF0B132B),
@@ -996,7 +993,6 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
   }
 
   Widget _buildCategorySelector({bool isCompact = false}) {
-    final isBr = _isBr(context);
     final categories = [
       {'label': _t(fr: 'Tous 🏆', en: 'All 🏆', pt: 'Todos 🏆', es: 'Todos 🏆', it: 'Tutti 🏆'), 'id': 'ALL'},
       {'label': _t(fr: 'Circuits Majeurs 🌟', en: 'Major Circuits 🌟', pt: 'Circuitos Principais 🌟', es: 'Circuitos Principales 🌟', it: 'Circuiti Principali 🌟'), 'id': 'MAJOR'},
@@ -1287,7 +1283,6 @@ class _TournamentRadarScreenState extends State<TournamentRadarScreen> with Tick
   }
 
   Widget _buildDetectedTournamentsCarousel(List<TournamentModel> tournaments, double centerLat, double centerLng, {bool isCompact = false}) {
-    final isBr = _isBr(context);
     if (tournaments.isEmpty) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),

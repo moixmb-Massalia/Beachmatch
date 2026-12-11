@@ -98,5 +98,16 @@
 		<string>975202518106-qijjobo87h14c619mqt4861ms7u6lcph.apps.googleusercontent.com</string>
 		<key>GIDServerClientID</key>
 		<string>975202518106-h4h5ea4dghlgv258n1pg4t1dl8p5vhfp.apps.googleusercontent.com</string>
+		<key>UIBackgroundModes</key>
+		<array>
+			<string>remote-notification</string>
+		</array>
+		<key>LSApplicationQueriesSchemes</key>
+		<array>
+			<string>whatsapp</string>
+			<string>tel</string>
+			<string>mailto</string>
+			<string>https</string>
+		</array>
 	</dict>
 </plist>

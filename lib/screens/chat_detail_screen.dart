@@ -38,6 +38,14 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   Map<String, dynamic>? _replyingTo;
   String? _editingMessageId;
   String? _editingOriginalText;
+  Stream<QuerySnapshot>? _messagesStream;
+  String? _messagesStreamUserId;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   void _sendMessage(String currentUserId) async {
     final text = _controller.text.trim();
@@ -135,7 +143,6 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   }
 
   void _showImagePickerOptions(BuildContext context, String currentUserId) {
-    final isPt = Localizations.localeOf(context).languageCode == 'pt';
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -282,6 +289,11 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
           ),
         ),
       );
+    }
+
+    if (_messagesStream == null || _messagesStreamUserId != currentUser.id) {
+      _messagesStreamUserId = currentUser.id;
+      _messagesStream = _chatService.getMessages(currentUser.id, widget.otherUser.id);
     }
 
     final initial = widget.otherUser.displayName.isNotEmpty ? widget.otherUser.displayName[0].toUpperCase() : "?";
@@ -529,7 +541,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                 // Messages Stream
                 Expanded(
                   child: StreamBuilder<QuerySnapshot>(
-                    stream: _chatService.getMessages(currentUser.id, widget.otherUser.id),
+                    stream: _messagesStream,
                     builder: (context, snapshot) {
                       if (snapshot.hasError) {
                         return const Center(child: Text("Erreur de chargement", style: TextStyle(color: Colors.white70)));
